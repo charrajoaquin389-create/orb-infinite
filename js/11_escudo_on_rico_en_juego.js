@@ -599,7 +599,7 @@ function updateDodger(e,dt,d,ux,uy){ // esquiva proyectiles y tajos; se mantiene
 // Zona de pruebas: botón de 3 líneas (arriba a la izquierda) que abre un menú para añadir enemigos; sin atajos de teclado
 let tsOpen=false;
 const TS_BTN={x:12,y:90,w:44,h:40},TS_MX=12,TS_MY=136,TS_CW=152,TS_RH=24,
- TS_EN=[['Grunt','grunt'],['Runner','runner'],['Tank','tank'],['Shooter','shooter'],['Agresivo','aggro'],['Esquivador','dodger'],['Inmortal','immortal'],['Estático','static'],['Boxeador','brawler'],['Bumerán','boomer'],['Clérigo','cleric'],['Explosivo','exploder'],['Mitosis','mitosis'],['Fantasma','phantom'],['Mortero','mortar'],['Eco','echo'],['Parásito de ulti','leech'],['Botiquín trampa','mimic'],['Jefe','boss'],['Púgil','pugil'],['Meteorólogo','meteo'],['Devorador','devo'],['Tejedora','spider'],['Matriarca','matri'],['Roadhog','road']],
+ TS_EN=[['Grunt','grunt'],['Runner','runner'],['Tank','tank'],['Shooter','shooter'],['Agresivo','aggro'],['Esquivador','dodger'],['Inmortal','immortal'],['Estático','static'],['Boxeador','brawler'],['Bumerán','boomer'],['Clérigo','cleric'],['Explosivo','exploder'],['Mitosis','mitosis'],['Fantasma','phantom'],['Mortero','mortar'],['Eco','echo'],['Parásito de ulti','leech'],['Botiquín trampa','mimic'],['Jefe','boss'],['Púgil','pugil'],['Meteorólogo','meteo'],['Devorador','devo'],['Tejedora','spider'],['Matriarca','matri'],['Roadhog','road'],['Gemelo embiste','twinC'],['Gemelo rayo','twinR']],
  TS_AC=[['Limpiar enemigos',()=>clearEnemies()],['Cargar ulti',()=>fillUlt()],['Reiniciar medidor',()=>resetMeters()],['Invulnerable',()=>toggleGod()]],
  TS_ER=Math.ceil(TS_EN.length/2),TS_W=TS_CW*2+12,TS_AY=()=>TS_MY+30+TS_ER*TS_RH+10,
  tsMenuH=()=>TS_AY()-TS_MY+Math.ceil(TS_AC.length/2)*TS_RH+8,
@@ -796,16 +796,17 @@ function achKill(q){
  if(q.bbU&&performance.now()-q.bbU<200){if(achBb.i!==q.bbI){achBb.i=q.bbI;achBb.n=0}if(++achBb.n>=ACH_BB_N)achUnlock('maremoto')} // Barbablanca: muertas por la ola de la ulti, contadas por activación
  for(const w of achRm.w)if(achRm.t-w.s<=ACH_RM_T&&++w.k>=5)achUnlock('vendaval'); // Ram: bajas dentro de la ventana abierta por una esquiva
  if(player.sv&&q.svS&&performance.now()-q.svT<150)achSv[q.svS]=true; // Steve: con qué terminó con este enemigo (espada, arco o Warden)
- if(q.bo&&achOs&&achOs.get(q)&&player.sk&&(player.sk.ult.ph==='fire'||player.sk.ult.ph==='out'))achUnlock('sentencia');
- if(q.bo&&player.ra&&player.ra.ti.t>0)achRa.boss=true;
+ const bo=q.bo&&!twinLeft(q); // Los Gemelos cuentan como un solo jefe: solo al caer el segundo
+ if(bo&&achOs&&achOs.get(q)&&player.sk&&(player.sk.ult.ph==='fire'||player.sk.ult.ph==='out'))achUnlock('sentencia');
+ if(bo&&player.ra&&player.ra.ti.t>0)achRa.boss=true;
  if(achCab.low){achCab.k++;achCabChk()}
  if(performance.now()-achOr.last<100&&achOr.set.has(q)){achOr.kills++;if(achOr.peak>=10&&achOr.kills>=6)achUnlock('vacio')}
  if(q.fz&&q.fz.st===1&&achZ[q.fz.id]){const r=achZ[q.fz.id];r.k++;achEmilia(r)} // muerto mientras seguía congelado
- if(q.bo){
+ if(bo){
   const w=player.sw&&player.sw.ult;if(w&&(w.ph==='strike'||w.ph==='rec')&&achVd>=3)achUnlock('deuda'); // golpe final de la ulti con racha de 3
   if(achJo&&achJo.low&&!achJo.hurt&&(tsActive()||performance.now()-achJo.rel<100))achUnlock('eternidad'); // cae en la misma activación de THE WORLD
  }
- if(q.bo&&!q.bo.hurt)achUnlock('imparable');if(q.bo&&!q.bo.ult)achUnlock('ahorro');
+ if(bo&&!q.bo.hurt)achUnlock('imparable');if(bo&&!q.bo.ult)achUnlock('ahorro');
  const n=performance.now();achK.push(n);while(achK.length&&n-achK[0]>100)achK.shift();
  if(achK.length>=5)achUnlock('corte'); // 5 bajas en el mismo instante (<0.1 s) = un solo golpe de área
 }
