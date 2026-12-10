@@ -109,10 +109,13 @@ function drawTwinBars(){ // dos barras lado a lado: verde (embestida) y roja (ra
 
 // ---- Enganches con el juego (no hace falta tocar ningún otro archivo) ----
 // Si el juego ya trae los enganches escritos en sus archivos (existe drawBloodBeam), no se repiten.
-if(typeof drawBloodBeam!=='function'){
+// Los datos de los dos jefes se definen SIEMPRE (si faltaban, el juego se colgaba al abrir la zona de pruebas y en la oleada 3)
+{
  const jefe={r:42,hp:675,score:350,ranged:false,boss:true};
- ENEMIES.twinC=Object.assign({color:'#3fae3a',speed:135,dmg:14,twin:'charge'},jefe);
- ENEMIES.twinR=Object.assign({color:'#d1213f',speed:115,dmg:10,twin:'ray'},jefe);
+ if(!ENEMIES.twinC)ENEMIES.twinC=Object.assign({color:'#3fae3a',speed:135,dmg:14,twin:'charge'},jefe);
+ if(!ENEMIES.twinR)ENEMIES.twinR=Object.assign({color:'#d1213f',speed:115,dmg:10,twin:'ray'},jefe);
+}
+if(typeof drawBloodBeam!=='function'){
  const ai=bossAI;bossAI=(e,dt,d,ux,uy)=>e.t.twin?twinAI(e,dt,d,ux,uy):ai(e,dt,d,ux,uy);
  const tele=drawBossTele;drawBossTele=e=>e.t.twin?drawTwinTele(e):tele(e);
  const body=drawBossBody;drawBossBody=e=>e.t.twin?drawTwinBody(e):body(e);
