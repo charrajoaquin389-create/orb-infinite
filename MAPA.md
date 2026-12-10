@@ -164,3 +164,8 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 
 ### js/24_barras.js
 - Barras mejoradas: fancyBar/fancyBossName (vida de jefes: drawBossBar en js/09, drawMatriBar en js/03, drawRoadBar en js/13; placa metálica, cristal, brillo en movimiento, trozo blanco de daño reciente, marcas de fase, rombos en los extremos y vida actual/máxima) y ultBarFrame/ultBarClipStart/ultBarClipEnd (marco, cristal, marcas cada 25 % y brillo al estar lista; las llama drawUltBar en js/07, así que valen para TODAS las ultis). Para otro jefe nuevo basta llamar a fancyBar({x,y,w,h,f,fs,c0,c1,edge,ticks,txt}).
+
+### js/25_blackjack.js
+- Blackjack (tienda → Casino → Blackjack): 6 mazos, el crupier se planta en todos los 17, blackjack paga 3:2 (BJ_PAY), ganar 1:1, empate devuelve. Solo Pedir / Plantarse / Doblar (sin dividir ni seguro). Todo por números: en la apuesta las teclas 1–5 suman fichas (BJ_CHIPS = 10, 25, 50, 100, 250) y en la mano 1 = Pedir, 2 = Plantarse, 3 = Doblar. Apuesta máxima BJ_MAX. bjSim(300000) en consola da el retorno de una estrategia simple.
+- Las monedas se descuentan al repartir (y al doblar) y se cobran al terminar la mano; no se puede salir a mitad de una mano. Cartas con slRand (js/20). Reusa roDealer / roChip / roAmt (js/21).
+- Hooks: js/02 (teclas), js/08 (clic), js/10 (ítem 'blackjack', vista previa e icono, shopOwn), js/11 (botón JUGAR y bucle de dibujo).

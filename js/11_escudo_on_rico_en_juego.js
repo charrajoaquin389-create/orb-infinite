@@ -93,7 +93,7 @@ function drawShop(){
   ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='bold 16px system-ui';ctx.fillText(m.name,R.x+92,R.y+24);
   ctx.font='bold 10px system-ui';const rw=ctx.measureText(rc.n).width+14;ctx.fillStyle=rc.c+'33';ctx.beginPath();ctx.roundRect(R.x+92,R.y+38,rw,16,4);ctx.fill();ctx.fillStyle=rc.c;ctx.textAlign='center';ctx.fillText(rc.n,R.x+92+rw/2,R.y+46.5);
   ctx.textAlign='left';ctx.fillStyle='#8b93a6';ctx.font='12px system-ui';wrapLines(m.short,R.w-92-100).slice(0,2).forEach((l,k)=>ctx.fillText(l,R.x+92,R.y+64+k*14));
-  ctx.textAlign='right';if(!mo){if(m.id!=='slots'&&m.id!=='roulette')coinIcon(R.x+R.w-72,R.y+R.h/2,9,1);ctx.fillStyle=coinBank>=m.price?'#ffd54a':'#ff8a8a';ctx.font='bold 17px system-ui';ctx.fillText((m.id==='slots'||m.id==='roulette')?'JUGAR':String(m.price),R.x+R.w-16,R.y+R.h/2+1)}
+  ctx.textAlign='right';if(!mo){if(m.id!=='slots'&&m.id!=='roulette'&&m.id!=='blackjack')coinIcon(R.x+R.w-72,R.y+R.h/2,9,1);ctx.fillStyle=coinBank>=m.price?'#ffd54a':'#ff8a8a';ctx.font='bold 17px system-ui';ctx.fillText((m.id==='slots'||m.id==='roulette'||m.id==='blackjack')?'JUGAR':String(m.price),R.x+R.w-16,R.y+R.h/2+1)}
   else{ctx.fillStyle=me?'#3fe08a':'#8b93a6';ctx.font='bold 11px system-ui';ctx.fillText(me?'● EQUIPADO':'ADQUIRIDO',R.x+R.w-16,R.y+R.h/2+1)}});
  if(shopTab!==INV_TAB&&items.length<4){const R=SHOP_ROW_R(items.length);ctx.save();ctx.setLineDash([7,6]);ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1.3;ctx.beginPath();ctx.roundRect(R.x,R.y,R.w,R.h,12);ctx.stroke();ctx.restore();
   ctx.fillStyle='#5c6478';ctx.font='13px system-ui';ctx.textAlign='center';ctx.fillText('Más ítems muy pronto',R.x+R.w/2,R.y+R.h/2+1)}
@@ -108,7 +108,7 @@ function drawShop(){
  if(eq){ctx.textAlign='left';ctx.fillStyle='#3fe08a';ctx.fillText('● EQUIPADO',D.x+16+rw+12,ny+2.5)}
  ctx.textAlign='left';ctx.fillStyle='#9aa1b1';ctx.font='13px system-ui';it.desc.forEach((l,i)=>ctx.fillText(l,D.x+16,ny+34+i*18));
  const SB=SHOP_BUY;
- if(!own){pill(SB,(it.id==='slots'||it.id==='roulette')?'JUGAR':(it.tab==='chest'?'ABRIR · ':'COMPRAR · ')+it.price,'#a24dff',can,16,can?1:0.45);if(!can){ctx.textAlign='center';ctx.fillStyle='#ff8a8a';ctx.font='11px system-ui';ctx.fillText('Te faltan '+(it.price-coinBank)+' monedas · salen desde la oleada 3 de Supervivencia',D.x+D.w/2,SB.y-12)}}
+ if(!own){pill(SB,(it.id==='slots'||it.id==='roulette'||it.id==='blackjack')?'JUGAR':(it.tab==='chest'?'ABRIR · ':'COMPRAR · ')+it.price,'#a24dff',can,16,can?1:0.45);if(!can){ctx.textAlign='center';ctx.fillStyle='#ff8a8a';ctx.font='11px system-ui';ctx.fillText('Te faltan '+(it.price-coinBank)+' monedas · salen desde la oleada 3 de Supervivencia',D.x+D.w/2,SB.y-12)}}
  else{const full=it.tab==='relic'&&!eq&&shopRelFull();pill(SB,eq?'QUITAR':'EQUIPAR','#a24dff',!eq&&!full,16,full?0.5:1);if(full){ctx.textAlign='center';ctx.fillStyle='#ff8a8a';ctx.font='11px system-ui';ctx.fillText('Slots llenos ('+EQUIP_MAX+'/'+EQUIP_MAX+') · quita una reliquia',D.x+D.w/2,SB.y-12)}}}
  pill(SHOP_BACK,'VOLVER','#ffffff',false,15);
  ctx.textAlign='center';ctx.fillStyle='#5f6676';ctx.font='11px system-ui';ctx.fillText('↑↓ ítem  ·  ←→ categoría  ·  Enter: '+(!it?'—':own?(eq?'quitar':'equipar'):it.tab==='chest'?'abrir':'comprar')+'  ·  Esc: volver',W/2+100,H-14);
@@ -879,7 +879,7 @@ function loop(now){
   if(scene==='menu'){drawMenu()}else if(scene==='select')drawSelect();else{if(!paused&&!upOffer&&!lb.open){if(cdT>0)cdTick(dt);if(!cdFrozen()){if(hitStop>0)hitStop-=dt;else{update(dt);achTick(dt)}}}draw();drawCountdown();if(paused&&!makiUltPlaying)drawPause();else if(upOffer)drawUpg(dt);else if(lb.open)drawLb(dt)}
  if(scene==='play')drawTotemFx();
  if(layEdit)drawLayEdit();else if(setOpen)drawSettings();
- if(scene==='menu'){if(playOpen)drawPlay();if(recOpen)drawRec()}if(scene==='select'&&mapOpen)drawMapSel();if(achOpen&&scene==='menu')drawAch();if(besOpen&&scene==='menu'){if(typeof drawBes==='function')drawBes();else besOpen=false}if(shopOpen&&scene==='menu'){drawShop();if(chestOp)drawChestOp();if(slotOp)drawSlotOp();if(rouOp)drawRouOp()}else{chestOp=null;slotOp=null;rouOp=null};drawAchToast(dt);
+ if(scene==='menu'){if(playOpen)drawPlay();if(recOpen)drawRec()}if(scene==='select'&&mapOpen)drawMapSel();if(achOpen&&scene==='menu')drawAch();if(besOpen&&scene==='menu'){if(typeof drawBes==='function')drawBes();else besOpen=false}if(shopOpen&&scene==='menu'){drawShop();if(chestOp)drawChestOp();if(slotOp)drawSlotOp();if(rouOp)drawRouOp();if(bjOp)drawBjOp()}else{chestOp=null;slotOp=null;rouOp=null;bjOp=null};drawAchToast(dt);
  if(fadeT>0){ctx.fillStyle='rgba(0,0,0,'+fadeT/0.4+')';ctx.fillRect(0,0,W,H)}
   requestAnimationFrame(loop);
 }
