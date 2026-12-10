@@ -4,14 +4,14 @@
 // bossKills y kinds (statKill, aquí, llamado desde la baja en js/03). Partículas: drawOverEmbers.
 
 // Nombres en plural de cada tipo para la lista (los 13 clásicos vienen de KNAMES, js/10)
-const DNAMES=Object.assign({},typeof KNAMES!=='undefined'?KNAMES:{},{mortar:'Morteros',phantom:'Fantasmas',echo:'Ecos',leech:'Parásitos',mimic:'Mímicos',spider:'Tejedoras',road:'Roadhogs',matri:'Matriarcas',aggro:'Dummies',dodger:'Dummies',immortal:'Dummies',static:'Dummies'});
+const DNAMES=Object.assign({},typeof KNAMES!=='undefined'?KNAMES:{},{mortar:'Morteros',phantom:'Fantasmas',echo:'Ecos',leech:'Parásitos',mimic:'Mímicos',spider:'Tejedoras',road:'Roadhogs',matri:'Matriarcas',twinC:'Gemelos verdes',twinR:'Gemelos rojos',aggro:'Dummies',dodger:'Dummies',immortal:'Dummies',static:'Dummies'});
 const OVER_ROWS=11; // máximo de tipos de enemigo visibles en la lista
 // Registro de bajas: todos los tipos (las crías de Mitosis cuentan como Mitosis; las crías de jefes no cuentan)
 function statKill(q){
  const k=q.k==='mitosisMini'?'mitosis':q.k;
  if(k==='brood'||k==='mspider')return;
  stats.kinds[k]=(stats.kinds[k]||0)+1;
- if(ENEMIES[k]&&ENEMIES[k].boss)stats.bossKills++;
+ if(ENEMIES[k]&&ENEMIES[k].boss&&!twinLeft(q))stats.bossKills++;
 }
 // Partículas rojas muy sutiles que flotan despacio hacia arriba, con parpadeo suave
 function drawOverEmbers(T,a){

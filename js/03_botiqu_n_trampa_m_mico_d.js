@@ -230,7 +230,7 @@ function updateEnemy(e,dt){
  }else if(t.echo){const q=echoAI(e,dt,d,ux,uy);vx=q[0];vy=q[1]
  }else if(t.leech){const q=leechAI(e,dt,d,ux,uy);vx=q[0];vy=q[1]
  }else if(t.mimic){const q=mimicAI(e,dt,d,ux,uy);vx=q[0];vy=q[1]
- }else if(t.boss){const q=t.road?roadAI(e,dt,d,ux,uy):t.matri?matriAI(e,dt,d,ux,uy):t.devo?devAI(e,dt,d,ux,uy):t.spider?spiderAI(e,dt,d,ux,uy):t.meteo?meteoAI(e,dt,d,ux,uy):t.pugil?pugilAI(e,dt,d,ux,uy):bossAI(e,dt,d,ux,uy);vx=q[0];vy=q[1]
+ }else if(t.boss){const q=t.twin?twinAI(e,dt,d,ux,uy):t.road?roadAI(e,dt,d,ux,uy):t.matri?matriAI(e,dt,d,ux,uy):t.devo?devAI(e,dt,d,ux,uy):t.spider?spiderAI(e,dt,d,ux,uy):t.meteo?meteoAI(e,dt,d,ux,uy):t.pugil?pugilAI(e,dt,d,ux,uy):bossAI(e,dt,d,ux,uy);vx=q[0];vy=q[1]
  }else if(t.boxer){const q=boxerAI(e,dt,d,ux,uy);vx=q[0];vy=q[1]
  }else{ // persigue (rodeando obstaculos) y ataca al contacto
   const G=svDecoy(e,d)||botDecoy(e,d),contact=e.r+player.r; // G: Warden de Steve (null si no hay) que atrae a los enemigos cuerpo a cuerpo
@@ -376,7 +376,7 @@ function update(rdt){
   if(q.t.mitosis&&!q.t.mini&&!q.noSplit)splitMitosis(q); // se divide en dos
   if(UP.orb>0&&Math.random()<UP.orb)upOrbs.push({x:q.x,y:q.y,t:0,max:3}); // Núcleo voraz
   if(q.t.matri)for(const o of enemies)if(o.t.brood)o.vn=1;
-  if(q.bo){hitStop=Math.max(hitStop,0.16);shake=Math.max(shake,22);burst(q.x,q.y,'#ffd54a',16);burst(q.x,q.y,q.color,16);rings.push({x:q.x,y:q.y,t:0,max:0.6,r0:q.r,r1:q.r+220,col:'255,210,90',w:8});banner={t:2.2,max:2.2,text:'¡JEFE DERROTADO!',col:'#ffd54a'}}
+  if(q.bo){hitStop=Math.max(hitStop,0.16);shake=Math.max(shake,22);burst(q.x,q.y,'#ffd54a',16);burst(q.x,q.y,q.color,16);rings.push({x:q.x,y:q.y,t:0,max:0.6,r0:q.r,r1:q.r+220,col:'255,210,90',w:8});banner={t:2.2,max:2.2,text:twinLeft(q)?'¡CAYÓ UN GEMELO!':'¡JEFE DERROTADO!',col:'#ffd54a'}}
   else if(q.k==='tank'){hitStop=Math.max(hitStop,0.045);shake=Math.max(shake,5);burst(q.x,q.y,q.color,10)}
  }
  for(let k=enemies.length-1;k>=0;k--)if(enemies[k].vn){const o=enemies[k];frag(o.x,o.y,o.color,5,o.r);enemies.splice(k,1)}

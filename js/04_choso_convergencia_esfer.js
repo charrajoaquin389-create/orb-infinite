@@ -257,16 +257,17 @@ function drawChBeams(){ // guía de puntería mientras carga + rayos de Sangre P
   const R=12+22*p,g=ctx.createRadialGradient(x0,y0,0,x0,y0,R);g.addColorStop(0,'rgba(255,215,222,.9)');g.addColorStop(0.4,'rgba(255,60,90,.55)');g.addColorStop(1,'rgba(255,60,90,0)');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(x0,y0,R,0,7);ctx.fill();ctx.restore();
  }
- for(const b of ch.beams){
-  const k=b.done?Math.max(0,1-b.fade/0.3):1,hx=b.x+b.ux*b.len,hy=b.y+b.uy*b.len,nx=-b.uy,ny=b.ux,w=b.w*(0.35+0.65*k);
-  const poly=wh=>{ctx.beginPath();ctx.moveTo(b.x+nx*wh*0.35,b.y+ny*wh*0.35);ctx.lineTo(hx+nx*wh,hy+ny*wh);ctx.lineTo(hx+b.ux*wh*1.8,hy+b.uy*wh*1.8);ctx.lineTo(hx-nx*wh,hy-ny*wh);ctx.lineTo(b.x-nx*wh*0.35,b.y-ny*wh*0.35);ctx.closePath()};
-  ctx.save();
-  ctx.globalAlpha=0.3*k;ctx.fillStyle='#c4122e';poly(w*2.4);ctx.fill();
-  ctx.globalAlpha=0.85*k;ctx.fillStyle='#ff2a4a';poly(w*1.3);ctx.fill();
-  ctx.globalAlpha=k;ctx.fillStyle='#fff0f3';poly(w*0.5);ctx.fill();
-  if(!b.done){const g=ctx.createRadialGradient(hx,hy,0,hx,hy,w*3);g.addColorStop(0,'rgba(255,230,235,.95)');g.addColorStop(1,'rgba(255,60,90,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(hx,hy,w*3,0,7);ctx.fill()}
-  ctx.restore();
- }
+ for(const b of ch.beams)drawBloodBeam(b,b.done?Math.max(0,1-b.fade/0.3):1);
+}
+function drawBloodBeam(b,k){ // un rayo de sangre (k: 1 entero → 0 apagado). Lo usan Choso y el gemelo del rayo (js/26)
+ const hx=b.x+b.ux*b.len,hy=b.y+b.uy*b.len,nx=-b.uy,ny=b.ux,w=b.w*(0.35+0.65*k);
+ const poly=wh=>{ctx.beginPath();ctx.moveTo(b.x+nx*wh*0.35,b.y+ny*wh*0.35);ctx.lineTo(hx+nx*wh,hy+ny*wh);ctx.lineTo(hx+b.ux*wh*1.8,hy+b.uy*wh*1.8);ctx.lineTo(hx-nx*wh,hy-ny*wh);ctx.lineTo(b.x-nx*wh*0.35,b.y-ny*wh*0.35);ctx.closePath()};
+ ctx.save();
+ ctx.globalAlpha=0.3*k;ctx.fillStyle='#c4122e';poly(w*2.4);ctx.fill();
+ ctx.globalAlpha=0.85*k;ctx.fillStyle='#ff2a4a';poly(w*1.3);ctx.fill();
+ ctx.globalAlpha=k;ctx.fillStyle='#fff0f3';poly(w*0.5);ctx.fill();
+ if(!b.done){const g=ctx.createRadialGradient(hx,hy,0,hx,hy,w*3);g.addColorStop(0,'rgba(255,230,235,.95)');g.addColorStop(1,'rgba(255,60,90,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(hx,hy,w*3,0,7);ctx.fill()}
+ ctx.restore();
 }
 function drawChosoHud(){
  const ch=player.ch,V=CHARS.choso.conv,u=CHARS.choso.ult,L=player.ul,o=ch.orb;

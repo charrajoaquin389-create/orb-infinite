@@ -30,7 +30,7 @@ function fancyBar(o){
   ctx.fillStyle=edge;ctx.beginPath();ctx.arc(cx,cy,h*0.2,0,7);ctx.fill()}
  if(o.txt){ctx.font='bold 10px system-ui';ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(o.txt,x+w-8,y+h/2+0.5);ctx.fillStyle='#fff';ctx.fillText(o.txt,x+w-8,y+h/2+0.5)}
  ctx.restore()}
-function fancyBossName(txt,col,y){ctx.save();ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font='900 14px system-ui';try{ctx.letterSpacing='2px'}catch(e){}ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineJoin='round';ctx.strokeText(txt,W/2,y);ctx.shadowColor=col;ctx.shadowBlur=10;ctx.fillStyle=col;ctx.fillText(txt,W/2,y);ctx.restore()}
+function fancyBossName(txt,col,y,cx=W/2){ctx.save();ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font='900 14px system-ui';try{ctx.letterSpacing='2px'}catch(e){}ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineJoin='round';ctx.strokeText(txt,cx,y);ctx.shadowColor=col;ctx.shadowBlur=10;ctx.fillStyle=col;ctx.fillText(txt,cx,y);ctx.restore()}
 // ---- barras de ulti ----
 function ultBarFrame(bx,by,bw,bh,th,hot){ // placa detrás de la barra (antes de rellenarla)
  const t=performance.now()/1000,col=th&&th.name?th.name:'#cfd6e4',R=bh/2;ctx.save();
