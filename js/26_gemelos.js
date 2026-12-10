@@ -110,7 +110,7 @@ function drawTwinBars(){ // dos barras lado a lado: verde (embestida) y roja (ra
 // ---- Enganches con el juego (no hace falta tocar ningún otro archivo) ----
 // Si el juego ya trae los enganches escritos en sus archivos (existe drawBloodBeam), no se repiten.
 if(typeof drawBloodBeam!=='function'){
- const jefe={r:38,hp:650,score:350,ranged:false,boss:true};
+ const jefe={r:42,hp:675,score:350,ranged:false,boss:true};
  ENEMIES.twinC=Object.assign({color:'#3fae3a',speed:135,dmg:14,twin:'charge'},jefe);
  ENEMIES.twinR=Object.assign({color:'#d1213f',speed:115,dmg:10,twin:'ray'},jefe);
  const ai=bossAI;bossAI=(e,dt,d,ux,uy)=>e.t.twin?twinAI(e,dt,d,ux,uy):ai(e,dt,d,ux,uy);
