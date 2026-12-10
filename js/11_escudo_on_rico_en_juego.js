@@ -119,11 +119,10 @@ function drawShop(){
 const PL_CARDS=[
  {m:'survival',p:false,name:'SUPERVIVENCIA',col:'#3fe08a',desc:'Oleadas sin fin. Aguanta lo máximo y bate tus récords.'},
  {m:'survival',p:true,name:'SUPERVIVENCIA +',col:'#ff9f45',desc:'Cada 2 oleadas eliges 1 mejora entre 3 al azar. No cuenta para récords.'},
- {m:'defense',p:false,name:'DEFENSA',col:'#45d6dc',desc:'Protege el punto central de las oleadas enemigas.'},
  {m:'test',p:false,name:'ZONA DE PRUEBAS',col:'#6ea8ff',desc:'Sin riesgo: crea enemigos y prueba habilidades.'},
  {m:'survival',p:false,t:true,name:'EN EQUIPO',col:'#b69cff',desc:'Supervivencia con compañeros bot. Por ahora: Emilia. Sin récords.'}];
-const PL_R=PL_CARDS.map((_,i)=>({x:20+i*188,y:150,w:180,h:300})),PL_BACK={x:W/2-80,y:496,w:160,h:40};
-function plPick(i){const c=PL_CARDS[i];mode=c.m;plus=c.p;team=!!c.t;playOpen=false;setScene('select')}
+const PL_R=PL_CARDS.map((_,i)=>({x:Math.round(W/2-(PL_CARDS.length*188-8)/2)+i*188,y:150,w:180,h:300})),PL_BACK={x:W/2-80,y:496,w:160,h:40};
+function plPick(i){const c=PL_CARDS[i];if(!c)return;mode=c.m;plus=c.p;team=!!c.t;playOpen=false;setScene('select')}
 function hudPath(x,y,w,h,c){ctx.beginPath();ctx.moveTo(x+c,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h);ctx.lineTo(x+c,y+h);ctx.lineTo(x,y+h-c);ctx.lineTo(x,y+c);ctx.closePath()}
 function hudBtn(b,label,on,fs){
  const c=b.h*0.26,rgb=on?'255,208,40':'40,215,235';

@@ -307,7 +307,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyE'||e.code==='PageDown')turnPage(1);
   if(e.code==='Enter'||e.code==='Space'){e.preventDefault();goNext()}
   if(e.code==='KeyM')cycleMode();
-  if(e.code==='Escape'){setScene('menu');playOpen=true;playSel=mode==='test'?3:mode==='defense'?2:team?4:plus?1:0}
+  if(e.code==='Escape'){setScene('menu');playOpen=true;playSel=mode==='test'?2:team?3:plus?1:0}
   return;
  }
  if(paused){if(e.code==='Escape'||e.code==='Enter'||e.code==='Space'){e.preventDefault();setPause(false)}else if(e.code==='KeyR'){setPause(false);reset()}else if(e.code==='KeyM')toMenu();else if(e.code==='KeyO')setOpen=true;return}

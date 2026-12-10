@@ -689,7 +689,7 @@ function menuClick(){
  if(scene==='menu'){for(let i=0;i<MN_R.length;i++)if(inR(MN_R[i])){mnSel=i;mnAct(i);break}return}
  for(let sl=0;sl<PAGE;sl++){const idx=rosterPage*PAGE+sl;if(idx<KEYS.length&&inR(TAB(sl)))selected=KEYS[idx]}
  if(inR(ARW_L))turnPage(-1);if(inR(ARW_R))turnPage(1);
- if(inR(BTN_BACK)){setScene('menu');playOpen=true;playSel=mode==='test'?3:mode==='defense'?2:team?4:plus?1:0}
+ if(inR(BTN_BACK)){setScene('menu');playOpen=true;playSel=mode==='test'?2:team?3:plus?1:0}
  if(inR(BTN_GO))goNext();
  if(inR(BTN_MODE))cycleMode();
 }
