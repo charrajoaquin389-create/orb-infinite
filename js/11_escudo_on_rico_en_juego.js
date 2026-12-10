@@ -407,7 +407,13 @@ const PORTRAIT_SRC={
  ram:{src:'assets/img_14.jpg',thumb:[0.16,0,0.5,0.38],big:[0,0,0.95,1]}, // Ram
  ramattra:{src:'assets/img_15.jpg',thumb:[0.21,0.13,0.334,0.5],big:[0.25,0,0.5,1]}, // Ramattra
  maz:{src:'assets/img_16.jpg',thumb:[0.17,0.22,0.7,0.414],big:[0,0.04,1,0.81]}, // Megaknight
- storm:{src:'assets/img_17.jpg',thumb:[0.1,0.14,0.8,0.477],big:[0,0,1,0.81]} // Mago eléctrico
+ storm:{src:'assets/img_17.jpg',thumb:[0.1,0.14,0.8,0.477],big:[0,0,1,0.81]}, // Mago eléctrico
+ maki:{src:'assets/retrato_maki.jpg',thumb:[0.335,0.21,0.5,0.282],big:[0,0.08,1,0.78]}, // Maki
+ undyne:{src:'assets/retrato_undyne.jpg',thumb:[0.237,0.068,0.5,0.282],big:[0,0.02,1,0.78]}, // Undyne
+ sukuna:{src:'assets/retrato_sukuna.jpg',thumb:[0.226,0.185,0.54,0.305],big:[0,0.07,1,0.78]}, // Sukuna
+ choso:{src:'assets/retrato_choso.jpg',thumb:[0.025,0.275,0.52,0.293],big:[0,0.1,1,0.78]}, // Choso
+ reaper:{src:'assets/retrato_reaper.jpg',thumb:[0.05,0.13,0.5,0.282],big:[0,0.04,1,0.78]}, // Reaper
+ barbablanca:{src:'assets/retrato_barbablanca.jpg',thumb:[0.09,0.15,0.5,0.282],big:[0,0.08,1,0.8]} // Barbablanca
 };
 const PORTRAITS={};
 for(const id in PORTRAIT_SRC){const im=new Image(),P=PORTRAITS[id]={img:im,ok:false,thumb:PORTRAIT_SRC[id].thumb,big:PORTRAIT_SRC[id].big};im.onload=()=>{P.ok=true};im.src=PORTRAIT_SRC[id].src}
