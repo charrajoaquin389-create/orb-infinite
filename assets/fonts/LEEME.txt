@@ -1,0 +1,11 @@
+FUENTES DEL JUEGO (opcional, para jugar sin conexión)
+=====================================================
+El juego usa Bungee (títulos, banners, números de daño) y Nunito (menús y textos).
+Si hay internet las descarga solo de Google Fonts. Para que funcionen SIN internet,
+descarga estos archivos .woff2 y ponlos en esta carpeta con estos nombres exactos:
+
+  Bungee-Regular.woff2        (https://fonts.google.com/specimen/Bungee)
+  Nunito-Variable.woff2       (https://fonts.google.com/specimen/Nunito, fuente variable)
+
+Si no están, el juego usa Bungee/Nunito de internet y, si tampoco hay, Impact / la fuente del sistema.
+Los nombres de familia y la lógica de qué texto usa cada fuente están en js/00_fuentes.js.

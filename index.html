@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>ORB ARENA — Prototipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap">
+<style>
+/* Fuentes locales (opcionales, ver assets/fonts/LEEME.txt). Si faltan, cae a Bungee/Nunito de Google y luego a Impact/system-ui */
+@font-face{font-family:'OA Titulo';src:local('Bungee'),local('Bungee Regular'),url(assets/fonts/Bungee-Regular.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'OA Cuerpo';src:local('Nunito'),url(assets/fonts/Nunito-Variable.woff2) format('woff2');font-weight:200 1000;font-display:swap}
+html,body{height:100%;margin:0;background:#0d0f14;color:#cfd6e4;font-family:'OA Cuerpo','Nunito',system-ui,sans-serif;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#rot{display:none;position:fixed;inset:0;background:#0d0f14;color:#cfd6e4;align-items:center;justify-content:center;text-align:center;font:600 18px 'OA Cuerpo','Nunito',system-ui,sans-serif;z-index:9;padding:24px}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#wrap{height:100%;display:flex;align-items:center;justify-content:center}
+canvas{width:min(100vw,160vh);width:min(100vw,160dvh);height:auto;aspect-ratio:16/10;background:#161a23;cursor:crosshair;display:block}
+.maki-ult-cutscene{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#000;opacity:0;transition:opacity .9s ease;cursor:none}
+.maki-ult-cutscene.visible{opacity:1}
+.maki-ult-cutscene video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+@media(prefers-reduced-motion:reduce){.maki-ult-cutscene{transition:none}}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c" width="960" height="600"></canvas></div>
+<div id="rot">Gira el dispositivo en horizontal para jugar</div>
+<script src="js/00_fuentes.js"></script>
+<script src="js/01_datos_resources_en_godot.js"></script>
+<script src="js/02_navegacion_campo_de_fluj.js"></script>
+<script src="js/03_botiqu_n_trampa_m_mico_d.js"></script>
+<script src="js/04_choso_convergencia_esfer.js"></script>
+<script src="js/05_tormenta_descarga_doble.js"></script>
+<script src="js/06_ramattra_bast_n_de_minip.js"></script>
+<script src="js/07_itadori_pu_os_de_corto_a.js"></script>
+<script src="js/08_ulti_marejada_gemela.js"></script>
+<script src="js/09_utilidades_visuales.js"></script>
+<script src="js/10_jefe_alternativo_el_mete.js"></script>
+<script src="js/11_escudo_on_rico_en_juego.js"></script>
+<script src="js/12_sukuna.js"></script>
+<script src="js/13_roadhog.js"></script>
+<script src="js/14_bestiario.js"></script>
+<script src="js/15_elites.js"></script>
+<script src="js/16_feedback_y_cuenta.js"></script>
+<script src="js/17_derrota.js"></script>
+<script src="js/18_tienda_fx.js"></script>
+<script src="js/19_reaper.js"></script>
+<script src="js/20_tragaperras.js"></script>
+<script src="js/21_ruleta.js"></script>
+<script src="js/22_libreta.js"></script>
+<script src="js/23_steve_orb.js"></script>
+<script src="js/24_barras.js"></script>
+
+</body>
+</html>
