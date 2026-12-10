@@ -169,3 +169,6 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 - Blackjack (tienda → Casino → Blackjack): 6 mazos, el crupier se planta en todos los 17, blackjack paga 3:2 (BJ_PAY), ganar 1:1, empate devuelve. Solo Pedir / Plantarse / Doblar (sin dividir ni seguro). Todo por números: en la apuesta las teclas 1–5 suman fichas (BJ_CHIPS = 10, 25, 50, 100, 250) y en la mano 1 = Pedir, 2 = Plantarse, 3 = Doblar. Apuesta máxima BJ_MAX. bjSim(300000) en consola da el retorno de una estrategia simple.
 - Las monedas se descuentan al repartir (y al doblar) y se cobran al terminar la mano; no se puede salir a mitad de una mano. Cartas con slRand (js/20). Reusa roDealer / roChip / roAmt (js/21).
 - Hooks: js/02 (teclas), js/08 (clic), js/10 (ítem 'blackjack', vista previa e icono, shopOwn), js/11 (botón JUGAR y bucle de dibujo).
+
+### js/26_gemelos.js
+- Jefe LOS GEMELOS: dos ojos (twinC embiste 3 veces, twinR dispara un rayo gigante), 650 de vida cada uno (ENEMIES en js/01; sube +40% por cada jefe posterior). Números en TW (arriba del archivo). El rayo reusa drawBloodBeam y los sonidos de Sangre Perforante (js/04). Cuentan como un solo jefe al caer los dos (twinLeft). Se engancha en js/03 (IA y cartel), js/07 (drawTwinBeams), js/09 (aparición, dibujo, barras), js/11 (zona de pruebas y logros), js/14 (bestiario), js/17 (derrota).

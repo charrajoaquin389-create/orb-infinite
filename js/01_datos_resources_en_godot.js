@@ -141,6 +141,8 @@ const ENEMIES={
  devo:{color:'#0a0a14',r:46,hp:600,speed:70,dmg:14,score:600,ranged:false,boss:true,devo:true}, // jefe alternativo: el Devorador
  spider:{color:'#2a1a3a',r:40,hp:1530,speed:105,dmg:14,score:600,ranged:false,boss:true,spider:true}, // jefe alternativo: La Tejedora
  road:{color:'#8b8f77',r:46,hp:1200,speed:100,dmg:14,score:800,ranged:false,boss:true,road:true}, // jefe alternativo: Roadhog (gancho · escopeta con mucha dispersión que también absorbe + bola gorda · botella que cura); números de sus ataques en js/13 (RH)
+ twinC:{color:'#3fae3a',r:38,hp:650,speed:135,dmg:14,score:350,ranged:false,boss:true,twin:'charge'}, // jefe doble: Los Gemelos (ojo que embiste); lógica y números en js/26
+ twinR:{color:'#d1213f',r:38,hp:650,speed:115,dmg:10,score:350,ranged:false,boss:true,twin:'ray'}, // jefe doble: Los Gemelos (ojo del rayo)
  matri:{color:'#7a2e5a',r:48,hp:1100,speed:38,dmg:12,score:700,ranged:false,boss:true,matri:true}, // jefe alternativo: La Matriarca (invulnerable mientras tenga crías vivas)
  brood:{color:'#e07ab8',r:11,hp:24,speed:150,dmg:6,score:3,ranged:false,brood:true}, // cría de La Matriarca (usa los roles de Pac-Man; no sale en las oleadas)
  mspider:{color:'#7a5a9a',r:11,hp:16,speed:175,dmg:5,score:3,ranged:false} // cría de La Tejedora (no sale en las oleadas)

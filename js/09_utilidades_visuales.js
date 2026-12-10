@@ -585,6 +585,7 @@ function bossAct(e,enr){
  }else shake=Math.max(shake,5);
 }
 function drawBossTele(e){
+ if(e.t.twin)return drawTwinTele(e);
  if(e.t.road)return drawRoadTele(e);if(e.t.matri)return;if(e.t.spider)return drawSpTele(e);if(e.t.devo)return drawDevTele(e);
  if(e.t.meteo)return drawMeteoTele(e);
  if(e.t.pugil)return drawPugilTele(e);
@@ -602,6 +603,7 @@ function drawBossTele(e){
  }
 }
 function drawBossBody(e){
+ if(e.t.twin)return drawTwinBody(e);
  if(e.t.road)return drawRoadBody(e);if(e.t.matri)return drawMatriBody(e);if(e.t.spider)return drawSpBody(e);if(e.t.devo)return drawDevBody(e);
  if(e.t.meteo)return drawMeteoBody(e);
  if(e.t.pugil)return drawPugilBody(e);
@@ -705,6 +707,7 @@ function drawPugilBody(e){
 }
 function drawBossBar(){
  const e=enemies.find(q=>q.bo);if(!e||!player.health.alive)return;
+ if(e.t.twin)return drawTwinBars();
  if(e.t.road)return drawRoadBar(e);if(e.t.matri)return drawMatriBar(e);
  const b=e.bo,x=W/2-210,y=54,w=420,h=14,f=Math.max(0,e.health.hp/e.health.max),fs=Math.max(0,b.shown/e.health.max);
  const nm=(e.t.spider?'LA TEJEDORA  ·  FASE '+b.sp.ph:e.t.devo?'EL DEVORADOR  ·  FASE '+b.dv.phase:e.t.meteo?'EL METEORÓLOGO':e.t.pugil?'PÚGIL':'COLOSO')+(b.enr?'  ·  ENFURECIDO':'');
@@ -821,13 +824,16 @@ function drawSpBody(e){
  ctx.restore();
 }
 function spawnBoss(){
- const r3=Math.random(),k=['boss','pugil','meteo','devo','spider','matri','road'][Math.floor(r3*7)],t=ENEMIES[k],n=Math.floor(wave/BOSS_EVERY),hp=Math.round(t.hp*(1+0.4*(n-1)));
+ const r3=Math.random(),pool=['boss','pugil','meteo','devo','spider','matri','road','twins'],k=pool[Math.floor(r3*pool.length)],n=Math.floor(wave/BOSS_EVERY);
+ for(const q of k==='twins'?['twinC','twinR']:[k]){ // Los Gemelos entran de a dos
+ const t=ENEMIES[q],hp=Math.round(t.hp*(1+0.4*(n-1)));
  const target=mode==='defense'&&defenseCore?defenseCore:player;
  let px=target.x,py=target.y,ok=false;
  for(let i=0;i<80&&!ok;i++){const a=Math.random()*6.283,d=(i<40?520:300)+Math.random()*140;px=clamp(target.x+Math.cos(a)*d,t.r,WW-t.r);py=clamp(target.y+Math.sin(a)*d,t.r,WH-t.r);ok=freeSpot(px,py,t.r)}
- if(!ok)return;
- enemies.push(initEnemy({k,t,x:px,y:py,r:t.r,color:t.color,health:mkHealth(hp),atk:0,wander:0,wt:0,los:false,losT:0,sx:px,sy:py,sT:0.5,nudge:0,ndir:1,strafe:1}));
- banner={t:2.4,max:2.4,text:'¡OLEADA '+wave+' · '+(k==='road'?'JEFE: ROADHOG!':k==='matri'?'JEFE: LA MATRIARCA!':k==='spider'?'JEFE: LA TEJEDORA!':k==='devo'?'JEFE: EL DEVORADOR!':k==='pugil'?'JEFE: EL PÚGIL!':k==='meteo'?'JEFE: EL METEORÓLOGO!':'JEFE!')+'',col:'#ff4d8d'};shake=Math.max(shake,10);
+ if(!ok)continue;
+ enemies.push(initEnemy({k:q,t,x:px,y:py,r:t.r,color:t.color,health:mkHealth(hp),atk:0,wander:0,wt:0,los:false,losT:0,sx:px,sy:py,sT:0.5,nudge:0,ndir:1,strafe:1}));
+ }
+ banner={t:2.4,max:2.4,text:'¡OLEADA '+wave+' · '+(k==='twins'?'JEFE: LOS GEMELOS!':k==='road'?'JEFE: ROADHOG!':k==='matri'?'JEFE: LA MATRIARCA!':k==='spider'?'JEFE: LA TEJEDORA!':k==='devo'?'JEFE: EL DEVORADOR!':k==='pugil'?'JEFE: EL PÚGIL!':k==='meteo'?'JEFE: EL METEORÓLOGO!':'JEFE!')+'',col:'#ff4d8d'};shake=Math.max(shake,10);
 }
 // ---- Jefe: EL DEVORADOR (fase 1: esferas que persiguen · fase 2: campo de atracción · fase 3: pierde los satélites, absorbe proyectiles y los devuelve en ráfagas) ----
 const DV={n:5,sr:19,gap:44,spin:1.5,shp:70,resp:9,touch:10,soak0:0.35,soak:0.09, // satélites: cantidad, radio, separación del jefe, giro (rad/s), vida, reaparición (s), daño al tocarlos, fracción del daño de CUALQUIER ataque que absorbe el escudo: base + extra por satélite vivo (5 vivos = 80 %, 1 vivo = 44 %)
