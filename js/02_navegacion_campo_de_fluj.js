@@ -379,7 +379,7 @@ addEventListener('touchstart',e=>{
   if(lbHudHit(x,y)){lbTry();continue}
   if(mode==='test'&&panelHit(x,y)){const sx=mouse.x,sy=mouse.y;mouse.x=x;mouse.y=y;panelClick();mouse.x=sx;mouse.y=sy;continue}
   if(player.ch){const B=abPos(1);if(Math.hypot(x-B.x,y-B.y)<B.r+12){tj.b2=0.22;tj.cid=t.identifier;continue}} // Choso: botón de Sangre Perforante (habilidad 2), se mantiene para cargar
-  if(player.cb||player.sw||player.or||player.mz||player.ra||player.wr||player.sv){let hb=false;for(let i=0;i<((player.cb||player.sv||player.wr)?2:1);i++){const B=abPos(i);if(Math.hypot(x-B.x,y-B.y)<B.r+12){tj['b'+(i+1)]=0.22;hb=true;break}}if(hb)continue}
+  {const nb=abCount();if(nb){let hb=false;for(let i=0;i<nb;i++){const B=abPos(i);if(Math.hypot(x-B.x,y-B.y)<B.r+12){tj['b'+(i+1)]=0.22;hb=true;break}}if(hb)continue}} // un toque = la habilidad sale (estilo gadget)
    const U=ultPos();if(!CHARS[charId].noUlt&&tj.uid<0&&Math.hypot(x-U.x,y-U.y)<U.r+12){if(player.mk&&player.sw.ult.charge>=CHARS.maki.melee.ult.max){startMakiUltimate();continue}tj.uid=t.identifier;tj.ultT=0.22;continue}
   const hm=stickHome(true),ha=stickHome(false),dm=Math.hypot(x-hm.x,y-hm.y),da=Math.hypot(x-ha.x,y-ha.y),isMove=dm<da,Rr=stickR(isMove),hh=isMove?hm:ha,anch=(isMove?dm:da)<Rr*1.6; // cerca del joystick: fijo; en otro lado: flotante
   const bx=anch?hh.x:clamp(x,Rr+10,W-Rr-10),by=anch?hh.y:clamp(y,H*0.4,H-Rr-10);
@@ -410,11 +410,23 @@ addEventListener('touchend',touchEnd,{passive:false});addEventListener('touchcan
 let wvLatch=false;addEventListener('keydown',e=>{if(e.code==='Digit1'&&!e.repeat&&typeof player!=='undefined'&&player&&player.sw&&scene==='play'&&!paused)wvLatch=true}); // toque corto de la tecla 1
 addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)toggleFS()});
 addEventListener('resize',()=>{if(innerHeight>innerWidth&&scene==='play'&&!over&&!paused)setPause(true)}); // vertical: pausa
+function abCount(){ // cuántos botones de habilidad (1 y 2) tiene el personaje en el celu
+ if(player.cb||player.sv||player.wr||player.rp||player.un)return 2;
+ if(player.sw||player.or||player.mz||player.ra||player.su)return 1;
+ return 0}
+function abAutoAim(){ // botón de habilidad tocado SIN estar apuntando: la habilidad sale sola hacia el enemigo más cercano (Reaper: el Paso de Sombra va hacia donde te mueves)
+ const p=player,mv=Math.hypot(tj.mx,tj.my);let ux=tj.dx,uy=tj.dy,dist=260,near=null,nd=720;
+ for(const e of enemies){if(!e.health.alive)continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<nd){nd=d;near=e}}
+ if(p.rp){if(mv>0.2){ux=tj.mx/mv;uy=tj.my/mv}dist=CHARS[charId].step.range}
+ else if(near){const d=Math.max(nd,1);ux=(near.x-p.x)/d;uy=(near.y-p.y)/d;dist=Math.max(40,nd)}
+ else if(mv>0.2){ux=tj.mx/mv;uy=tj.my/mv}
+ const z=zoomV,vx=p.x-cam.x+ux*dist,vy=p.y-cam.y+uy*dist;mraw.x=W/2+(vx-W/2)*z;mraw.y=H/2+(vy-H/2)*z;syncMouse()}
 function touchTick(dt){ // el stick de apuntar mueve el 'cursor' alrededor del jugador y dispara al empujarlo
  if(scene!=='play')return;
  if(tj.ultT>0){tj.ultT-=dt;keys.Space=true;tj.ultOn=true}else if(tj.ultOn){keys.Space=false;tj.ultOn=false}
  for(const n of[1,2]){if(tj['b'+n]>0){tj['b'+n]-=dt;keys['Digit'+n]=true;tj['o'+n]=true}else if(tj['o'+n]){keys['Digit'+n]=false;tj['o'+n]=false}} // botones táctiles de habilidad 1 y 2
  if(!cfg.touch)return;
+ if(tj.aid<0&&!paused&&!over&&player.health.alive&&(tj.b1>0||tj.b2>0||tj.ultT>0||tj.o1||tj.o2||tj.ultOn||tj.cid>=0))abAutoAim();
  if(tj.aid>=0&&!paused&&!over){
   // direccion suavizada + leve imán hacia el enemigo más cercano a la línea de tiro
   const k=1-Math.exp(-28*dt);tj.sx+=(tj.dx-tj.sx)*k;tj.sy+=(tj.dy-tj.sy)*k;let l=Math.hypot(tj.sx,tj.sy)||1,ux=tj.sx/l,uy=tj.sy/l;
@@ -455,10 +467,24 @@ function drawTouchUI(){
    if(pr){ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.arc(U.x,U.y,U.r,0,7);ctx.fill()}
    ctx.fillStyle=full?'#fff':'#8d94a3';ctx.font='bold '+Math.round(15*Math.min(1.2,TSK))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ULTI',U.x,U.y+1);ctx.restore();
   }
-  drawCbTouch();drawChTouch();drawSwTouch();drawMakiTouch();drawOrTouch();drawMzTouch();drawRamTouch();drawWindRamTouch();drawSvTouch();
+  drawCbTouch();drawChTouch();drawSwTouch();drawMakiTouch();drawOrTouch();drawMzTouch();drawRamTouch();drawWindRamTouch();drawSvTouch();drawGenTouch();
  ctx.save();ctx.fillStyle='rgba(10,12,18,.6)';ctx.beginPath();ctx.roundRect(PAUSE_BTN.x,PAUSE_BTN.y,PAUSE_BTN.w,PAUSE_BTN.h,10);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1.5;ctx.stroke();
  ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(PAUSE_BTN.x+14,PAUSE_BTN.y+12,6,20);ctx.fillRect(PAUSE_BTN.x+24,PAUSE_BTN.y+12,6,20);ctx.restore();
  ctx.textBaseline='alphabetic';
+}
+
+function drawAbBtn(i,label,cd,max,col,on){ // botón táctil genérico de habilidad: anillo = recarga, número = segundos que faltan
+ const B=abPos(i),pr=tj['b'+(i+1)]>0,rdy=cd<=0,fr=max>0?Math.max(0,Math.min(1,1-cd/max)):1,lit=rdy||on;
+ ctx.save();ctx.globalAlpha=lit?1:0.7;ctx.fillStyle='rgba(10,12,18,.72)';ctx.beginPath();ctx.arc(B.x,B.y,B.r,0,7);ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=4;ctx.stroke();
+ ctx.strokeStyle=lit?col:'rgba(255,255,255,.4)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(B.x,B.y,B.r-1,-Math.PI/2,-Math.PI/2+6.283185*(on?1:fr));ctx.stroke();
+ if(pr){ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.arc(B.x,B.y,B.r,0,7);ctx.fill()}
+ ctx.fillStyle=lit?'#fff':'#8d94a3';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lit?label:cd.toFixed(1),B.x,B.y+1);ctx.restore()}
+function drawGenTouch(){ // Reaper (Forma Espectral + Paso de Sombra), Sukuna (Corte Mayor), Undyne (Lluvia de Lanzas + Jaula)
+ const c=CHARS[charId];
+ if(player.rp){const r=player.rp;drawAbBtn(0,'FORMA',r.wf.cd,c.wraith.cd,'#ff5a73',r.wf.t>0);drawAbBtn(1,'PASO',r.sh.cd,c.step.cd,'#ff5a73',r.sh.ph!=='')}
+ else if(player.su){const s=player.su;drawAbBtn(0,'CORTE',s.sk.cd,c.big.cd,'#ff4a5c',false)}
+ else if(player.un){const u=player.un;drawAbBtn(0,'LLUVIA',u.rain.cd,c.rain.cd,'#6dffb0',false);drawAbBtn(1,'JAULA',u.cage.cd,c.cage.cd,'#6dffb0',false)}
 }
 
 // ---- Editor de controles táctiles: mover y cambiar el tamaño de cada control ----
