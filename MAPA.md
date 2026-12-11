@@ -96,6 +96,7 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 
 ### js/12_sukuna.js
 - SUKUNA: Desmantelar (cortes en el punto del mouse) y ULTI FUGA (flecha de fuego gigante). Datos en CHARS.sukuna (js/01).
+- DOMINIO «Santuario Malévolo»: si apretás la ulti (barra llena) con 20 de vida o menos, sale esto EN VEZ de la Fuga: área de 540 px de radio sin escapatoria; los enemigos que toca la expansión quedan atrapados (la barrera cerrada tampoco deja entrar a otros) y reciben 55 cortes = 550 de daño por enemigo (un solo golpe de combo por enemigo). Sukuna es invulnerable mientras dura (hook en hurtPlayer, js/03). Datos en CHARS.sukuna.dom (js/01); lógica y dibujo en suStartDom/suDomUpdate/suDrawDom (js/12).
 
 ### js/13_roadhog.js
 - Jefe ROADHOG: gancho que te arrastra, chapa que absorbe daño + bola gorda, botella que lo cura. Números en RH (arriba del archivo) y ENEMIES.road (js/01). Se engancha en js/03 (IA), js/09 (init, dibujo, aparición), js/11 (zona de pruebas).
@@ -162,13 +163,8 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 - Aspecto de Steve: esfera de cristal turquesa con cinturón de cuero y bloques celestes con tachuelas, tapas violetas, cubitos de hielo flotando y chispas verdes (steveSphere(x,y,r,t,big); steveOrb para el combate). Hooks: orb() en js/03 (combate), js/11 (ficha del roster y arte grande de la selección; en el arte grande lleva un pico de diamante dentro).
 - COFRES QUITADOS: ya no hay cofres de hierro/dorado en la tienda (la pestaña ahora se llama «Casino», solo Tragaperras y Ruleta) ni cofres de monedas en el mapa (COIN_CHEST.p=0 en js/03; poné 0.10 para volver a verlos). El código de los cofres de la tienda (CHESTS, chestOp…) sigue en js/10 sin usarse.
 
+### js/25_blackjack.js
+- BLACKJACK: modo de juego aparte (tarjeta «BLACKJACK» en JUGAR, reemplazó a Defensa; escena 'bj'). Contra el bot crupier, con fichas propias (500 al empezar, guardadas en localStorage 'orbArena.bj.v1'), sin tocar las monedas de la tienda. Motor puro arriba del archivo (bjTot, bjPay, bjCanDouble, bjCanSplit…) y mesa/UI abajo. Reglas de la casa: 6 mazos, blackjack paga 6:5, crupier pide con 17 blando, doblar solo 9–11 duros, una sola división, sin seguro ni rendición (ventaja de la casa ≈2% jugando bien). Baraja con slRand (js/20), sin trucos. Hooks: index.html, js/02 (teclas), js/08 (clic, setScene), js/11 (tarjeta de modos y bucle de dibujo). DEFENSA se quitó del menú, de las pestañas de Récords y de los atajos; el código interno de defensa quedó sin usar.
+
 ### js/24_barras.js
 - Barras mejoradas: fancyBar/fancyBossName (vida de jefes: drawBossBar en js/09, drawMatriBar en js/03, drawRoadBar en js/13; placa metálica, cristal, brillo en movimiento, trozo blanco de daño reciente, marcas de fase, rombos en los extremos y vida actual/máxima) y ultBarFrame/ultBarClipStart/ultBarClipEnd (marco, cristal, marcas cada 25 % y brillo al estar lista; las llama drawUltBar en js/07, así que valen para TODAS las ultis). Para otro jefe nuevo basta llamar a fancyBar({x,y,w,h,f,fs,c0,c1,edge,ticks,txt}).
-
-### js/25_blackjack.js
-- Blackjack (tienda → Casino → Blackjack): 6 mazos, el crupier se planta en todos los 17, blackjack paga 3:2 (BJ_PAY), ganar 1:1, empate devuelve. Solo Pedir / Plantarse / Doblar (sin dividir ni seguro). Todo por números: en la apuesta las teclas 1–5 suman fichas (BJ_CHIPS = 10, 25, 50, 100, 250) y en la mano 1 = Pedir, 2 = Plantarse, 3 = Doblar. Apuesta máxima BJ_MAX. bjSim(300000) en consola da el retorno de una estrategia simple.
-- Las monedas se descuentan al repartir (y al doblar) y se cobran al terminar la mano; no se puede salir a mitad de una mano. Cartas con slRand (js/20). Reusa roDealer / roChip / roAmt (js/21).
-- Hooks: js/02 (teclas), js/08 (clic), js/10 (ítem 'blackjack', vista previa e icono, shopOwn), js/11 (botón JUGAR y bucle de dibujo).
-
-### js/26_gemelos.js
-- Jefe LOS GEMELOS: dos ojos (twinC embiste 3 veces, twinR dispara un rayo gigante), 650 de vida cada uno (ENEMIES en js/01; sube +40% por cada jefe posterior). Números en TW (arriba del archivo). El rayo reusa drawBloodBeam y los sonidos de Sangre Perforante (js/04). Cuentan como un solo jefe al caer los dos (twinLeft). Se engancha en js/03 (IA y cartel), js/07 (drawTwinBeams), js/09 (aparición, dibujo, barras), js/11 (zona de pruebas y logros), js/14 (bestiario), js/17 (derrota).

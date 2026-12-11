@@ -284,7 +284,8 @@ addEventListener('keydown',e=>{
  if(makiUltPlaying){if(e.code==='Space')e.preventDefault();return}
  keys[e.code]=true;if(e.code==='Space')e.preventDefault();
  if(layEdit){if(e.code==='Escape'||e.code==='Enter'){e.preventDefault();layEdit=false}return}
- if(scene==='menu'&&shopOpen){if(slotOp){slotKey(e);return}if(rouOp){rouKey(e);return}if(bjOp){bjKey(e);return}if(chestOp){chestKey(e);return}if(e.code==='Escape'||e.code==='KeyB'||e.code==='Backspace'){e.preventDefault();shopOpen=false}else if(e.code==='Enter'||e.code==='Space'){e.preventDefault();shopAct()}else if(e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();shopSel=Math.max(0,shopSel-1)}else if(e.code==='ArrowDown'||e.code==='KeyS'){e.preventDefault();shopSel=Math.max(0,Math.min(shopItems().length-1,shopSel+1))}else if(e.code==='ArrowLeft'||e.code==='ArrowRight'||e.code==='KeyA'||e.code==='KeyD'){e.preventDefault();const dir=(e.code==='ArrowLeft'||e.code==='KeyA')?-1:1;shopTab=(shopTab+SHOP_TABS.length+dir)%SHOP_TABS.length;shopSel=0}return}
+ if(scene==='bj'){bjKey(e);return}
+ if(scene==='menu'&&shopOpen){if(slotOp){slotKey(e);return}if(rouOp){rouKey(e);return}if(chestOp){chestKey(e);return}if(e.code==='Escape'||e.code==='KeyB'||e.code==='Backspace'){e.preventDefault();shopOpen=false}else if(e.code==='Enter'||e.code==='Space'){e.preventDefault();shopAct()}else if(e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();shopSel=Math.max(0,shopSel-1)}else if(e.code==='ArrowDown'||e.code==='KeyS'){e.preventDefault();shopSel=Math.max(0,Math.min(shopItems().length-1,shopSel+1))}else if(e.code==='ArrowLeft'||e.code==='ArrowRight'||e.code==='KeyA'||e.code==='KeyD'){e.preventDefault();const dir=(e.code==='ArrowLeft'||e.code==='KeyA')?-1:1;shopTab=(shopTab+SHOP_TABS.length+dir)%SHOP_TABS.length;shopSel=0}return}
  if(scene==='menu'&&besOpen){if(typeof besKey==='function')besKey(e);else besOpen=false;return}
  if(achOpen){if(e.code==='Escape'||e.code==='Enter'||e.code==='KeyL'){e.preventDefault();achOpen=false}else if(e.code==='ArrowLeft'){achTab=Math.max(0,achTab-1);achPage=0}else if(e.code==='ArrowRight'){achTab=Math.min(2,achTab+1);achPage=0}else if(e.code==='ArrowUp')achPage=Math.max(0,achPage-1);else if(e.code==='ArrowDown')achPage++;return}
  if(scene==='menu'&&recOpen){if(e.code==='Escape'||e.code==='Enter'||e.code==='KeyR'||e.code==='Backspace'){e.preventDefault();recOpen=false}else if(e.code==='ArrowLeft')recTabSet((recTabCur()+REC_TABS.length-1)%REC_TABS.length);else if(e.code==='ArrowRight')recTabSet((recTabCur()+1)%REC_TABS.length);else if(e.code==='ArrowUp')recPage=Math.max(0,recPage-1);else if(e.code==='ArrowDown')recPage=Math.min(recPages()-1,recPage+1);return}
@@ -297,7 +298,7 @@ addEventListener('keydown',e=>{
  }
  const i0=e.code==='Digit0'?9:/^Digit[1-9]$/.test(e.code)?+e.code[5]-1:-1,i=i0<KEYS.length?i0:-1;
  if(scene!=='play'){
-  if(scene==='menu'){if(e.code==='ArrowUp'||e.code==='KeyW')mnSel=(mnSel+MN_ITEMS.length-1)%MN_ITEMS.length;if(e.code==='ArrowDown'||e.code==='KeyS')mnSel=(mnSel+1)%MN_ITEMS.length;if(e.code==='Enter'||e.code==='Space'){e.preventDefault();mnAct(mnSel)}if(e.code==='KeyP'){mode='survival';plus=true;setScene('select')}if(e.code==='KeyD'){mode='defense';plus=false;setScene('select')}if(e.code==='KeyT'){mode='test';plus=false;setScene('select')}if(e.code==='KeyO')setOpen=true;if(e.code==='KeyL')achOpen=true;if(e.code==='KeyB')shopOpen=true;if(e.code==='KeyE')openBes();if(e.code==='KeyR')openRec();return}
+  if(scene==='menu'){if(e.code==='ArrowUp'||e.code==='KeyW')mnSel=(mnSel+MN_ITEMS.length-1)%MN_ITEMS.length;if(e.code==='ArrowDown'||e.code==='KeyS')mnSel=(mnSel+1)%MN_ITEMS.length;if(e.code==='Enter'||e.code==='Space'){e.preventDefault();mnAct(mnSel)}if(e.code==='KeyP'){mode='survival';plus=true;setScene('select')}if(e.code==='KeyJ'){playOpen=false;bjOpen();return}if(e.code==='KeyT'){mode='test';plus=false;setScene('select')}if(e.code==='KeyO')setOpen=true;if(e.code==='KeyL')achOpen=true;if(e.code==='KeyB')shopOpen=true;if(e.code==='KeyE')openBes();if(e.code==='KeyR')openRec();return}
   const n=KEYS.indexOf(selected),before=selected;
   if(i>=0)selected=KEYS[i];
   if(e.code==='ArrowRight'||e.code==='KeyD')selected=KEYS[(n+1)%KEYS.length];
@@ -307,7 +308,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyE'||e.code==='PageDown')turnPage(1);
   if(e.code==='Enter'||e.code==='Space'){e.preventDefault();goNext()}
   if(e.code==='KeyM')cycleMode();
-  if(e.code==='Escape'){setScene('menu');playOpen=true;playSel=mode==='test'?2:team?3:plus?1:0}
+  if(e.code==='Escape'){setScene('menu');playOpen=true;playSel=mode==='test'?3:team?4:plus?1:0}
   return;
  }
  if(paused){if(e.code==='Escape'||e.code==='Enter'||e.code==='Space'){e.preventDefault();setPause(false)}else if(e.code==='KeyR'){setPause(false);reset()}else if(e.code==='KeyM')toMenu();else if(e.code==='KeyO')setOpen=true;return}
