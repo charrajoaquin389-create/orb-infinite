@@ -5,6 +5,7 @@ function fistPos(h,ext,rm,a){const c=CHARS[charId].fist,side=h?1:-1,fw=c.rest.f+
  return[player.x+Math.cos(a)*fw-Math.sin(a)*lt,player.y+Math.sin(a)*fw+Math.cos(a)*lt]}
 let suSlowV=1; // Sukuna: tiempo del mundo mientras carga la FUGA (entra y sale suave)
 function worldScale(){
+ if(player&&player.sj&&sjSlow()<1)return sjSlow(); // Sanji concentrando la ulti
  if(player&&player.su&&player.health.alive&&suSlowV<1)return suSlowV; // pausa dramatica: el mundo casi se detiene mientras Itadori concentra su energia
  if(player&&player.ki&&player.health.alive&&kiSlowV<1)return kiSlowV; // zona de Killua: cámara lenta gradual (entra y sale suave)
  if(player&&player.ch&&player.ch.fm&&player.health.alive)return player.ch.fm.sc; // Choso: mientras se forma la bola de picos, todo va a cámara lenta
@@ -313,12 +314,13 @@ function draw(){
  drawRamUnder();
  drawMortars();drawEchoPend();drawStormBody();drawMeteoUnder();drawSpiderUnder();
  for(const e of enemies)if(visible(e,170)){const ox=e.x,oy=e.y;if(e.stun>0){e.x+=(Math.random()-0.5)*6;e.y+=(Math.random()-0.5)*6} // aturdido: vibra de verdad
+  if(e.sjAir>0){const lh=sjLiftH(e);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(e.x,e.y+e.r*0.8,Math.max(2,e.r*0.9-lh*0.2),e.r*0.3,0,0,7);ctx.fill();e.y-=lh} // Sanji: en el aire
   if(e.bo)drawBossTele(e);if(e.xpl)drawExploder(e);if(e.mm)drawMimicBody(e);else orb(e,e.fa?phAlpha(e):1);if(e.elite)drawElite(e);if(e.ec)drawEcho(e);if(e.lc)drawLeech(e);if(e.fa)drawPhantom(e);if(e.t.mortar)drawMortarTube(e);if(e.bx)drawBoxer(e);if(e.th)drawThrower(e);if(e.hl)drawHealer(e);if(e.hlAt)drawHealGlow(e);if(e.bo)drawBossBody(e);if(e.fz&&e.fz.p>0)drawIce(e);if(e.immortal)drawMeter(e);e.x=ox;e.y=oy}
  for(const b of ebullets){if(b.echo){drawEchoBolt(b);continue}if(b.fire){drawFireFist(b);continue}if(b.hm){drawDevOrb(b);continue}if(b.petal){drawPetal(b);continue}if(b.fat){drawScrapBall(b);continue}ctx.fillStyle=b.col||'#ff9d9d';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill();if(b.fat){ctx.strokeStyle='#fff3c0';ctx.lineWidth=3;ctx.stroke()}}
  drawTwinBeams();
  drawUpOrbs();drawUpFx();drawBooms();drawPotions();drawBots();
  for(const b of bullets){if(b.un){drawUnSpear(b);continue}if(b.rp){drawPellet(b);continue}if(b.arrow){drawArrow(b);continue}if(b.bl){drawBloodBullet(b);continue}if(b.spike){ctx.strokeStyle='rgba(170,225,255,.35)';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*0.045,b.y-b.vy*0.045);ctx.stroke();ctx.lineCap='butt';drawSpike(b.x,b.y,b.ang,1);continue}if(b.windCut){drawWindCut(b);continue}if(b.ram){ctx.strokeStyle='rgba(176,40,255,.55)';ctx.lineWidth=b.r*1.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*0.03,b.y-b.vy*0.03);ctx.stroke();ctx.lineCap='butt';ctx.fillStyle='rgba(160,20,255,.35)';ctx.beginPath();ctx.arc(b.x,b.y,b.r*2.3,0,7);ctx.fill();ctx.fillStyle='#b312ff';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill();ctx.fillStyle='#f0c8ff';ctx.beginPath();ctx.arc(b.x,b.y,b.r*0.42,0,7);ctx.fill();continue}ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill()}
- drawFxUnder();drawJoUnder();drawKiUnder();drawCbUnder();drawOrUnder();drawMzUnder();drawSvUnder();drawChUnder();drawRpUnder();drawUnUnder();drawUnSkUnder();
+ drawFxUnder();drawJoUnder();drawKiUnder();drawCbUnder();drawOrUnder();drawMzUnder();drawSvUnder();drawChUnder();drawRpUnder();drawUnUnder();drawUnSkUnder();sjDrawUnder();
  if(player.sk)drawSkBeams();
  if(player.health.alive){
    if(player.sk)drawSkullBack();
@@ -338,12 +340,12 @@ function draw(){
   if(player.ra)drawRam();
   if(player.sv)drawSteve();
   if(player.rp)drawReaper();
-  if(player.bb)drawBb();if(player.bt)drawBt();if(player.su)drawSu();
+  if(player.bb)drawBb();if(player.bt)drawBt();if(player.su)drawSu();if(player.sj)drawSj();
   if(player.un)drawUndyne();
    drawDreamShield();
  }
  if(player.ch&&player.health.alive){drawChBeams();drawChForm()}
- drawFxOver();drawMeteoOver();drawSpiderOver();drawOrCosmos();drawBbWaves();drawBtOver();drawUnOver();drawUnSkOver();
+ drawFxOver();drawMeteoOver();drawSpiderOver();drawOrCosmos();drawBbWaves();drawBtOver();drawUnOver();drawUnSkOver();sjDrawOver();
  drawKillFx();drawVdFx();for(const p of parts){ctx.globalAlpha=Math.max(0,p.t/p.max);if(p.ln){vdSpark(p);continue}ctx.fillStyle=p.color;ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)}
  ctx.globalAlpha=1;ctx.font='bold 18px system-ui';ctx.textAlign='center';
  for(const d of dmgNums)drawDmgNum(d); // js/16
@@ -354,7 +356,7 @@ function draw(){
  ctx.fillText(mode==='test'?'ZONA DE PRUEBAS   ·   Enemigos: '+enemies.length:mode==='defense'?'DEFENSA · Oleada '+wave+(wst==='break'?' · siguiente en '+Math.ceil(wbt)+'s':' · restan '+(wq.length+enemies.length))+' · Punto '+Math.ceil(defenseCore.hp)+'/'+defenseCore.max+'   Bajas: '+kills+'   Tiempo: '+mm+':'+ss:'Oleada '+wave+(wst==='break'?' · siguiente en '+Math.ceil(wbt)+'s':' · restan '+(wq.length+enemies.length))+'   Puntos: '+score+'   Bajas: '+kills+'   Tiempo: '+mm+':'+ss+'   Enemigos: '+enemies.length,14,24);
  if(defenseCore)bar(14,32,210,7,defenseCore.hp/defenseCore.max,defenseCore.hp/defenseCore.max>0.35?'#42e5d9':'#ff5d62');
  ctx.font='12px system-ui';ctx.fillStyle='#8b94a8';
-   if(!over)ctx.fillText(cfg.touch?CHARS[charId].name:CHARS[charId].name+'  |  '+(mode==='test'?'N personaje':player.cb?'1 curar · 2 sombra':player.or?'1 humo · N personaje':player.mz?'1 furia · N personaje':player.sv?'1 espada/arco · 2 poción · N personaje':player.wr?'1 Paso Aéreo · 2 El Huma · N personaje':player.ch?'2 (mantén y suelta) Sangre Perforante · N personaje':player.mk?'1 embestida · ESPACIO ulti · N personaje':player.su?'1 corte mayor · ESPACIO ulti · N personaje':player.un?'1 lluvia de lanzas · 2 jaula de tridentes · ESPACIO ulti · N personaje':(player.rp||player.bb||player.bt||player.su)?'ESPACIO ulti · 1-'+(KEYS.length>9?'0':KEYS.length)+' personaje':player.sw?'1 tajo de arco · N personaje':'1-'+(KEYS.length>9?'0':KEYS.length)+' personaje')+' · WASD mover · Mouse apuntar/disparar · R reiniciar',14,H-14);
+   if(!over)ctx.fillText(cfg.touch?CHARS[charId].name:CHARS[charId].name+'  |  '+(mode==='test'?'N personaje':player.cb?'1 curar · 2 sombra':player.or?'1 humo · N personaje':player.mz?'1 furia · N personaje':player.sv?'1 espada/arco · 2 poción · N personaje':player.wr?'1 Paso Aéreo · 2 El Huma · N personaje':player.ch?'2 (mantén y suelta) Sangre Perforante · N personaje':player.mk?'1 embestida · ESPACIO ulti · N personaje':player.su?'1 corte mayor · ESPACIO ulti · N personaje':player.sj?'ESPACIO ulti · N personaje':player.un?'1 lluvia de lanzas · 2 jaula de tridentes · ESPACIO ulti · N personaje':(player.rp||player.bb||player.bt||player.su)?'ESPACIO ulti · 1-'+(KEYS.length>9?'0':KEYS.length)+' personaje':player.sw?'1 tajo de arco · N personaje':'1-'+(KEYS.length>9?'0':KEYS.length)+' personaje')+' · WASD mover · Mouse apuntar/disparar · R reiniciar',14,H-14);
  if(player.ab&&player.health.alive){const a=player.ab,cx=W/2,y=H-104;
   for(let i=0;i<4;i++){const on=a.slots[i],bl=a.state==='charging'&&i===a.gen;drawSpike(cx-45+i*30,y,-Math.PI/2,on||bl?1:0.5,bl?a.t/CHARS[charId].ab.genDelay:1,!on&&!bl)}
   ctx.textAlign='center';ctx.font='12px system-ui';ctx.fillStyle='#bfe9ff';
@@ -377,7 +379,7 @@ function draw(){
  if(player.ki&&player.health.alive)drawKiHud();
  if(player.or&&player.health.alive)drawOrHud();
  if(player.rp&&player.health.alive)drawRpHud();
- if(player.bb&&player.health.alive)drawBbHud();if(player.bt&&player.health.alive)drawBtHud();if(player.su&&player.health.alive)drawSuHud();
+ if(player.bb&&player.health.alive)drawBbHud();if(player.bt&&player.health.alive)drawBtHud();if(player.su&&player.health.alive)drawSuHud();if(player.sj&&player.health.alive)drawSjHud();
  if(player.un&&player.health.alive)drawUnHud();
  if(player.cb&&player.health.alive)drawCbHud();
  if(player.mz&&player.health.alive)drawMzHud();

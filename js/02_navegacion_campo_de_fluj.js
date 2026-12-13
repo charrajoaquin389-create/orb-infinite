@@ -315,7 +315,7 @@ addEventListener('keydown',e=>{
  if(lb.open){lbKey(e);return}
  if(e.code==='KeyG'&&!e.repeat){lbTry();return}
  const swap=id=>{if(mode==='test'){const ens=enemies,px=player.x,py=player.y;reset(id);enemies=ens;player.x=px;player.y=py}else reset(id)};
- if(i>=0&&mode!=='test'&&!player.cb&&!player.sw&&!player.or&&!player.mz&&!player.ra&&!player.wr&&!player.sv&&!player.ch&&!player.rp&&!player.un&&!player.bt&&!player.su)swap(KEYS[i]); // (rp = Reaper: usa 1 y 2 como habilidades; si un personaje nuevo usa los dígitos, agrégalo a esta lista) en la zona de pruebas los dígitos ya no cambian de personaje (1 y 2 son habilidades; 5-8 crean enemigos): usa N
+ if(i>=0&&mode!=='test'&&!player.cb&&!player.sw&&!player.or&&!player.mz&&!player.ra&&!player.wr&&!player.sv&&!player.ch&&!player.rp&&!player.un&&!player.bt&&!player.su&&!player.sj)swap(KEYS[i]); // (rp = Reaper: usa 1 y 2 como habilidades; si un personaje nuevo usa los dígitos, agrégalo a esta lista) en la zona de pruebas los dígitos ya no cambian de personaje (1 y 2 son habilidades; 5-8 crean enemigos): usa N
  if(e.code==='KeyN')swap(KEYS[(KEYS.indexOf(charId)+1)%KEYS.length]);
  if(e.code==='KeyR'||(over&&overT>0.8&&e.code==='Enter'))reset();
  if(e.code==='Escape'){if(over){selected=charId;setScene('menu')}else setPause(true)}
@@ -362,7 +362,7 @@ function updStick(isMove,x,y){const R=stickR(isMove);
  else{const s=stickMove(tj.abx,tj.aby,x,y,R);tj.am=s.m;if(s.m>0.12){tj.dx=s.nx;tj.dy=s.ny}tj.akx=s.kx;tj.aky=s.ky}}
  function ultFrac(){const p=player,c=CHARS[charId];if(c.noUlt)return 0;let ch=0,mx=100;
  if(p.sw){ch=p.sw.ult.charge;mx=c.melee.ult.max}else if(p.ul){ch=p.ul.charge;mx=c.ult.max}
- else{const o=p.fi||p.jo||p.st||p.sk||p.ki||p.cb||p.or||p.mz||p.ra||p.wr||p.sv||p.rp||p.bb||p.bt||p.su||p.un;if(o){ch=o.ult.charge;mx=c.ult.max}}
+ else{const o=p.fi||p.jo||p.st||p.sk||p.ki||p.cb||p.or||p.mz||p.ra||p.wr||p.sv||p.rp||p.bb||p.bt||p.su||p.sj||p.un;if(o){ch=o.ult.charge;mx=c.ult.max}}
  return Math.max(0,Math.min(1,ch/mx))}
 addEventListener('touchstart',e=>{
  e.preventDefault();

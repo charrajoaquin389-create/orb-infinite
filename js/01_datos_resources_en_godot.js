@@ -104,9 +104,18 @@ const CHARS={
   passive:{name:'Santuario de la masacre',every:5,max:3,dmgMul:1.3,heal:0.15}, // every: impactos por marca · max: marcas · dmgMul: daño de la siguiente habilidad ofensiva ([1] o ulti) con las marcas llenas (se gastan) · heal: fracción de vida máx. al matar a un enemigo marcado (marcado = golpeado por una habilidad potenciada)
   big:{name:'Corte Mayor',cd:6,dmg:70,len:420,w:46,range:620,warn:0.4,fade:0.45,push:0,ult:0}, // [1] Corte Mayor · cd: enfriamiento (s) · dmg/len/w: daño, largo y grosor · warn: s de aviso (más lento que el básico) · ult: carga de ulti por enemigo
   ult:{name:'FUGA',max:100,cast:2.4,worldSlow:1,lock:0.35,turn:6,slow:0.3,len:1120,w:160,headLen:300,headW:460,speed:1050,maxDist:2600,dmg:450,push:260,rec:0.5, // worldSlow: velocidad del tiempo del mundo mientras se carga la flecha (1 = normal, 0.25 = cámara lenta) · cast: s que tarda en formarse (la ulti ya no usa video) · lock: s finales con la dirección ya fija · slow: velocidad al cargar · len/w: largo y grosor de la flecha · headLen/headW: punta · speed: px/s · maxDist: recorrido máx. · dmg: daño único a cada enemigo que arrasa · push: empuje
-   theme:{fill:'#ff6a1f',hot:['#fff1c2','#ff9a3a'],name:'#ffb070',textFull:'#2a0e00'}}}
+   theme:{fill:'#ff6a1f',hot:['#fff1c2','#ff9a3a'],name:'#ffb070',textFull:'#2a0e00'}}},
+ sanji:{name:'Sanji',color:'#f2c14e',hp:130,speed:265,sj:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:0,spread:0,r:0},
+  kick:{reset:0.8, // reset: s sin atacar tras los que el combo vuelve al primer golpe
+   lift:{dur:0.55,h:34,maxR:20}, // patada ascendente: s en el aire, altura (px) y tamaño máx. del enemigo que se levanta (jefes no)
+   sw:[{dmg:9,windup:0.05,strike:0.09,recovery:0.07,arc:1.9,len:52,push:10,ult:2.5,side:1}, // [0] patada horizontal: poco daño y recuperación mínima
+       {dmg:14,windup:0.09,strike:0.11,recovery:0.14,arc:1.5,len:58,push:14,ult:3.5,side:-1,lift:true}, // [1] patada ascendente
+       {dmg:21,windup:0.11,strike:0.22,recovery:0.26,arc:6.2832,len:74,push:75,ult:4.5,side:1}]}, // [2] giro de 360°
+  ult:{name:'IFRIT JAMBE',max:100,charge:1.2,slow:0.25, // charge: s concentrando · slow: velocidad del mundo mientras concentra
+   dash:{range:520,speed:2600,dmg:30},flurry:{n:12,every:0.085,R:105,dmg:13,push:6},final:{windup:0.32,R:230,dmg:220,push:220},rec:0.45,boomT:0.7,
+   theme:{fill:'#1f7dff',hot:['#e0f6ff','#5cc8ff'],name:'#8fdcff',textFull:'#02122e'}}}
 };
- const KEYS=['pulse','blast','itadori','jotaro','storm','osario','killua','cab','orion','maz','ramattra','ram','steve','maki','choso','reaper','barbablanca','undyne','bateador','sukuna'];
+ const KEYS=['pulse','blast','itadori','jotaro','storm','osario','killua','cab','orion','maz','ramattra','ram','steve','maki','choso','reaper','barbablanca','undyne','bateador','sukuna','sanji'];
 // ---- Maki: DESPERTAR. Tras la animación de su ulti recibe un buff permanente (hasta que acabe la partida) y cambia de arma ----
 const MAKI_AW={hp:1.6,dmg:1.5,red:0.8,spd:1.25,regen:0.01}; // vida máx. x1.6 (y se cura por completo), daño x1.5, daño recibido -20%, movimiento +25%, regenera 1% de la vida máx. por segundo
 const MAKI_AW_MELEE=Object.assign({},CHARS.maki.melee,{dmg:16,as:1.45,arc:1.7,len:162}); // arma nueva: tajo 12→16 (x1.5 con el buff = x2 en total), +34% de velocidad de ataque, arco más ancho y más alcance
@@ -424,7 +433,7 @@ function reset(id){makiSongStop();
   if(c.melee)player.sw={state:'idle',t:0,center:0,rest:-1,fx:0,fxT:0,hit:new Set(),trails:[],tr:null,wv:{n:CHARS[charId].melee.wave.n,t:0,list:[],p1:false,flash:0,msg:0},wave:false,ult:{charge:0,n:0,ph:'in',t:0,a:0,aFrom:0,m:1,mFrom:1}};
   if(c.mk)player.mk={cd:0,t:0,a:0,moved:0,hit:new Set(),aw:false,awT:0,fl:1,sx:0,sy:0,ex:0,ey:0,fade:0,rt:0}; // aw: Despertar activo; fl: giro del arma (1 / -1) para que el filo vaya siempre por delante
  if(c.rp)player.rp={hand:0,cd:0,kick:[0,0],flash:[0,0],fx:[],ult:{charge:0,ph:'',t:0,tk:0,n:0,spin:0},wf:{t:0,cd:0},sh:{ph:'',t:0,cd:0,x:0,y:0},p1:false,p2:false}; // hand: escopeta que dispara a continuación (0 izq / 1 der)
- if(c.bt)player.bt=btInit();if(c.su)player.su=suInit();if(c.bb)player.bb={st:'idle',k:0,t:0,kind:'slash',center:0,rest:1,wa:0,ia:0.78,comboT:0,hit:new Set(),trails:[],tr:null,ult:{charge:0,ph:'',t:0,sp:0,hits:0,waves:[]}}; // k: golpe del combo (0 tajo · 1 tajo · 2 estocada) · ia: postura de espera del arma
+ if(c.bt)player.bt=btInit();if(c.su)player.su=suInit();if(c.sj)player.sj=sjInit();if(c.bb)player.bb={st:'idle',k:0,t:0,kind:'slash',center:0,rest:1,wa:0,ia:0.78,comboT:0,hit:new Set(),trails:[],tr:null,ult:{charge:0,ph:'',t:0,sp:0,hits:0,waves:[]}}; // k: golpe del combo (0 tajo · 1 tajo · 2 estocada) · ia: postura de espera del arma
   if(c.un)player.un={cd:0,kick:0,n:0,tgt:null,tt:0,sp:[],iv:0,dmgAcc:0,det:0,hp0:-1,p1:false,p2:false,rain:{cd:0,v:[]},cage:{cd:0,c:[]},ult:{charge:0,ph:'',t:0,clk:0,tk:0,x:0,y:0,sx:0,sy:0,flash:0,out:0}}; // iv: s de invulnerabilidad restantes (ulti) · rain/cage: habilidades 1 y 2 · n: aciertos seguidos al mismo objetivo (tgt) · tt: tiempo restante de la racha · sp: lanzas del Juicio en el aire
  cam.x=player.x-W/2;cam.y=player.y-H/2;
  placeMedkits();botsInit();mortars=[];echoPend.length=0;ECHO.rec.length=0;coins.length=0;runCoins=0;coinWaveGot=0;coinsRun=coinsOn();dreamShieldCd=0;dreamShieldFlash=0;

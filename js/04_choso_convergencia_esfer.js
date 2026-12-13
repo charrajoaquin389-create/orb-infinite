@@ -321,6 +321,7 @@ function castZone(){sfxUlt();const u=CHARS[charId].ult,R=player.r*u.scale;
 function updateZones(dt){for(let i=zones.length-1;i>=0;i--){zones[i].t+=dt;{const z=zones[i];if(z.t>0.2&&Math.random()<dt*22&&parts.length<150*Q.p){const a=Math.random()*6.283,d=Math.sqrt(Math.random())*z.r*0.95,m=0.9+Math.random()*0.9;parts.push({x:z.x+Math.cos(a)*d,y:z.y+Math.sin(a)*d-20,vx:(Math.random()-0.5)*18,vy:18+Math.random()*26,t:m,max:m,color:Math.random()<0.5?'#ffffff':'#bfe9ff',s:1.6+Math.random()*2})}}if(zones[i].t>=zones[i].dur){const z=zones[i];sfxZoneEnd();decal('frostbig',z.x,z.y,z.r,3.2);zones.splice(i,1)}}}
 function freezeMul(e,dt){ // multiplicador de velocidad: 1 normal, entre 0 y 1 ralentizado, 0 congelado
  if(tsActive())return 0; // THE WORLD: todo el mundo detenido
+ if(e.sjAir>0)return 0; // Sanji: levantado por la patada ascendente
  if(e.stun>0){e.stun-=dt;return 0} // aturdido por un rayo: no se mueve ni ataca
  let f=e.fz;
  if(f&&f.st===1){f.t-=dt;if(f.t>0)return 0;f.st=0;f.p=0;f.done.add(f.id);sfxThaw()} // se descongela: inmune a ESTA ulti
