@@ -722,7 +722,7 @@ let mortars=[];
 // Fantasma: sólido ~3 s (te persigue y golpea al contacto) → se desvanece 0,4 s → intangible (nada le hace daño, las balas y las paredes lo atraviesan) y vuela a un punto a tu ESPALDA (opuesto a donde apuntas) → reaparece 0,5 s quieto y vulnerable → vuelve a empezar
 function phantomAI(e,dt,d,ux,uy){const a=e.fa,t=e.t;a.t-=dt;let vx=0,vy=0;
  if(a.ph==='solid'){e.pz=false;
-  if(d>e.r+player.r){const q=pathDir(e,ux,uy);vx=q[0]*t.speed;vy=q[1]*t.speed}else if(e.atk<=0){e.atk=0.9;hurtPlayer(t.dmg,e)}
+  if(d>e.r+player.r){const q=pathDir(e,ux,uy);vx=q[0]*t.speed;vy=q[1]*t.speed}else if(e.atk<=0&&tacCanHit()){e.atk=0.9;tacHit();hurtPlayer(t.dmg,e)}
   if(a.t<=0&&d>140){a.ph='fade';a.t=0.4}}
  else if(a.ph==='fade'){vx=ux*t.speed*0.3;vy=uy*t.speed*0.3;if(a.t<=0){a.ph='ghost';a.t=1.8;e.pz=true;rings.push({x:e.x,y:e.y,t:0,max:0.3,r0:e.r,r1:e.r+36,col:'190,210,255',w:3})}}
  else if(a.ph==='ghost'){e.pz=true;const ag=Math.atan2(mouse.y+cam.y-player.y,mouse.x+cam.x-player.x),dx=player.x-Math.cos(ag)*115-e.x,dy=player.y-Math.sin(ag)*115-e.y,dd=Math.hypot(dx,dy)||1;
@@ -785,9 +785,10 @@ function updateEchoes(dt){for(let i=echoPend.length-1;i>=0;i--){const p=echoPend
  burst(p.px,p.py,p.col,6);rings.push({x:p.px,y:p.py,t:0,max:0.3,r0:6,r1:34,col:'220,210,255',w:3})}}
 function echoAI(e,dt,d,ux,uy){const t=e.t,a=e.ec;let vx=0,vy=0;a.cd-=dt;
  if(a.ph==='listen'){a.t-=dt;if(a.t<=0){echoRelease(e,a.snap);a.ph='idle';a.cd=ECHOC.cd+Math.random()*1.6;a.snap=null}return[0,0]} // quieto mientras escucha
- if(!e.los||d>400){const q=pathDir(e,ux,uy);vx=q[0]*t.speed;vy=q[1]*t.speed}
- else if(d<230){vx=-ux*t.speed;vy=-uy*t.speed}
- else{vx=-uy*e.strafe*t.speed*0.5;vy=ux*e.strafe*t.speed*0.5}
+ if(!e.los||d>400){const q=(!e.los&&tacFirePos(e,dt))||pathDir(e,ux,uy);vx=q[0]*t.speed;vy=q[1]*t.speed}
+ else{if(d<230){vx=-ux*t.speed;vy=-uy*t.speed}
+  else{vx=-uy*e.strafe*t.speed*0.5;vy=ux*e.strafe*t.speed*0.5}
+  const k=tacKeepSight(e,vx,vy);vx=k[0];vy=k[1]}
  if(a.cd<=0&&d<620&&e.los){const rec=ECHO.rec;if(rec.length&&time-rec[rec.length-1].t<ECHOC.mem){const s=echoSnap(echoCount());if(s.length){a.ph='listen';a.t=ECHOC.listen;a.snap=s}}}
  return[vx,vy]}
 function drawEcho(e){const tm=performance.now()/1000,r=e.r,a=e.ec,f=Math.atan2(player.y-e.y,player.x-e.x),ox=Math.cos(f+1.5708)*5,oy=Math.sin(f+1.5708)*5,w=1+0.4*Math.sin(tm*6);
