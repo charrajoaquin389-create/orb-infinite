@@ -177,4 +177,4 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 - SANJI: combo de 3 patadas (horizontal · ascendente que levanta enemigos chicos · giro 360°) [1] DIABLE JAMBE (6 s de patadas que queman; el 3er golpe explota) y ulti IFRIT JAMBE (concentra, dash al cursor, ráfaga y explosión azul). Todos los números en CHARS.sanji (js/01). Ganchos: js/01, 02, 03, 04, 07, 08 y 11.
 
 ### js/28_enemigos_fx.js
-- Retoques solo visuales de Mitosis, Clérigo, Lanzador de bumeranes, Mímico y Fantasma (enFxUnder / enFxOver, enganchados en el bucle de enemigos de js/07).
+- Retoques solo visuales de Mitosis, Clérigo, Lanzador de bumeranes, Mímico, Fantasma, Grunt, Runner, Tank, Shooter y Explosivo (enFxUnder / enFxOver, enganchados en el bucle de enemigos de js/07).
