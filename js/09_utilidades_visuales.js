@@ -309,8 +309,10 @@ function boxerAI(e,dt,d,ux,uy){
  const b=e.bx,t=e.t;let vx=0,vy=0;b.t+=dt;
  if(b.ph==='idle'){
   e.face=Math.atan2(uy,ux);
-  if(d>78){const q=pathDir(e,ux,uy);vx=q[0]*t.speed;vy=q[1]*t.speed}
-  else{vx=-uy*e.strafe*t.speed*0.35;vy=ux*e.strafe*t.speed*0.35;if(e.atk<=0){b.ph='wind';b.t=0;b.h=0}}
+  const s=e.tTurn?null:tacMove(e,d); // sin turno espera en su puesto (js/29)
+  if(s){vx=s[0]*t.speed;vy=s[1]*t.speed}
+  else if(d>78){const q=pathDir(e,ux,uy);vx=q[0]*t.speed;vy=q[1]*t.speed}
+  else{vx=-uy*e.strafe*t.speed*0.35;vy=ux*e.strafe*t.speed*0.35;if(e.atk<=0&&tacCanHit()){tacHit(TAC.gapHeavy);b.ph='wind';b.t=0;b.h=0}}
  }else if(b.ph==='wind'){ // se echa hacia atras y carga el puño (aviso al jugador)
   if(b.t<BX_WIND_T-0.1)e.face=Math.atan2(uy,ux);
   vx=-Math.cos(e.face)*t.speed*0.3;vy=-Math.sin(e.face)*t.speed*0.3;
@@ -373,9 +375,10 @@ function throwerAI(e,dt,d,ux,uy){
  }
  e.face=Math.atan2(uy,ux);
  let vx,vy;
- if(!e.los||d>360){const q=pathDir(e,ux,uy);vx=q[0]*t.speed;vy=q[1]*t.speed}
- else if(d<200){vx=-ux*t.speed;vy=-uy*t.speed}
- else{vx=-uy*e.strafe*t.speed*0.6;vy=ux*e.strafe*t.speed*0.6}
+ if(!e.los||d>360){const q=(!e.los&&tacFirePos(e,dt))||pathDir(e,ux,uy);vx=q[0]*t.speed;vy=q[1]*t.speed}
+ else{if(d<200){vx=-ux*t.speed;vy=-uy*t.speed}
+  else{vx=-uy*e.strafe*t.speed*0.6;vy=ux*e.strafe*t.speed*0.6}
+  const k=tacKeepSight(e,vx,vy);vx=k[0];vy=k[1]}
  if(!e.bm&&e.atk<=0&&e.los&&d>=BM_MIN&&d<=BM_MAX){
   th.ph='wind';th.t=0;th.ang=Math.atan2(uy,ux);th.V0=bmV0(d);th.side=Math.random()<0.5?1:-1;
  }

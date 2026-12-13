@@ -178,3 +178,6 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 
 ### js/28_enemigos_fx.js
 - Retoques solo visuales de Mitosis, Clérigo, Lanzador de bumeranes, Mímico, Fantasma, Grunt, Runner, Tank, Shooter y Explosivo (enFxUnder / enFxOver, enganchados en el bucle de enemigos de js/07).
+
+### js/29_tactica.js
+- TÁCTICA DE ENEMIGOS: rodear al jugador, turnos de ataque cuerpo a cuerpo (TAC.turns a la vez y TAC.gap s entre golpes), tiradores (Shooter, Bumerán, Eco) que buscan un ángulo de tiro, y huida de explosiones (obuses y Explosivo armándose; no esquivan los ataques del jugador). Jefes y Modo Defensa sin cambios. Números en TAC (arriba del archivo). Se engancha en js/03 (tacPlan y updateEnemy), js/09 (boxeador, bumerán) y js/02 (Fantasma, Eco).

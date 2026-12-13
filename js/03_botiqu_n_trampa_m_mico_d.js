@@ -22,7 +22,7 @@ function mimicAI(e,dt,d,ux,uy){const t=e.t,m=e.mm;m.t+=dt;let vx=0,vy=0,contact=
  if(m.ph==='open'){e.face=Math.atan2(uy,ux);if(m.t>=MIM.open){m.ph='idle';m.t=0;e.atk=0.3}return[0,0]} // se abre: aviso
  if(m.ph==='idle'){e.face=Math.atan2(uy,ux);
   if(d>contact+4){const q=pathDir(e,ux,uy);vx=q[0]*t.speed;vy=q[1]*t.speed}
-  if(e.atk<=0){if(d<=contact+4){e.atk=0.9;hurtPlayer(t.dmg,e)}else if(d<190&&e.los){m.ph='wind';m.t=0;m.ang=Math.atan2(uy,ux)}}}
+  if(e.atk<=0&&tacCanHit()){if(d<=contact+4){e.atk=0.9;tacHit();hurtPlayer(t.dmg,e)}else if(d<190&&e.los){tacHit(TAC.gapHeavy);m.ph='wind';m.t=0;m.ang=Math.atan2(uy,ux)}}}
  else if(m.ph==='wind'){vx=-Math.cos(m.ang)*t.speed*0.25;vy=-Math.sin(m.ang)*t.speed*0.25;if(m.t<MIM.wind*0.7)m.ang=Math.atan2(uy,ux);if(m.t>=MIM.wind){m.ph='lunge';m.t=0;m.hit=false}} // se echa atrás y apunta
  else if(m.ph==='lunge'){vx=Math.cos(m.ang)*t.speed*3.6;vy=Math.sin(m.ang)*t.speed*3.6;
   if(!m.hit&&player.health.alive&&d<contact+4){m.hit=true;hurtPlayer(Math.round(t.dmg*1.3),e)}
@@ -219,9 +219,10 @@ function updateEnemy(e,dt){
   vx=Math.cos(e.wander)*t.speed*0.35;vy=Math.sin(e.wander)*t.speed*0.35;
  }else if(t.exploder){const q=exploderAI(e,dt,d,ux,uy);vx=q[0];vy=q[1]
  }else if(t.ranged){ // busca linea de vision, mantiene distancia y dispara
-  if(!e.los||d>320){const q=pathDir(e,ux,uy);vx=q[0]*t.speed;vy=q[1]*t.speed}
-  else if(d<220){vx=-ux*t.speed;vy=-uy*t.speed}
-  else{vx=-uy*e.strafe*t.speed*0.7;vy=ux*e.strafe*t.speed*0.7}
+  if(!e.los||d>320){const q=(!e.los&&tacFirePos(e,dt))||pathDir(e,ux,uy);vx=q[0]*t.speed;vy=q[1]*t.speed} // sin ángulo: va a buscar uno (js/29)
+  else{if(d<220){vx=-ux*t.speed;vy=-uy*t.speed}
+   else{vx=-uy*e.strafe*t.speed*0.7;vy=ux*e.strafe*t.speed*0.7}
+   const k=tacKeepSight(e,vx,vy);vx=k[0];vy=k[1]}
   if(e.los&&d<520&&e.atk<=0){e.atk=1.4;const sp=320;ebullets.push({x:e.x,y:e.y,vx:ux*sp,vy:uy*sp,life:2,dmg:t.dmg,r:5,own:e})}
  }else if(t.thrower){const q=throwerAI(e,dt,d,ux,uy);vx=q[0];vy=q[1]
  }else if(t.healer){const q=healerAI(e,dt,d,ux,uy);vx=q[0];vy=q[1]
@@ -237,13 +238,16 @@ function updateEnemy(e,dt){
   if(G){const gx=G.x-e.x,gy=G.y-e.y,gd=Math.hypot(gx,gy)||1;
    if(gd>e.r+G.r){vx=gx/gd*t.speed;vy=gy/gd*t.speed}
    else{e.sT=0.5;if(e.atk<=0){e.atk=0.8;if(G.bot)botHurt(G,t.dmg);else svGuardHurt(t.dmg,e)}}}
-  else if(d>contact){const q=ghostDir(e,dt,d,ux,uy,contact);vx=q[0]*t.speed;vy=q[1]*t.speed}
-  else if(e.atk<=0){e.atk=0.8;hurtPlayer(t.dmg,e)}
+  else{const s=tacMove(e,d); // turno / puesto alrededor del jugador (js/29)
+   if(s){vx=s[0]*t.speed;vy=s[1]*t.speed}
+   else if(d>contact){const q=ghostDir(e,dt,d,ux,uy,contact);vx=q[0]*t.speed;vy=q[1]*t.speed}
+   if(d<=contact&&e.atk<=0&&tacCanHit()){e.atk=0.8;tacHit();hurtPlayer(t.dmg,e)}}
  }
+ {const f=tacFlee(e);if(f){vx=f[0]*t.speed*TAC.dodgeSpeed;vy=f[1]*t.speed*TAC.dodgeSpeed}} // se aparta de las explosiones
  // anti-atasco: si casi no avanza, se desliza hacia un lado un momento
  if(chasing&&!(e.bx&&e.bx.ph!=='idle')&&!(e.bo&&e.bo.ph!=='move')&&!(e.th&&e.th.ph==='wind')&&!(e.hl&&e.hl.ph==='wind')&&!(e.lc&&e.lc.at)&&!(e.mm&&e.mm.ph!=='idle')&&!(e.ec&&e.ec.ph==='listen')){
   e.sT-=dt;
-  if(e.sT<=0){if(Math.hypot(e.x-e.sx,e.y-e.sy)<t.speed*0.1&&d>e.r+player.r+10){e.nudge=0.5+Math.random()*0.4;e.ndir=Math.random()<0.5?1:-1}e.sx=e.x;e.sy=e.y;e.sT=0.5}
+  if(e.sT<=0){if(Math.hypot(e.x-e.sx,e.y-e.sy)<t.speed*0.1&&d>e.r+player.r+10&&!(e.tSlot!=null&&!e.tTurn)){e.nudge=0.5+Math.random()*0.4;e.ndir=Math.random()<0.5?1:-1}e.sx=e.x;e.sy=e.y;e.sT=0.5}
   if(e.nudge>0){e.nudge-=dt;vx+=-uy*e.ndir*t.speed*0.8;vy+=ux*e.ndir*t.speed*0.8}
   if(!t.boss&&!(e.xpl&&e.xpl.ph!=='hunt')){const q=sepVec(e,t,Math.min(1,Math.max(0.25,(d-e.r-player.r)/120)));vx+=q[0];vy+=q[1]} // cerca de ti se relaja para poder atacar
  }
@@ -335,6 +339,7 @@ function update(rdt){
  if(!tsActive()){for(const e of enemies){e.spx=0;e.spy=0} // separación blanda: se reparten en vez de apilarse (así los ataques en área rinden menos)
   for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){const a=enemies[i],b=enemies[j],dx=b.x-a.x,dy=b.y-a.y,m=a.r+b.r+SEP_GAP,d2=dx*dx+dy*dy;
    if(d2>=m*m||d2<0.01)continue;const d=Math.sqrt(d2),k=(m-d)/m/d;a.spx-=dx*k;a.spy-=dy*k;b.spx+=dx*k;b.spy+=dy*k}}
+ if(!tsActive())tacPlan(dt);
  for(const e of enemies){const m=freezeMul(e,dt);if(m>0)updateEnemy(e,dt*m)} // m: 1 normal, 0..1 ralentizado, 0 congelado (no se mueve ni ataca)
  // separación entre enemigos (con el tiempo detenido nadie se mueve)
  if(!tsActive())for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){
