@@ -258,7 +258,7 @@ function hurtPlayer(n,src,own){ // own: dueño de un proyectil (para la curació
  n*=DMG_MUL; // los enemigos (y jefes) reciben el mismo buff de daño: +10% cada 2 oleadas
  if(player.wr&&player.wr.ult.t>0)return; // Visión Absoluta: esquiva todo daño enemigo durante la ulti
  if(player.wr&&player.wr.dash.t>0){achRmDodge();return} // el impulso del Paso Aéreo esquiva daño y proyectiles
- if(player.un&&player.un.iv>0)return;if(player.su&&(player.su.ult.ph==='cast'||player.su.ult.ph==='dom'))return; // Sukuna: invulnerable mientras dura la animación de FUGA y todo el DOMINIO
+ if(player.un&&player.un.iv>0)return;if(player.su&&player.su.ult.ph==='cast')return; // Sukuna: invulnerable mientras dura la animación de FUGA
  if(player.bt&&player.bt.ult.ph==='run')return; // Bateador: invulnerable mientras corre el HOME RUN // Undyne: 3 s de invulnerabilidad al activar su ulti
  if(kiZone())return; // Killua es intocable mientras está en la zona
  if(mzAir())return; // Megamazo en el aire (salto de la ulti): intocable

@@ -209,7 +209,7 @@ function drawMenu(){
  ctx.shadowColor='rgba(80,230,255,.9)';ctx.shadowBlur=22;const tg=ctx.createLinearGradient(0,cy-26,0,cy+26);tg.addColorStop(0,'#ffffff');tg.addColorStop(1,'#8fe9ff');ctx.fillStyle=tg;ctx.fillText('ORB ARENA',cx+3,cy+2);
  ctx.shadowBlur=0;ctx.save();ctx.translate(cx,cy+44);ctx.rotate(Math.PI/4);ctx.strokeStyle='rgba(150,240,255,.9)';ctx.lineWidth=1.5;ctx.strokeRect(-5,-5,10,10);ctx.fillStyle='rgba(150,240,255,.9)';ctx.fillRect(-2,-2,4,4);ctx.restore();
  try{ctx.letterSpacing='0px'}catch(e){}
- ctx.font='13px system-ui';ctx.fillStyle='#7fd6e4';ctx.fillText('Sobrevive a las oleadas',cx,cy+74);
+ ctx.font='13px system-ui';ctx.fillStyle='#7fd6e4';ctx.fillText('Sobrevive a las oleadas o defiende el punto central',cx,cy+74);
  ctx.restore();
  const free=!playOpen&&!recOpen&&!achOpen&&!setOpen&&!shopOpen&&!besOpen;
  MN_R.forEach((b,i)=>{if(free&&inR(b))mnSel=i;hudBtn(b,mnLabel(MN_ITEMS[i]),i===mnSel,i===0?24:20)});
@@ -302,13 +302,13 @@ function drawMapSel(){
  ctx.restore();
 }
 // ---- Records ----
-const REC_TABS=['PODIO','TIEMPO','COMBO','PUNTOS'],REC_TB=REC_TABS.map((_,i)=>({x:W/2-248+i*126,y:84,w:118,h:32})),REC_P0={x:W/2-96,y:526,w:44,h:34},REC_P1={x:W/2+52,y:526,w:44,h:34},REC_BACK={x:W-180,y:526,w:140,h:34},REC_PER=8;
+const REC_TABS=['PODIO','TIEMPO','COMBO','PUNTOS','DEFENSA'],REC_TB=REC_TABS.map((_,i)=>({x:W/2-311+i*126,y:84,w:118,h:32})),REC_P0={x:W/2-96,y:526,w:44,h:34},REC_P1={x:W/2+52,y:526,w:44,h:34},REC_BACK={x:W-180,y:526,w:140,h:34},REC_PER=8;
 let recPod=true,recAt=0; // recPod: se ve la pestaña PODIO (por defecto al abrir); si no, la tabla ordenada por recSort (0..3)
 const recPages=()=>Math.max(1,Math.ceil(KEYS.length/REC_PER));
 const recTabCur=()=>recPod?0:recSort+1;
 function recTabSet(p){if(p===0){if(!recPod)recAt=performance.now();recPod=true}else{recPod=false;recSort=p-1;recPage=0}}
 function openRec(){recOpen=true;recPage=0;recPod=true;recAt=performance.now()}
-function recVal(id){const r=recs[id]||{};return[r.time||0,r.combo||0,r.score||0]}
+function recVal(id){const r=recs[id]||{};return[r.time||0,r.combo||0,r.score||0,r.defWave||0]}
 function recList(){return KEYS.map((id,i)=>({id,i,v:recVal(id)})).sort((a,b)=>b.v[recSort]-a.v[recSort]||a.i-b.i)}
 function podiumList(){ // heroes con progreso, de mayor a menor nivel (a igual nivel, mas XP total; luego orden del roster)
  return KEYS.map((id,i)=>({id,i,xp:lvData[id]||0,L:lvOf(id)})).filter(o=>o.xp>0).sort((a,b)=>b.L.lv-a.L.lv||b.xp-a.xp||a.i-b.i);
@@ -371,12 +371,12 @@ function drawRec(){
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='bold 30px system-ui';try{ctx.letterSpacing='5px'}catch(e){}
  ctx.shadowColor='rgba(80,230,255,.8)';ctx.shadowBlur=14;ctx.fillText('RÉCORDS',W/2+2,38);ctx.shadowBlur=0;try{ctx.letterSpacing='0px'}catch(e){}
  ctx.fillStyle='#7fd6e4';ctx.font='13px system-ui';
- ctx.fillText(recPod?'Tus 3 héroes con más nivel  ·  '+podiumList().length+' de '+KEYS.length+' con progreso':'Mejores marcas por héroe  ·  Supervivencia (sin +)  ·  guardadas en este dispositivo',W/2,64);
+ ctx.fillText(recPod?'Tus 3 héroes con más nivel  ·  '+podiumList().length+' de '+KEYS.length+' con progreso':'Mejores marcas por héroe  ·  Supervivencia (sin +) y Defensa  ·  guardadas en este dispositivo',W/2,64);
  REC_TABS.forEach((l,i)=>{const b=REC_TB[i],on=recTabCur()===i;hudPath(b.x,b.y,b.w,b.h,8);ctx.fillStyle=on?'rgba(255,208,40,.2)':'rgba(40,215,235,.07)';ctx.fill();ctx.strokeStyle=on?'#ffd23a':'rgba(80,225,245,.4)';ctx.lineWidth=on?2:1;ctx.stroke();ctx.fillStyle=on?'#ffd23a':'#52e8f6';ctx.font='bold 13px system-ui';ctx.fillText(l,b.x+b.w/2,b.y+b.h/2+1)});
  if(recPod)drawPodium();
  else{
- const cols=[520,670,820];
- ctx.font='bold 11px system-ui';ctx.fillStyle='#5fb7c6';ctx.textAlign='left';ctx.fillText('HÉROE',120,142);ctx.textAlign='center';['TIEMPO','COMBO MÁX.','PUNTOS'].forEach((l,i)=>{ctx.fillStyle=recSort===i?'#ffd23a':'#5fb7c6';ctx.fillText(l,cols[i],142)});
+ const cols=[470,600,730,850];
+ ctx.font='bold 11px system-ui';ctx.fillStyle='#5fb7c6';ctx.textAlign='left';ctx.fillText('HÉROE',120,142);ctx.textAlign='center';['TIEMPO','COMBO MÁX.','PUNTOS','DEFENSA'].forEach((l,i)=>{ctx.fillStyle=recSort===i?'#ffd23a':'#5fb7c6';ctx.fillText(l,cols[i],142)});
  const all=recList(),pg=recPages();recPage=Math.min(recPage,pg-1);const V=all.slice(recPage*REC_PER,recPage*REC_PER+REC_PER);
  V.forEach((o,k)=>{
   const y=158+k*43,rank=recPage*REC_PER+k+1,has=o.v[recSort]>0,cc=CHARS[o.id],medal=has&&rank<=3?['#ffd23a','#d7dde6','#d99a5b'][rank-1]:null;
@@ -385,7 +385,7 @@ function drawRec(){
   ctx.textAlign='center';ctx.fillStyle=medal||(has?'#9fc9d3':'#3d5a63');ctx.font='bold 16px system-ui';ctx.fillText(has?'#'+rank:'–',92,y+19);
   ctx.textAlign='left';ctx.fillStyle=has||o.v.some(x=>x>0)?'#fff':'#6b8791';ctx.font='bold 16px system-ui';ctx.fillText(cc.name.toUpperCase(),120,y+14);ctx.fillStyle='#5fb7c6';ctx.font='10px system-ui';ctx.fillText('NIV '+lvOf(o.id).lv,120,y+29);
   ctx.textAlign='center';ctx.font='bold 17px system-ui';
-  const t=[o.v[0]?fmtTime(o.v[0]):'—',o.v[1]?'×'+o.v[1]:'—',o.v[2]?String(o.v[2]):'—'];
+  const t=[o.v[0]?fmtTime(o.v[0]):'—',o.v[1]?'×'+o.v[1]:'—',o.v[2]?String(o.v[2]):'—',o.v[3]?'Oleada '+o.v[3]:'—'];
   t.forEach((s,i)=>{ctx.fillStyle=s==='—'?'#3d5a63':recSort===i?'#ffd23a':'#d8f6fb';ctx.fillText(s,cols[i],y+20)});
  });
  if(pg>1){[['‹',REC_P0,recPage>0],['›',REC_P1,recPage<pg-1]].forEach(([l,b,ok])=>{hudPath(b.x,b.y,b.w,b.h,8);ctx.fillStyle=ok?'rgba(40,215,235,.12)':'rgba(255,255,255,.03)';ctx.fill();ctx.strokeStyle=ok?'rgba(80,225,245,.6)':'rgba(255,255,255,.1)';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=ok?'#fff':'#3d5a63';ctx.font='bold 20px system-ui';ctx.fillText(l,b.x+b.w/2,b.y+b.h/2)});ctx.fillStyle='#9fc9d3';ctx.font='13px system-ui';ctx.fillText((recPage+1)+' / '+pg,W/2,REC_P0.y+REC_P0.h/2)}
@@ -753,7 +753,7 @@ function drawWorldPost(){ // efectos de pantalla sobre el mundo (antes del HUD)
 let RES=1;
 function fitRes(){const b=cv.getBoundingClientRect(),k=Math.max(1,Math.min(Q.res,b.width*(window.devicePixelRatio||1)/W));if(Math.abs(k-RES)>0.05||cv.width!==Math.round(W*k)){RES=k;cv.width=Math.round(W*k);cv.height=Math.round(H*k)}}
 fitRes();applyGfx();addEventListener('resize',fitRes);document.addEventListener('fullscreenchange',()=>setTimeout(fitRes,60));
-// ---- LOGROS (básico): se guardan en localStorage y solo cuentan en Supervivencia ----
+// ---- LOGROS (básico): se guardan en localStorage y solo cuentan en Supervivencia y Defensa ----
 const ACH_KEY='orb_arena_logros_v1',BTN_ACH={x:340,y:518,w:280,h:38};
 const ACH=[
  {id:'filo',name:'Filo Preciso',desc:'Completa una oleada entera sin fallar un solo ataque o habilidad principal.',col:'#6dff9c'},
@@ -855,7 +855,7 @@ function drawAch(){
  ctx.save();ctx.fillStyle='rgba(2,4,12,.82)';ctx.fillRect(0,0,W,H);
  const pw=430,L=ACH.filter(achInTab),n=L.filter(a=>achData[a.id]).length,pg=Math.max(1,Math.ceil(L.length/6));achPage=Math.min(achPage,pg-1);const V=L.slice(achPage*6,achPage*6+6);
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='bold 30px system-ui';ctx.fillText('LOGROS',W/2,50);
- ctx.fillStyle='#8d94a3';ctx.font='14px system-ui';ctx.fillText(n+' de '+L.length+' desbloqueados  ·  solo cuentan en Supervivencia',W/2,130);
+ ctx.fillStyle='#8d94a3';ctx.font='14px system-ui';ctx.fillText(n+' de '+L.length+' desbloqueados  ·  solo cuentan en Supervivencia y Defensa',W/2,130);
  [['Generales',ACH_T0],['Personajes',ACH_T1],['Secretos',ACH_T2]].forEach(([l,b],i)=>{const on=achTab===i;ctx.fillStyle=on?'rgba(255,209,102,.18)':'rgba(255,255,255,.04)';ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,10);ctx.fill();ctx.strokeStyle=on?'#ffd166':'rgba(255,255,255,.14)';ctx.lineWidth=on?2:1;ctx.stroke();ctx.fillStyle=on?'#fff':'#8d94a3';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText(l,b.x+b.w/2,b.y+b.h/2+1)});
  if(pg>1){[['‹',ACH_P0],['›',ACH_P1]].forEach(([l,b])=>{ctx.fillStyle='rgba(255,255,255,.06)';ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,8);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillText(l,b.x+b.w/2,b.y+b.h/2)});ctx.fillStyle='#c4d3f5';ctx.font='13px system-ui';ctx.fillText((achPage+1)+' / '+pg,W/2,ACH_P0.y+ACH_P0.h/2)}
  V.forEach((a,i)=>{const px=40+Math.floor(i/3)*450,y=160+(i%3)*112,got=achData[a.id];

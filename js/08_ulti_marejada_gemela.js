@@ -680,7 +680,7 @@ const pageOf=k=>Math.max(0,Math.floor(KEYS.indexOf(k)/PAGE));
 function turnPage(d){const np=Math.max(0,Math.min(rosterPages()-1,rosterPage+d));if(np!==rosterPage){rosterPage=np;pgT=0;pgDir=d}}
 const TAB=i=>{const gap=10,x0=ARW_L.x+ARW_L.w+8,w=(W-2*x0-gap*(PAGE-1))/PAGE;return{x:x0+i*(w+gap),y:426,w,h:100}},BTN_SURV={x:340,y:272,w:280,h:44},BTN_SURVP={x:340,y:322,w:280,h:44},BTN_DEF={x:340,y:372,w:280,h:44},BTN_TEST={x:340,y:422,w:280,h:44},BTN_MODE={x:330,y:546,w:300,h:34},BTN_SET={x:340,y:474,w:280,h:38},BTN_MAP={x:16,y:18,w:250,h:40},BTN_BACK={x:40,y:544,w:150,h:40},BTN_GO={x:730,y:544,w:190,h:40},BTN_RETRY={x:W/2-275,y:494,w:260,h:52},BTN_CHANGE={x:W/2+15,y:494,w:260,h:52};
 function modeLabel(m=mode){return m==='defense'?'DEFENSA':m==='test'?'ZONA DE PRUEBAS':plus?'SUPERVIVENCIA +':team?'SUPERVIVENCIA EN EQUIPO':'SUPERVIVENCIA'}
-function cycleMode(){if(mode==='survival'&&!plus&&!team)plus=true;else if(mode==='survival'&&plus){plus=false;team=true}else if(mode==='survival'){team=false;mode='test'}else{mode='survival';plus=false;team=false}}
+function cycleMode(){if(mode==='survival'&&!plus&&!team)plus=true;else if(mode==='survival'&&plus){plus=false;team=true}else if(mode==='survival'){team=false;mode='defense'}else if(mode==='defense')mode='test';else{mode='survival';plus=false;team=false}}
 const MAP_CHOICES=['survival','dusk','forest','town'];
 function mapLabel(m=selectedMap){return m==='dusk'?'BAHÍA VIOLETA':m==='forest'?'BOSQUE':m==='town'?'CIUDAD':'COSTA VERDE'}
 const inR=r=>mouse.x>=r.x&&mouse.x<=r.x+r.w&&mouse.y>=r.y&&mouse.y<=r.y+r.h;

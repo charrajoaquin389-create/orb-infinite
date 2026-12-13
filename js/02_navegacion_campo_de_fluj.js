@@ -297,7 +297,7 @@ addEventListener('keydown',e=>{
  }
  const i0=e.code==='Digit0'?9:/^Digit[1-9]$/.test(e.code)?+e.code[5]-1:-1,i=i0<KEYS.length?i0:-1;
  if(scene!=='play'){
-  if(scene==='menu'){if(e.code==='ArrowUp'||e.code==='KeyW')mnSel=(mnSel+MN_ITEMS.length-1)%MN_ITEMS.length;if(e.code==='ArrowDown'||e.code==='KeyS')mnSel=(mnSel+1)%MN_ITEMS.length;if(e.code==='Enter'||e.code==='Space'){e.preventDefault();mnAct(mnSel)}if(e.code==='KeyP'){mode='survival';plus=true;setScene('select')}if(e.code==='KeyT'){mode='test';plus=false;setScene('select')}if(e.code==='KeyO')setOpen=true;if(e.code==='KeyL')achOpen=true;if(e.code==='KeyB')shopOpen=true;if(e.code==='KeyE')openBes();if(e.code==='KeyR')openRec();return}
+  if(scene==='menu'){if(e.code==='ArrowUp'||e.code==='KeyW')mnSel=(mnSel+MN_ITEMS.length-1)%MN_ITEMS.length;if(e.code==='ArrowDown'||e.code==='KeyS')mnSel=(mnSel+1)%MN_ITEMS.length;if(e.code==='Enter'||e.code==='Space'){e.preventDefault();mnAct(mnSel)}if(e.code==='KeyP'){mode='survival';plus=true;setScene('select')}if(e.code==='KeyD'){mode='defense';plus=false;setScene('select')}if(e.code==='KeyT'){mode='test';plus=false;setScene('select')}if(e.code==='KeyO')setOpen=true;if(e.code==='KeyL')achOpen=true;if(e.code==='KeyB')shopOpen=true;if(e.code==='KeyE')openBes();if(e.code==='KeyR')openRec();return}
   const n=KEYS.indexOf(selected),before=selected;
   if(i>=0)selected=KEYS[i];
   if(e.code==='ArrowRight'||e.code==='KeyD')selected=KEYS[(n+1)%KEYS.length];

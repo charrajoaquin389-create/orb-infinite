@@ -96,7 +96,6 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 
 ### js/12_sukuna.js
 - SUKUNA: Desmantelar (cortes en el punto del mouse) y ULTI FUGA (flecha de fuego gigante). Datos en CHARS.sukuna (js/01).
-- DOMINIO «Santuario Malévolo»: con la ulti llena y 20 de vida o menos, sale en vez de la Fuga: área de 540 px sin escapatoria; los enemigos que toca la expansión quedan atrapados y reciben 55 cortes = 550 de daño cada uno. Sukuna es invulnerable mientras dura (hook en hurtPlayer, js/03). Datos en CHARS.sukuna.dom (js/01); lógica y dibujo en suStartDom/suDomUpdate/suDrawDom (js/12).
 
 ### js/13_roadhog.js
 - Jefe ROADHOG: gancho que te arrastra, chapa que absorbe daño + bola gorda, botella que lo cura. Números en RH (arriba del archivo) y ENEMIES.road (js/01). Se engancha en js/03 (IA), js/09 (init, dibujo, aparición), js/11 (zona de pruebas).
