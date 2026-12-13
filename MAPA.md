@@ -174,4 +174,7 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 - Jefe LOS GEMELOS: dos ojos (twinC embiste 3 veces, twinR dispara un rayo gigante), 650 de vida cada uno (ENEMIES en js/01; sube +40% por cada jefe posterior). Números en TW (arriba del archivo). El rayo reusa drawBloodBeam y los sonidos de Sangre Perforante (js/04). Cuentan como un solo jefe al caer los dos (twinLeft). Se engancha en js/03 (IA y cartel), js/07 (drawTwinBeams), js/09 (aparición, dibujo, barras), js/11 (zona de pruebas y logros), js/14 (bestiario), js/17 (derrota).
 
 ### js/27_sanji.js
-- SANJI: combo de 3 patadas (horizontal · ascendente que levanta enemigos chicos · giro 360°) y ulti IFRIT JAMBE (concentra, dash al cursor, ráfaga y explosión azul). Todos los números en CHARS.sanji (js/01). Ganchos: js/01, 02, 03, 04, 07, 08 y 11.
+- SANJI: combo de 3 patadas (horizontal · ascendente que levanta enemigos chicos · giro 360°) [1] DIABLE JAMBE (6 s de patadas que queman; el 3er golpe explota) y ulti IFRIT JAMBE (concentra, dash al cursor, ráfaga y explosión azul). Todos los números en CHARS.sanji (js/01). Ganchos: js/01, 02, 03, 04, 07, 08 y 11.
+
+### js/28_enemigos_fx.js
+- Retoques solo visuales de Mitosis, Clérigo, Lanzador de bumeranes, Mímico y Fantasma (enFxUnder / enFxOver, enganchados en el bucle de enemigos de js/07).

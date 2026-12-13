@@ -412,7 +412,7 @@ addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.met
 addEventListener('resize',()=>{if(innerHeight>innerWidth&&scene==='play'&&!over&&!paused)setPause(true)}); // vertical: pausa
 function abCount(){ // cuántos botones de habilidad (1 y 2) tiene el personaje en el celu
  if(player.cb||player.sv||player.wr||player.rp||player.un)return 2;
- if(player.sw||player.or||player.mz||player.ra||player.su)return 1;
+ if(player.sw||player.or||player.mz||player.ra||player.su||player.sj)return 1;
  return 0}
 function abAutoAim(){ // botón de habilidad tocado SIN estar apuntando: la habilidad sale sola hacia el enemigo más cercano (Reaper: el Paso de Sombra va hacia donde te mueves)
  const p=player,mv=Math.hypot(tj.mx,tj.my);let ux=tj.dx,uy=tj.dy,dist=260,near=null,nd=720;
@@ -484,6 +484,7 @@ function drawGenTouch(){ // Reaper (Forma Espectral + Paso de Sombra), Sukuna (C
  const c=CHARS[charId];
  if(player.rp){const r=player.rp;drawAbBtn(0,'FORMA',r.wf.cd,c.wraith.cd,'#ff5a73',r.wf.t>0);drawAbBtn(1,'PASO',r.sh.cd,c.step.cd,'#ff5a73',r.sh.ph!=='')}
  else if(player.su){const s=player.su;drawAbBtn(0,'CORTE',s.sk.cd,c.big.cd,'#ff4a5c',false)}
+ else if(player.sj){const d=player.sj.dj;drawAbBtn(0,'FUEGO',d.cd,c.diable.cd,'#ff8a2a',d.t>0)}
  else if(player.un){const u=player.un;drawAbBtn(0,'LLUVIA',u.rain.cd,c.rain.cd,'#6dffb0',false);drawAbBtn(1,'JAULA',u.cage.cd,c.cage.cd,'#6dffb0',false)}
 }
 
