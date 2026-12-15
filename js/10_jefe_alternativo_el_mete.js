@@ -248,13 +248,37 @@ function waveKinds(n){
  for(let i=0;i<total;i++){let r=Math.random()*sum,pick='grunt';for(const k of ks){if((r-=W_[k])<=0){pick=k;break}}q.push(pick)}
  return q;
 }
-function startWave(n){botsWave();mimicRoll(n);coinsWave(n);
+// ---- LLUVIA DE METEORITOS (solo supervivencia normal): 20% de probabilidad en cada oleada; dura hasta que se limpia la oleada ----
+const METEOR={p:0.2,every:0.55,warn:1.3,r:58,dmg:18,aim:0.3,spreadX:460,spreadY:300,delay:1.5}; // p: probabilidad · every: s entre meteoritos · warn: s de aviso · r: radio del impacto · aim: fracción que cae justo donde estás
+let meteorOn=false,meteorT=0,meteors=[];
+function meteorWave(){meteorOn=coinsOn()&&Math.random()<METEOR.p;meteorT=METEOR.delay;meteors.length=0} // coinsOn() = supervivencia normal
+function updateMeteors(dt){
+ if(meteorOn&&wst==='fight'&&wModT<=0&&(meteorT-=dt)<=0){meteorT=METEOR.every*(0.7+Math.random()*0.6);
+  const aim=Math.random()<METEOR.aim;
+  meteors.push({x:clamp(player.x+(aim?0:(Math.random()*2-1)*METEOR.spreadX),AR.x0+20,AR.x1-20),y:clamp(player.y+(aim?0:(Math.random()*2-1)*METEOR.spreadY),AR.y0+20,AR.y1-20),t:0,ph:Math.random()*6.283})}
+ for(let i=meteors.length-1;i>=0;i--){const m=meteors[i];if((m.t+=dt)<METEOR.warn)continue;meteors.splice(i,1);
+  rings.push({x:m.x,y:m.y,t:0,max:0.45,r0:10,r1:METEOR.r+22,col:'255,140,60',w:7});burst(m.x,m.y,'#ff9a3c',12);burst(m.x,m.y,'#fff1d0',5);burst(m.x,m.y,'#6b4a36',7);shake=Math.max(shake,6);
+  if(player.health.alive&&Math.hypot(player.x-m.x,player.y-m.y)<=METEOR.r+player.r*0.6)hurtPlayer(METEOR.dmg,null)}}
+function drawMeteorsUnder(){for(const m of meteors){if(!visible(m,100))continue;const p=m.t/METEOR.warn,R=METEOR.r;ctx.save(); // aviso en el suelo
+ ctx.fillStyle='rgba(255,70,40,'+(0.08+0.16*p)+')';ctx.beginPath();ctx.arc(m.x,m.y,R,0,7);ctx.fill();
+ ctx.fillStyle='rgba(20,6,0,'+(0.25+0.3*p)+')';ctx.beginPath();ctx.arc(m.x,m.y,R*0.55*p,0,7);ctx.fill(); // la sombra crece
+ ctx.strokeStyle='rgba(255,120,70,.95)';ctx.lineWidth=2.5;ctx.setLineDash([9,7]);ctx.lineDashOffset=-m.t*40;ctx.beginPath();ctx.arc(m.x,m.y,R,0,7);ctx.stroke();ctx.restore()}}
+function drawMeteorsOver(){for(const m of meteors){const p=m.t/METEOR.warn;if(p<0.35)continue;const k=(1-p)/0.65,x=m.x+k*260,y=m.y-k*520;if(!visible(m,600))continue; // la roca cae en diagonal
+ ctx.save();const g=ctx.createLinearGradient(x,y,x+55,y-110);g.addColorStop(0,'rgba(255,170,60,.9)');g.addColorStop(1,'rgba(255,60,20,0)');
+ ctx.strokeStyle=g;ctx.lineCap='round';ctx.lineWidth=24;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+55,y-110);ctx.stroke();
+ ctx.translate(x,y);ctx.rotate(m.ph+m.t*6);ctx.fillStyle='#5a3b2e';ctx.strokeStyle='#ffb14a';ctx.lineWidth=3;ctx.beginPath();
+ for(let i=0;i<8;i++){const a=i*0.785,r=i%2?14:19;ctx[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#3a241b';ctx.beginPath();ctx.arc(-4,-3,4.5,0,7);ctx.arc(6,5,3,0,7);ctx.fill();ctx.restore()}}
+function drawMeteorTag(){if(!meteorOn||wst!=='fight'||wModT>0)return;ctx.save();ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font='bold 13px system-ui';ctx.fillStyle='#ff9a5c';ctx.fillText('☄ LLUVIA DE METEORITOS',W/2,92);ctx.restore()}
+function startWave(n){botsWave();mimicRoll(n);coinsWave(n);meteorWave();
  achWave={miss:0,ok:0};achNH=true;wave=n;if(n>=5&&!achUltRun)achUnlock('sinases');DMG_MUL=1+0.10*Math.floor((n-1)/2);wst='fight';wft=0;wHunt=false;wsT=0.6;wMod=(mode==='survival'&&!plus&&Math.random()<MOD_P)?WMODS[Math.floor(Math.random()*WMODS.length)].id:null;wModT=wMod?3:0;if(wMod)wsT+=3;/* cuenta atrás de 3 s: sin oscuridad, enemigos quietos y sin spawns */wPk=0;wMn=0;wGs=0;wWarn.length=0;wq=waveKinds(n);wTot=wq.length;
  if(n%BOSS_EVERY===0)spawnBoss();else banner={t:1.8,max:1.8,text:mode==='defense'?'OLEADA '+n+' · ¡DEFIENDE EL PUNTO!':'OLEADA '+n,col:mode==='defense'?'#67e8f9':'#ffd54a'};
  if(wMod&&banner&&banner.t>0)banner.text+='  ·  ⚠ '+WMODS.find(m=>m.id===wMod).name;
+ if(meteorOn&&banner&&banner.t>0)banner.text+='  ·  ☄ METEORITOS';
 }
 function updateWaves(dt){
  if(wModT>0)wModT-=dt;
+ updateMeteors(dt);
  visK+=((wMod==='short'&&wModT<=0?1:0)-visK)*Math.min(1,dt*3);
  for(let i=wWarn.length-1;i>=0;i--)if((wWarn[i].t-=dt)<=0)wWarn.splice(i,1);
  if(wst==='break'){if(upPend>0){upPend-=dt;if(upPend<=0)openUpg()}wbt-=dt;if(wbt<=0)startWave(wave+1);return}
@@ -446,8 +470,8 @@ const CHESTS={
   {t:'item',rar:'epica',w:38,pool:['totem','hermes','shark','dreamshield','notebook']},
   {t:'coin',rar:'leg',w:8,min:200,max:400}]}
 };
-// INFLACIÓN: todos los precios de la tienda (cofres incluidos) suben un 67%. Cambiá este número para ajustarla (1 = sin inflación). Las apuestas de la tragaperras NO se inflan.
-const INFLATION=1.67;for(const k in CHESTS)CHESTS[k].price=Math.round(CHESTS[k].price*INFLATION);
+// INFLACIÓN: todos los precios de la tienda (cofres incluidos) suben un 67% y otro 50% encima (x2,5 en total). Cambiá este número para ajustarla (1 = sin inflación). Las apuestas de la tragaperras NO se inflan.
+const INFLATION=1.67*1.5;for(const k in CHESTS)CHESTS[k].price=Math.round(CHESTS[k].price*INFLATION);
 function chestPct(id,rar){const c=CHESTS[id],tot=c.drops.reduce((s,d)=>s+d.w,0);return Math.round(c.drops.filter(d=>d.rar===rar).reduce((s,d)=>s+d.w,0)/tot*100)}
 function chestDesc(id){return['Monedas '+chestPct(id,'comun')+'% · Jackpot '+chestPct(id,'leg')+'%','Ítem raro '+chestPct(id,'rara')+'% · Épico '+chestPct(id,'epica')+'%','Si ya lo tenés: '+Math.round(DUP_REFUND*100)+'% en monedas']}
 const SHOP_ITEMS=[

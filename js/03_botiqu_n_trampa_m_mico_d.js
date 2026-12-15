@@ -45,14 +45,14 @@ function drawMimicBody(e){const m=e.mm,tm=performance.now()/1000,x=e.x,y=e.y,sc=
  ctx.restore()}
 // =====================================================================================================================
 // ---- MONEDAS (v82) ----
-// Solo en Supervivencia normal (sin "+" ni en equipo): al empezar cada oleada aparecen 3 monedas en puntos del mapa a los que SÍ se puede llegar caminando (a 240-760 px de ti y separadas entre sí).
+// Solo en Supervivencia normal (sin "+" ni en equipo): cada enemigo suelta 1 moneda al morir y cada jefe 3. Las que no se recojan se pierden al empezar la siguiente oleada.
 // Se recogen caminando sobre ellas (un imán suave las atrae desde ~120 px). Las que no recojas desaparecen cuando empieza la siguiente oleada. El total se guarda en el navegador.
 // =====================================================================================================================
 // ---- MODO PRUEBAS (oculto): se activa desde Ajustes (ver más abajo «Sección oculta de Ajustes»). Monedas infinitas + tienda completa, sin tocar el progreso real guardado. ----
 const DEV_KEY='orbArena.dev.v1',DEV_CODE='5774379',DEV_COINS=999999999;
 let devOn=false;try{devOn=localStorage.getItem(DEV_KEY)==='1'}catch(e){}
 const COIN_KEY='orbArena.coins.v1';
-const COINS={from:3,n:3,r:10,pick:14,magnet:120,pull:520,minD:240,maxD:760,sep:170,clr:24}; // n: monedas por oleada · pick: holgura de recogida · magnet/pull: radio y fuerza del imán · minD/maxD: distancia al aparecer · sep: separación mínima entre ellas · clr: holgura de las casillas (cabe el jugador)
+const COINS={drop:1,boss:3,r:10,pick:14,magnet:120,pull:520,minD:240,maxD:760,sep:170,clr:24}; // drop: monedas que suelta un enemigo normal · boss: las que suelta un jefe · pick: holgura de recogida · magnet/pull: radio y fuerza del imán · minD/maxD: distancia al aparecer · sep: separación mínima entre ellas · clr: holgura de las casillas (cabe el jugador)
 const COIN_CHEST={p:0,v:10,pick:10}; // COFRE DE MONEDAS: 10% de probabilidad por ronda de que aparezca (además de las 3 monedas), vale 10 monedas. Vive en el array coins con chest:true, así hereda imán, flecha, minimapa y limpieza entre rondas.
 const SHARK_TOOTH={radius:250,perEnemy:0.05,max:0.35},COIN_MAGNET={radius:500,pull:900,speed:90},DREAM_SHIELD={cooldown:5,orbit:66,gap:48,size:50};let dreamShieldCd=0,dreamShieldFlash=0; // orbit/gap: distancia mínima al centro del jugador (orbit) o al borde de su cuerpo (gap)
 function loadCoins(){try{const v=parseInt(localStorage.getItem(COIN_KEY),10);return isFinite(v)&&v>0?v:0}catch(e){return 0}}
@@ -67,25 +67,22 @@ function coinReach(){ // casillas alcanzables desde el jugador (BFS con holgura:
   for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<X0||nx>X1||ny<Y0||ny>Y1)continue;const k=nx+ny*MW;if(seen[k])continue;seen[k]=1;
    if(freeSpot((nx+0.5)*TS,(ny+0.5)*TS,COINS.clr))q.push(k)}}
  return out}
-function coinsWave(n){ // solo hay monedas desde la oleada COINS.from (así no se puede farmear reiniciando en las primeras)
- if(coins.length){for(const c of coins)burst(c.x,c.y,'#ffd54a',3);coins.length=0} // las que quedaron sin recoger se pierden
+function coinsWave(n){ // al empezar la oleada: se pierden las monedas sin recoger (las nuevas las sueltan los enemigos, ver dropCoins)
+ if(coins.length){for(const c of coins)burst(c.x,c.y,'#ffd54a',3);coins.length=0}
  coinWaveGot=0;
- if(!coinsOn()||!player||!player.health.alive||n<COINS.from)return;
- const tiles=coinReach(),tx=i=>(i%MW+0.5)*TS,ty=i=>(((i/MW)|0)+0.5)*TS,between=(lo,hi)=>tiles.filter(i=>{const d=Math.hypot(tx(i)-player.x,ty(i)-player.y);return d>=lo&&d<=hi});
- let cand=between(COINS.minD,COINS.maxD);if(cand.length<COINS.n*4)cand=between(120,1600);if(cand.length<COINS.n)cand=tiles;
- const wantChest=Math.random()<COIN_CHEST.p; // sorteo del cofre de esta ronda (ocupa un sitio más, con la misma separación)
- for(let k=0;k<COINS.n+(wantChest?1:0)&&cand.length;k++){
-  let got=null,best=-1; // el primer sitio con separación suficiente; si ninguno la cumple, el que quede más lejos de las demás
-  for(let t=0;t<60;t++){const i=cand[(Math.random()*cand.length)|0],x=tx(i)+(Math.random()-0.5)*10,y=ty(i)+(Math.random()-0.5)*10;
-   if(medkits.some(m=>Math.hypot(m.x-x,m.y-y)<50))continue;
-   const md=coins.reduce((a,c)=>Math.min(a,Math.hypot(c.x-x,c.y-y)),1e9);
-   if(md>best){best=md;got={x,y}}
-   if(md>=COINS.sep)break}
-  if(!got){const i=cand[(Math.random()*cand.length)|0];got={x:tx(i),y:ty(i)}}
-  const isChest=k>=COINS.n;coins.push({x:got.x,y:got.y,ph:Math.random()*6.283,age:0,chest:isChest});
-  rings.push({x:got.x,y:got.y,t:0,max:isChest?0.9:0.6,r0:6,r1:isChest?74:46,col:isChest?'255,194,61':'255,213,74',w:isChest?6:4})}}
+ if(!coinsOn()||!player||!player.health.alive||Math.random()>=COIN_CHEST.p)return; // sorteo del cofre de esta ronda
+ const tiles=coinReach(),tx=i=>(i%MW+0.5)*TS,ty=i=>(((i/MW)|0)+0.5)*TS;
+ let cand=tiles.filter(i=>{const d=Math.hypot(tx(i)-player.x,ty(i)-player.y);return d>=COINS.minD&&d<=COINS.maxD});if(!cand.length)cand=tiles;
+ if(!cand.length)return;const i=cand[(Math.random()*cand.length)|0],x=tx(i),y=ty(i);
+ coins.push({x,y,ph:Math.random()*6.283,age:0,chest:true});rings.push({x,y,t:0,max:0.9,r0:6,r1:74,col:'255,194,61',w:6})}
+function dropCoins(q){ // botín de un enemigo muerto: 1 moneda, o 3 si es jefe (Gemelos: 3 al caer los dos). Las crías invocadas y las mitades de Mitosis no sueltan nada (evita farmear)
+ if(!coinsOn()||!player.health.alive||q.t.mini||q.t.brood||q.k==='mspider'||twinLeft(q))return;
+ const n=q.t.boss?COINS.boss:COINS.drop,a0=Math.random()*6.283;
+ for(let k=0;k<n;k++){const a=a0+k*6.283/n,d=n>1?30:0,c={x:q.x+Math.cos(a)*d,y:q.y+Math.sin(a)*d,r:COINS.r+4};
+  pushOut(c); // que no quede dentro de una pared
+  coins.push({x:c.x,y:c.y,ph:Math.random()*6.283,age:0,chest:false})}}
 function sfxCoin(k){if(!sfxOk('coin',30))return;const f=[1175,1397,1760][Math.min(2,k)];sfxTone(f,f*1.34,0.11,0.07,'triangle');sfxTone(f*2,f*2,0.18,0.03,'sine',0.05)}
-function collectChest(c){ // cofre de monedas: suma COIN_CHEST.v de golpe; no cuenta para el «3/3 MONEDAS» de la ronda
+function collectChest(c){ // cofre de monedas: suma COIN_CHEST.v de golpe
  const v=COIN_CHEST.v;runCoins+=v;coinBank+=v;saveCoins();coinFlash=performance.now();
  if(sfxOk('coinchest',60)){sfxTone(520,780,0.16,0.09,'triangle');sfxTone(1175,1760,0.22,0.07,'triangle');sfxTone(2350,2350,0.3,0.03,'sine',0.08)}
  burst(c.x,c.y,'#ffd54a',14);burst(c.x,c.y,'#ffffff',6);burst(c.x,c.y,'#ffc23d',6);
@@ -95,10 +92,7 @@ function collectChest(c){ // cofre de monedas: suma COIN_CHEST.v de golpe; no cu
 function collectCoin(c){
  runCoins++;coinBank++;saveCoins();coinFlash=performance.now();sfxCoin(coinWaveGot);coinWaveGot++;
  burst(c.x,c.y,'#ffd54a',7);burst(c.x,c.y,'#ffffff',3);rings.push({x:c.x,y:c.y,t:0,max:0.35,r0:8,r1:44,col:'255,213,74',w:4});
- if(dmgNums.length<55)dmgNums.push({x:player.x,y:player.y-34,n:'+1',t:0.8,color:'#ffd54a',sz:24});
- if(coinWaveGot>=COINS.n){
-  if(dmgNums.length<55)dmgNums.push({x:player.x,y:player.y-62,n:'¡'+COINS.n+'/'+COINS.n+' MONEDAS!',t:1.3,color:'#fff3b0',sz:24});
-  rings.push({x:player.x,y:player.y,t:0,max:0.5,r0:player.r,r1:90,col:'255,230,120',w:6})}}
+ if(dmgNums.length<55)dmgNums.push({x:player.x,y:player.y-34,n:'+1',t:0.8,color:'#ffd54a',sz:24})}
 function updateCoins(dt){
  if(!coins.length||!player.health.alive)return;
  for(let i=coins.length-1;i>=0;i--){const c=coins[i];c.age+=dt;
@@ -127,7 +121,8 @@ function drawCoinHud(){
  ctx.strokeStyle='rgba(168,100,0,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x+6,y,3.6*s,0,7);ctx.stroke();
  ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='bold 12px system-ui';ctx.fillStyle='#ffd54a';ctx.fillText('×'+runCoins,x+18,y+1);
  ctx.textAlign='right';ctx.font='11px system-ui';ctx.fillStyle='#9aa3b2';ctx.fillText('total '+coinTxt(),x+144,y+1);
- for(const c of coins){const sx=c.x-cam.x,sy=c.y-cam.y;if(sx>-8&&sx<W+8&&sy>-8&&sy<H+8)continue; // flecha hacia cada moneda que no se ve
+ const far=coins.filter(c=>{const sx=c.x-cam.x,sy=c.y-cam.y;return!(sx>-8&&sx<W+8&&sy>-8&&sy<H+8)}).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,3);
+ for(const c of far){const sx=c.x-cam.x,sy=c.y-cam.y; // flecha hacia las 3 monedas fuera de pantalla más cercanas
   const a=Math.atan2(sy-H/2,sx-W/2),ca=Math.cos(a),sa=Math.sin(a),k=Math.min((W/2-26)/Math.max(0.001,Math.abs(ca)),(H/2-58)/Math.max(0.001,Math.abs(sa))),ax=W/2+ca*k,ay=H/2+sa*k;
   if(ax>W-175&&ay<150)continue; // ahí está el minimapa
   ctx.save();ctx.translate(ax,ay);ctx.rotate(a);ctx.globalAlpha=0.55+0.3*Math.sin(t/200);ctx.fillStyle='#ffd54a';ctx.strokeStyle='rgba(60,35,0,.8)';ctx.lineWidth=2;
@@ -377,7 +372,7 @@ function update(rdt){
   else if(cut){for(const sg of[1,-1])halves.push({x:q.x,y:q.y,r:q.r,color:q.color,ang:q.cutAng,s:sg,t:0,max:0.5,vx:Math.cos(q.cutAng+1.5708)*0,vy:0});frag(q.x,q.y,q.color,q.r>25?8:4,q.r)}
   else frag(q.x,q.y,q.color,q.r>25?16:8,q.r);
   if(stats.kills[q.k]!==undefined)stats.kills[q.k]++;else if(q.k==='mitosisMini')stats.kills.mitosis++;statKill(q);achKill(q);if(q.lc)leechDie(q);if(q.mm)mimicDie(q);
-  enemies.splice(i,1);
+  dropCoins(q);enemies.splice(i,1);
   if(wMod==='boom'&&mode==='survival'&&!q.bo&&!q.t.mini&&!q.t.brood&&!q.t.exploder&&q.k!=='mspider'&&mortars.length<60)mortars.push({x:q.x,y:q.y,t:0,max:WM.boomT,r:WM.boomR,dmg:Math.max(6,q.t.dmg)});
   if(q.t.mitosis&&!q.t.mini&&!q.noSplit)splitMitosis(q); // se divide en dos
   if(UP.orb>0&&Math.random()<UP.orb)upOrbs.push({x:q.x,y:q.y,t:0,max:3}); // Núcleo voraz

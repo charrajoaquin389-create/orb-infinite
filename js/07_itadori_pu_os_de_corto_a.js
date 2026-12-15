@@ -312,7 +312,7 @@ function draw(){
  drawMap();drawMedkits();drawCoins();if(defenseCore)drawDefenseCore();
  for(const z of zones)drawZone(z);
  drawRamUnder();
- drawMortars();drawEchoPend();drawStormBody();drawMeteoUnder();drawSpiderUnder();
+ drawMortars();drawMeteorsUnder();drawEchoPend();drawStormBody();drawMeteoUnder();drawSpiderUnder();
  for(const e of enemies)if(visible(e,170)){const ox=e.x,oy=e.y;if(e.stun>0){e.x+=(Math.random()-0.5)*6;e.y+=(Math.random()-0.5)*6} // aturdido: vibra de verdad
   if(e.sjAir>0){const lh=sjLiftH(e);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(e.x,e.y+e.r*0.8,Math.max(2,e.r*0.9-lh*0.2),e.r*0.3,0,0,7);ctx.fill();e.y-=lh} // Sanji: en el aire
   if(e.bo)drawBossTele(e);enFxUnder(e);if(e.xpl)drawExploder(e);if(e.mm)drawMimicBody(e);else orb(e,e.fa?phAlpha(e):1);if(e.elite)drawElite(e);if(e.ec)drawEcho(e);if(e.lc)drawLeech(e);if(e.fa)drawPhantom(e);if(e.t.mortar)drawMortarTube(e);if(e.bx)drawBoxer(e);if(e.th)drawThrower(e);if(e.hl)drawHealer(e);if(e.hlAt)drawHealGlow(e);enFxOver(e);if(e.bo)drawBossBody(e);if(e.fz&&e.fz.p>0)drawIce(e);if(e.immortal)drawMeter(e);e.x=ox;e.y=oy}
@@ -345,7 +345,7 @@ function draw(){
    drawDreamShield();
  }
  if(player.ch&&player.health.alive){drawChBeams();drawChForm()}
- drawFxOver();drawMeteoOver();drawSpiderOver();drawOrCosmos();drawBbWaves();drawBtOver();drawUnOver();drawUnSkOver();sjDrawOver();
+ drawFxOver();drawMeteorsOver();drawMeteoOver();drawSpiderOver();drawOrCosmos();drawBbWaves();drawBtOver();drawUnOver();drawUnSkOver();sjDrawOver();
  drawKillFx();drawVdFx();for(const p of parts){ctx.globalAlpha=Math.max(0,p.t/p.max);if(p.ln){vdSpark(p);continue}ctx.fillStyle=p.color;ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)}
  ctx.globalAlpha=1;ctx.font='bold 18px system-ui';ctx.textAlign='center';
  for(const d of dmgNums)drawDmgNum(d); // js/16
@@ -389,7 +389,7 @@ function draw(){
  if(player.st&&player.health.alive)drawStormHud();
  if(player.sk&&player.health.alive)drawSkullHud();
  if(stats.combo>=3&&player.health.alive){const k=Math.min(1,stats.comboT/2.5);ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.globalAlpha=0.35+0.65*k;ctx.font='bold 22px system-ui';ctx.fillStyle='#ffd54a';ctx.fillText('COMBO x'+stats.combo,W/2,30);ctx.fillRect(W/2-40,36,80*k,3);ctx.globalAlpha=1}
- drawBossBar();drawLvHud();drawCoinHud();drawTotemHud();drawDiceHud();drawLbHud();
+ drawBossBar();drawLvHud();drawCoinHud();drawMeteorTag();drawTotemHud();drawDiceHud();drawLbHud();
  drawCbScreen();
  drawScreenFx();
  if(mode==='test')drawPanel();
