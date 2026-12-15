@@ -470,8 +470,8 @@ const CHESTS={
   {t:'item',rar:'epica',w:38,pool:['totem','hermes','shark','dreamshield','notebook']},
   {t:'coin',rar:'leg',w:8,min:200,max:400}]}
 };
-// INFLACIÓN: todos los precios de la tienda (cofres incluidos) suben un 67% y otro 50% encima (x2,5 en total). Cambiá este número para ajustarla (1 = sin inflación). Las apuestas de la tragaperras NO se inflan.
-const INFLATION=1.67*1.5;for(const k in CHESTS)CHESTS[k].price=Math.round(CHESTS[k].price*INFLATION);
+// INFLACIÓN: todos los precios de la tienda (cofres incluidos) suben un 67%, otro 50% encima y otro 300% encima (x1,67 · x1,5 · x4 = x10,02 en total). Cambiá este número para ajustarla (1 = sin inflación). Las apuestas del casino y el cofre de fragmentos (cuesta fragmentos, no monedas) NO se inflan.
+const INFLATION=1.67*1.5*4;for(const k in CHESTS)CHESTS[k].price=Math.round(CHESTS[k].price*INFLATION);
 function chestPct(id,rar){const c=CHESTS[id],tot=c.drops.reduce((s,d)=>s+d.w,0);return Math.round(c.drops.filter(d=>d.rar===rar).reduce((s,d)=>s+d.w,0)/tot*100)}
 function chestDesc(id){return['Monedas '+chestPct(id,'comun')+'% · Jackpot '+chestPct(id,'leg')+'%','Ítem raro '+chestPct(id,'rara')+'% · Épico '+chestPct(id,'epica')+'%','Si ya lo tenés: '+Math.round(DUP_REFUND*100)+'% en monedas']}
 const SHOP_ITEMS=[

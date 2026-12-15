@@ -315,9 +315,9 @@ addEventListener('keydown',e=>{
  if(upOffer){const n=upOffer.length;if(e.code==='Escape'){e.preventDefault();setPause(true)}else if(e.code==='ArrowLeft'||e.code==='KeyA')upSel=(upSel+n-1)%n;else if(e.code==='ArrowRight'||e.code==='KeyD')upSel=(upSel+1)%n;else if(/^(Digit|Numpad)[1-3]$/.test(e.code)){if(upT>0.5)upPick(+e.code.slice(-1)-1)}else if(e.code==='Enter'||e.code==='Space'){e.preventDefault();if(upT>0.5)upPick(upSel)}return}
  if(lb.open){lbKey(e);return}
  if(e.code==='KeyG'&&!e.repeat){lbTry();return}
- const swap=id=>{if(mode==='test'){const ens=enemies,px=player.x,py=player.y;reset(id);enemies=ens;player.x=px;player.y=py}else reset(id)};
+ const swap=id=>{if(!heroOwned(id))return; /* personaje bloqueado (js/31): no se puede cambiar a él */ if(mode==='test'){const ens=enemies,px=player.x,py=player.y;reset(id);enemies=ens;player.x=px;player.y=py}else reset(id)};
  if(i>=0&&mode!=='test'&&!player.cb&&!player.sw&&!player.or&&!player.mz&&!player.ra&&!player.wr&&!player.sv&&!player.ch&&!player.rp&&!player.un&&!player.bt&&!player.su&&!player.sj)swap(KEYS[i]); // (rp = Reaper: usa 1 y 2 como habilidades; si un personaje nuevo usa los dígitos, agrégalo a esta lista) en la zona de pruebas los dígitos ya no cambian de personaje (1 y 2 son habilidades; 5-8 crean enemigos): usa N
- if(e.code==='KeyN')swap(KEYS[(KEYS.indexOf(charId)+1)%KEYS.length]);
+ if(e.code==='KeyN')swap(heroNext(charId)); // siguiente héroe DESBLOQUEADO (js/31)
  if(e.code==='KeyR'||(over&&overT>0.8&&e.code==='Enter'))reset();
  if(e.code==='Escape'){if(over){selected=charId;setScene('menu')}else setPause(true)}
 });

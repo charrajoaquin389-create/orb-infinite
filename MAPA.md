@@ -184,7 +184,7 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 
 ### Monedas, inflación y meteoritos (recientes)
 - MONEDAS (js/03): ya no aparecen en el mapa; las sueltan los enemigos al morir (dropCoins): COINS.drop=1 los normales, COINS.boss=3 los jefes. Crías invocadas y mitades de Mitosis no sueltan.
-- INFLACIÓN (js/10): INFLATION=1.67*1.5 (50% sobre los precios anteriores).
+- INFLACIÓN (js/10): INFLATION=1.67*1.5*4 (el último ×4 es una inflación del 300% sobre los precios anteriores; ×10,02 en total). El cofre de fragmentos no se infla (cuesta fragmentos).
 - LLUVIA DE METEORITOS (js/10, antes de startWave): 20% por oleada en Supervivencia normal. Números en METEOR. Se dibuja desde js/07.
 
 ### js/30_mapa_castillo.js
@@ -193,6 +193,7 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 
 ### js/31_fragmentos.js
 - FRAGMENTOS: 1 de cada 10 enemigos (FRAG.p = 0.10) suelta 1 fragmento; solo en Supervivencia y Defensa (achOn). Se guardan en localStorage (FRAG.key, variable fragBank) y salen como aviso «+1 fragmento» arriba al centro (FRAG.hudY). Se engancha envolviendo achKill (js/11), que se llama al morir cada enemigo.
-- COFRE DE FRAGMENTOS (tienda → Casino, primera entrada): cuesta FRAG.cost = 20 fragmentos. SIN rarezas ni probabilidades: BETA, siempre da FRAG.prize = 300 monedas. Animación estilo «deseo» de Genshin (estrella fugaz → impacto → cofre con rayos → se abre → monedas → premio); línea de tiempo en FRAG.T; clic/Enter la saltan en 2 pasos. Contador de fragmentos en la barra lateral de la tienda (drawFragWallet). En modo pruebas no gasta ni guarda nada.
-- Para cambiar el premio (p. ej. héroes) basta tocar fragStart (qué se entrega) y la pantalla de premio al final de drawFragOp.
-- Enganches: js/02 (tecla: fragKey), js/08 (clic: fragClick), js/10 (shopOwn, shopAct, rueda, vista previa e icono del ítem 'fragchest') y js/11 (precio y botón en drawShop, y drawFragOp/reinicio en el bucle). El ítem se agrega solo a SHOP_ITEMS desde este archivo.
+- COFRE DE FRAGMENTOS (tienda → Casino, primera entrada): cuesta FRAG.cost = 20 fragmentos y da UN PERSONAJE al azar. Animación estilo «deseo» de Genshin (estrella fugaz → impacto → cofre con rayos → se abre → carta del personaje); línea de tiempo en FRAG.T; clic/Enter la saltan en 2 pasos. Contador de fragmentos en la barra lateral de la tienda (drawFragWallet). En modo pruebas (dev) no gasta ni guarda nada.
+- PERSONAJES BLOQUEADOS: solo los de FRAG_STARTERS (Emilia) vienen desbloqueados; el resto sale del cofre. Lo conseguido se guarda en localStorage (HERO_KEY, variable heroBank). heroOwned(id) = se puede jugar (los starters, los del cofre, y TODOS en modo dev y en la zona de pruebas); heroHas(id) = lo conseguiste de verdad. En la selección los bloqueados se pueden mirar pero no jugar (candado, rareza y % en la carta; el botón dice BLOQUEADO; fragSelectLocks).
+- PROBABILIDADES (todo en js/31): tabla FRAG_SC = puntajes 1-5 de cada héroe [Daño, Ulti, Mecánicas, Supervivencia] (con un comentario de por qué). Poder = media ponderada (FRAG_WT) → rareza por cortes (FRAG_CUT) → probabilidad = FRAG_RAR[].w repartido a partes iguales entre los héroes de esa rareza (más fuerte = más raro). Hoy: Común 40% (5 héroes, 8% c/u) · Rara 32% (5, 6,4%) · Épica 20% (7, 2,86%) · Legendaria 8% (3: Barbablanca, Undyne y Sukuna, 2,67%). Un héroe nuevo sin puntaje cuenta como [3,3,3,3]. Repetido: devuelve DUP_REFUND (50%, js/10) de los fragmentos. En la consola: fragOdds() (tabla) y fragSim(100000) (simula).
+- Enganches: js/02 (tecla: fragKey; y en las teclas 1-9 / N durante la partida: heroOwned / heroNext), js/08 (clic: fragClick), js/10 (shopOwn, shopAct, rueda, vista previa e icono del ítem 'fragchest') y js/11 (precio y botón en drawShop, y drawFragOp/reinicio en el bucle; goNext y drawSelect se envuelven desde js/31). El ítem se agrega solo a SHOP_ITEMS desde este archivo.

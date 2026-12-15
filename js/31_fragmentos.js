@@ -1,15 +1,19 @@
 // ============================================================
 // FRAGMENTOS + COFRE DE FRAGMENTOS (js/31)
 // - 1 de cada 10 enemigos suelta 1 fragmento (solo Supervivencia y Defensa, igual que los logros).
-// - En la tienda (pestaña Casino) hay un cofre especial que cuesta 20 fragmentos.
-// - Animación estilo "deseo" de Genshin: estrella fugaz -> impacto -> cofre con rayos -> se abre -> premio.
-// - SIN rarezas ni probabilidades. BETA: el premio es siempre el mismo (FRAG.prize monedas).
-// Todos los números ajustables están en FRAG.
+// - En la tienda (pestaña Casino) hay un cofre especial que cuesta 20 fragmentos y da UN PERSONAJE al azar.
+// - Animación estilo "deseo" de Genshin: estrella fugaz -> impacto -> cofre con rayos -> se abre -> personaje.
+// - PERSONAJES BLOQUEADOS: solo los de FRAG_STARTERS vienen desbloqueados; el resto se consigue en el cofre.
+//   Se ven en la selección con candado (se pueden mirar, pero no jugar). La zona de pruebas y el modo dev los tienen todos.
+// - PROBABILIDADES: cada héroe tiene un puntaje 1-5 en Daño, Ulti, Mecánicas y Supervivencia (tabla FRAG_SC). El poder total
+//   (media ponderada con FRAG_WT) decide su rareza (FRAG_CUT) y la rareza decide su probabilidad (FRAG_RAR.w, repartida a partes
+//   iguales entre los héroes de esa rareza): cuanto más fuerte, más raro. Repetido = devuelve parte de los fragmentos (DUP_REFUND).
+//   En la consola: fragOdds() muestra la tabla y fragSim(100000) simula tiradas.
+// Todos los números ajustables están en FRAG y en la tabla de personajes de abajo.
 // ============================================================
 const FRAG={
  p:0.10,        // probabilidad de que un enemigo suelte 1 fragmento
  cost:20,       // fragmentos que cuesta abrir el cofre
- prize:300,     // BETA: monedas que da el cofre (siempre las mismas)
  key:'orb_arena_fragmentos', // localStorage
  col:'#b46bff', // color del cofre y de las gemas
  hudY:96,       // altura del aviso "+1 fragmento" durante la partida
@@ -22,6 +26,66 @@ const fragCan=()=>fragDev()||fragBank>=FRAG.cost;
 function fragSnd(a,b,d,v,ty,dl){try{if(typeof sfxTone==='function')sfxTone(a,b,d,v,ty||'sine',dl)}catch(e){}}
 const fragBack=x=>{const c1=1.70158,c3=c1+1,k=Math.max(0,Math.min(1,x))-1;return 1+c3*k*k*k+c1*k*k}; // easeOutBack
 const fragOut=x=>{x=Math.max(0,Math.min(1,x));return 1-(1-x)*(1-x)*(1-x)};                          // easeOutCubic
+
+// ---------- PERSONAJES: puntajes, rarezas y probabilidades ----------
+// Puntajes 1-5 por héroe: [Daño, Ulti, Mecánicas, Supervivencia]. Salen de lo que tiene cada uno en CHARS (js/01):
+//  · Daño: daño por segundo del ataque básico y de sus habilidades, alcance y si atraviesa/golpea en área.
+//  · Ulti: daño, área, control (congelar, parar el tiempo, invulnerabilidad) y qué tan rápido se carga.
+//  · Mecánicas: cuántas herramientas tiene (formas, habilidades activas, pasivas, aliados, curación, movilidad).
+//  · Supervivencia: vida, velocidad y defensas propias.
+const FRAG_SC={
+ pulse:[2,3,2,1],       // Emilia: 100 HP, picos de hielo + compañero; ulti sin daño pero congela
+ bateador:[2,3,2,4],    // golpes lentos (~18 dps), 140 HP y el más rápido; Home Run empuja mucho
+ storm:[3,3,3,2],       // 2 rayos autoapuntados que aturden; nube de tormenta; 110 HP
+ osario:[2,4,3,2],      // dps bajo pero rayos anchos que atraviesan; Juicio Óseo (90 + 56 dps, rango 1100)
+ maz:[2,4,2,5],         // Megaknight: 12 de daño/s, 160 HP; Salto Titán 90 en área + aturde
+ killua:[3,4,3,2],      // yoyo rápido (24 dps), Velocidad Relámpago: hasta 60 marcas de 14
+ orion:[2,4,4,3],       // succión en cono que cura y carga ulti, humo; Agujero Negro tira de todo
+ cab:[3,3,4,3],         // aguijón rápido, sana con alma, sombra de 32, Alma Súbita 45 en área
+ maki:[3,4.5,3,2],      // 105 HP; embestida; Despertar permanente (vida x1,6, daño x1,5, regen) pero tarda en cargar
+ itadori:[4,4,2,3],     // ~60 dps cuerpo a cuerpo con Puño Divergente; Destello Negro (hasta 375 si clavas el timing)
+ blast:[3,4,3,4],       // Vendetta: 150 HP, ola perforante, furia; Hoja de la Retribución (41/63/104 según carga)
+ jotaro:[3,5,4,3],      // ráfaga Ora Ora, reflejo con aturdimiento; THE WORLD para el tiempo 4 s
+ ram:[4,4,4,3],         // cortes de viento a ~45 dps, dash, escudo de 70; Visión Absoluta
+ sanji:[4,4,4,3],       // combo rápido ~38 dps con quemadura y explosión, Diable Jambe; Ifrit Jambe (~400 de ráfaga)
+ steve:[3,4,5,4],       // espada + arco, poción, 150 HP; Warden aliado de 220 HP con provocación
+ choso:[4,5,4,2],       // rayo perforante cargado + medidor de sangre; Estallido Escarlata (~390 dps durante 2,4 s)
+ reaper:[4.5,4,4,3],    // escopetas ~49 dps de cerca, Forma Espectral, Paso de Sombra; Flor de la Muerte
+ ramattra:[4,4,5,3],    // bastón de alta cadencia + Forma Titán (~50 dps) con eco; Plaga Corrupta de 9 s
+ barbablanca:[4,5,3,5], // 175 HP (el que más), tajo + estocada; Marejada Gemela: dos olas de 130 que cruzan la pantalla
+ undyne:[4,5,5,3],      // lanza que perfora y se acelera, Lluvia, Jaula, Determinación; ulti con 3 s de invulnerabilidad y ~130 dps
+ sukuna:[5,5,4,3]       // cortes de ~48 dps a distancia, Corte Mayor 70, marcas x1,3 y cura; FUGA: 450 a todos en línea
+};
+const FRAG_WT=[0.30,0.30,0.25,0.15];       // peso de cada puntaje en el poder total: Daño · Ulti · Mecánicas · Supervivencia
+const FRAG_CUT=[3.2,3.6,4.15];             // poder mínimo para ser Rara · Épica · Legendaria (menos que el primero = Común)
+const FRAG_STARTERS=['pulse'];             // vienen desbloqueados (y no salen en el cofre)
+const FRAG_RAR=[ // w = % de que una tirada sea de esa rareza (si una rareza no tiene héroes, su % se reparte solo entre las demás)
+ {id:'comun',name:'Común',w:40,col:'#b9c2d6'},
+ {id:'rara',name:'Rara',w:32,col:'#4da3ff'},
+ {id:'epica',name:'Épica',w:20,col:'#b46bff'},
+ {id:'leg',name:'Legendaria',w:8,col:'#ffc23d'}];
+const fragPower=id=>{const s=FRAG_SC[id]||[3,3,3,3];return Math.round(s.reduce((a,v,i)=>a+v*FRAG_WT[i],0)*100)/100}; // redondeado para que 4.15 cuente como 4.15
+const fragRarIdx=id=>{const p=fragPower(id);return FRAG_CUT.filter(c=>p>=c).length};
+const fragRarOf=id=>FRAG_RAR[fragRarIdx(id)];
+function fragPool(){ // [{id,rar,power,p}] héroes que salen del cofre y su probabilidad por tirada (0-1)
+ const ids=KEYS.filter(id=>!FRAG_STARTERS.includes(id)),cnt=FRAG_RAR.map(()=>0);ids.forEach(id=>cnt[fragRarIdx(id)]++);
+ const tot=FRAG_RAR.reduce((s,r,i)=>s+(cnt[i]?r.w:0),0);
+ return ids.map(id=>{const i=fragRarIdx(id);return{id,rar:FRAG_RAR[i],power:fragPower(id),p:FRAG_RAR[i].w/cnt[i]/tot}}).sort((a,b)=>a.power-b.power)}
+function fragRoll(){const pool=fragPool();let r=Math.random();for(const o of pool){r-=o.p;if(r<0)return o}return pool[pool.length-1]}
+function fragOdds(){ // consola: tabla de probabilidades
+ const pool=fragPool();console.table(pool.map(o=>({héroe:CHARS[o.id].name,rareza:o.rar.name,poder:o.power,'prob %':+(o.p*100).toFixed(2)})));
+ FRAG_RAR.forEach(r=>{const l=pool.filter(o=>o.rar===r);if(l.length)console.log(r.name+': '+l.length+' héroes · '+(l.reduce((s,o)=>s+o.p,0)*100).toFixed(1)+'%')})}
+function fragSim(n=100000){ // consola: simula n tiradas y cuenta cuántas veces salió cada héroe
+ const c={};for(let i=0;i<n;i++){const o=fragRoll();c[o.id]=(c[o.id]||0)+1}
+ console.table(fragPool().map(o=>({héroe:CHARS[o.id].name,rareza:o.rar.name,'esperado %':+(o.p*100).toFixed(2),'simulado %':+((c[o.id]||0)/n*100).toFixed(2)})))}
+
+// ---------- PROPIEDAD DE PERSONAJES (se guarda en localStorage) ----------
+const HERO_KEY='orb_arena_heroes';
+let heroBank=(()=>{try{const a=JSON.parse(localStorage.getItem(HERO_KEY));return Array.isArray(a)?a.filter(id=>CHARS[id]):[]}catch(e){return[]}})();
+function heroSave(){try{localStorage.setItem(HERO_KEY,JSON.stringify(heroBank))}catch(e){}}
+const heroHas=id=>FRAG_STARTERS.includes(id)||heroBank.includes(id);                 // lo conseguiste de verdad
+const heroOwned=id=>heroHas(id)||fragDev()||mode==='test';                              // se puede jugar (modo dev y zona de pruebas: todos)
+function heroNext(id){const n=KEYS.length,i=KEYS.indexOf(id);for(let k=1;k<=n;k++){const h=KEYS[(i+k)%n];if(heroOwned(h))return h}return id} // siguiente héroe desbloqueado (tecla N)
 
 // ---------- DROPS (se engancha a achKill, que se llama al morir cada enemigo) ----------
 const fragToasts=[];
@@ -82,8 +146,9 @@ function drawFragPreview(cx,cy,t){ // vista previa en el panel de la tienda: la 
 (function(){
  const i=SHOP_ITEMS.findIndex(x=>x.id==='slots');
  const it={id:'fragchest',tab:'chest',name:'Cofre de fragmentos',kind:'Cofre especial',rar:'leg',price:FRAG.cost,
-  get short(){return 'Se abre con '+FRAG.cost+' fragmentos. Tenés '+fragBank+'.'},
-  get desc(){return['Cuesta '+FRAG.cost+' fragmentos. 1 de cada '+Math.round(1/FRAG.p)+' enemigos','suelta uno (Supervivencia y Defensa).','Tenés '+fragBank+' fragmentos.']}};
+  get short(){return 'Personaje al azar por '+FRAG.cost+' fragmentos. Tenés '+fragBank+'.'},
+  get desc(){const pc=r=>Math.round(fragPool().filter(o=>o.rar===r).reduce((s,o)=>s+o.p,0)*100)+'%';
+   return[FRAG_RAR[0].name+' '+pc(FRAG_RAR[0])+' · '+FRAG_RAR[1].name+' '+pc(FRAG_RAR[1]),FRAG_RAR[2].name+' '+pc(FRAG_RAR[2])+' · '+FRAG_RAR[3].name+' '+pc(FRAG_RAR[3]),'Repetido: devuelve '+Math.round(FRAG.cost*DUP_REFUND)+' fragmentos.']}};
  SHOP_ITEMS.splice(i<0?SHOP_ITEMS.length:i,0,it)})();
 
 // contador de fragmentos en la barra lateral de la tienda (encima de «VOLVER»)
@@ -105,10 +170,10 @@ const FRAG_AGAIN={x:W/2-232,y:H-98,w:224,h:50},FRAG_BACK={x:W/2+8,y:H-98,w:224,h
 function fragStart(){
  if(fragOp)return;
  if(!fragCan()){try{if(typeof sfxOk==='function'?sfxOk('shopno',150):true)fragSnd(150,90,0.16,0.1,'square')}catch(e){}return}
- const dev=fragDev(),coinsBefore=coinBank;
- if(!dev){fragBank-=FRAG.cost;fragSave();coinBank+=FRAG.prize;saveCoins()} // se cobra y se paga al empezar: si cerrás a mitad no perdés nada
+ const dev=fragDev(),pick=fragRoll(),dup=heroHas(pick.id),refund=dup?Math.round(FRAG.cost*DUP_REFUND):0;
+ if(!dev){fragBank-=FRAG.cost;if(dup)fragBank+=refund;else{heroBank.push(pick.id);heroSave()}fragSave()} // se cobra y se entrega al empezar: si cerrás a mitad no perdés nada
  const stars=[];for(let i=0;i<110;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:0.5+Math.random()*1.6,ph:1+Math.random()*3});
- fragOp={t0:performance.now(),done:false,doneAt:0,prize:FRAG.prize,coinsBefore,parts:[],stars,last:0,s1:false,s2:false,s3:false,s4:false,burst:false};
+ fragOp={t0:performance.now(),done:false,doneAt:0,hero:pick.id,rar:pick.rar,p:pick.p,dup,refund,dev,parts:[],stars,last:0,s1:false,s2:false,s3:false,s4:false,burst:false};
 }
 function fragAgain(){if(!fragCan()){fragSnd(150,90,0.16,0.1,'square');return}fragOp=null;fragStart()}
 function fragSkip(){ // 1er salto: va directo a la apertura · 2º salto: directo al premio
@@ -144,7 +209,7 @@ function drawFragOp(){
  if(!o.s2&&tt>=T.hit){o.s2=true;fragSnd(150,40,0.55,0.14,'sine');fragSnd(1000,260,0.3,0.05,'sawtooth')}
  if(!o.s3&&tt>=T.open){o.s3=true;[523,659,784,1046].forEach((f,i)=>fragSnd(f,f,0.3,0.05,'sine',i*0.09))}
  if(!o.burst&&tt>=T.open){o.burst=true;fragBurst(o)}
- if(!o.s4&&tt>=T.reveal+0.15){o.s4=true;try{if(typeof sfxCoin==='function')sfxCoin(2)}catch(e){}}
+ if(!o.s4&&tt>=T.reveal+0.15){o.s4=true;const up=FRAG_RAR.indexOf(o.rar);[659,784,988,1319].slice(0,2+up).forEach((f,i)=>fragSnd(f,f,0.35,0.05,'sine',i*0.08))} // más notas cuanto más rara
  // partículas
  for(let i=o.parts.length-1;i>=0;i--){const p=o.parts[i];p.life+=dt;if(p.k==='c')p.vy+=950*dt;else{p.vy+=120*dt;p.vx*=0.985}p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y>H+40||(p.k==='s'&&p.life>p.max))o.parts.splice(i,1)}
 
@@ -193,25 +258,44 @@ function drawFragOp(){
   if(out>0){ctx.save();ctx.globalAlpha=out;drawChestIcon(C.x,C.y+30+Math.sin(tt*2.4)*3-(tt>=T.reveal?(tt-T.reveal)*40:0),230*sc,FRAG.col,op,tt);ctx.restore()}}
  // monedas y chispas
  for(const p of o.parts){
-  if(p.k==='c')coinIcon(p.x,p.y,p.r,Math.max(0.15,Math.abs(Math.cos(p.ph+p.life*p.sp))));
+  if(p.k==='c')drawFragGem(p.x,p.y,p.r*0.9,Math.max(0.35,Math.abs(Math.cos(p.ph+p.life*p.sp))));
   else{const a=Math.max(0,1-p.life/p.max);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;ctx.fillStyle='#ffe9a0';ctx.beginPath();ctx.moveTo(p.x,p.y-p.r*2);ctx.lineTo(p.x+p.r*0.7,p.y);ctx.lineTo(p.x,p.y+p.r*2);ctx.lineTo(p.x-p.r*0.7,p.y);ctx.closePath();ctx.fill();ctx.restore()}}
  // destello blanco del impacto
  if(tt>=T.hit&&tt<T.hit+0.6){const a=1-(tt-T.hit)/0.6;ctx.fillStyle='rgba(255,248,224,'+(a*a)+')';ctx.fillRect(-20,-20,W+40,H+40)}
 
  // ---- premio ----
  if(tt>=T.reveal){
-  const k=Math.min(1,(tt-T.reveal)/0.5),e=fragBack(k),cnt=fragOut((tt-T.reveal-0.15)/0.9),shown=Math.round(o.prize*cnt),cy=H*0.36;
+  const k=Math.min(1,(tt-T.reveal)/0.5),e=fragBack(k),cy=H*0.36,R=o.rar,hc=CHARS[o.hero],cw=170,ch=216;
   ctx.save();ctx.globalAlpha=Math.min(1,k*1.5);
-  ctx.save();ctx.globalCompositeOperation='lighter';const gg=ctx.createRadialGradient(W/2,cy,0,W/2,cy,150);gg.addColorStop(0,'rgba(255,220,120,.55)');gg.addColorStop(1,'rgba(255,200,90,0)');ctx.fillStyle=gg;ctx.beginPath();ctx.arc(W/2,cy,150,0,7);ctx.fill();ctx.restore();
-  coinIcon(W/2,cy,64*e,Math.max(0.12,Math.abs(Math.cos(tt*2.4))));
+  // resplandor del color de la rareza
+  ctx.save();ctx.globalCompositeOperation='lighter';const gg=ctx.createRadialGradient(W/2,cy,0,W/2,cy,210);gg.addColorStop(0,shade(R.col,0,.55));gg.addColorStop(1,shade(R.col,0,0));ctx.fillStyle=gg;ctx.beginPath();ctx.arc(W/2,cy,210,0,7);ctx.fill();ctx.restore();
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
-  ctx.font='bold 62px system-ui';ctx.lineWidth=8;ctx.strokeStyle='#3a2200';ctx.strokeText('+'+shown,W/2,cy+112);ctx.fillStyle='#ffd54a';ctx.fillText('+'+shown,W/2,cy+112);
-  ctx.font='bold 20px system-ui';ctx.fillStyle='#fff3c4';ctx.fillText('MONEDAS',W/2,cy+160);
-  ctx.font='12px system-ui';ctx.fillStyle='#9a8bbd';ctx.fillText('Cofre de fragmentos · BETA: por ahora solo da monedas',W/2,cy+190);
-  // saldos
-  const by=H-128;ctx.font='bold 15px system-ui';ctx.textAlign='left';
-  coinIcon(W/2-170,by,9,1);ctx.fillStyle='#ffd54a';ctx.fillText(String(o.coinsBefore+Math.round(o.prize*cnt)),W/2-154,by+1);
-  drawFragGem(W/2+36,by,8);ctx.fillStyle='#d9c2ff';ctx.fillText(fragBank+' fragmentos',W/2+52,by+1);
+  ctx.font='bold 15px system-ui';ctx.fillStyle=R.col;ctx.fillText('★ '+R.name.toUpperCase()+' ★',W/2,cy-ch/2-18);
+  // carta del personaje
+  ctx.save();ctx.translate(W/2,cy);ctx.scale(e,e);
+  ctx.save();ctx.beginPath();ctx.roundRect(-cw/2,-ch/2,cw,ch,14);ctx.shadowColor=R.col;ctx.shadowBlur=30;ctx.fillStyle='#0b0620';ctx.fill();ctx.restore();
+  ctx.save();ctx.beginPath();ctx.roundRect(-cw/2,-ch/2,cw,ch,14);ctx.clip();
+  const cg=ctx.createLinearGradient(0,-ch/2,0,ch/2);cg.addColorStop(0,shade(hc.color,-0.5,1));cg.addColorStop(1,shade(hc.color,-0.85,1));ctx.fillStyle=cg;ctx.fillRect(-cw/2,-ch/2,cw,ch);
+  const PP=PORTRAITS[o.hero];
+  if(PP&&PP.ok)rsCover(PP,PP.big,-cw/2,-ch/2,cw,ch,0.2);
+  else if(o.hero==='steve')steveSphere(0,-26,54,tt,false);
+  else rsMiniOrb(0,-26,56,hc.color,charHp(o.hero));
+  const sg=ctx.createLinearGradient(0,ch/2-70,0,ch/2);sg.addColorStop(0,'rgba(6,3,18,0)');sg.addColorStop(0.55,'rgba(6,3,18,.8)');sg.addColorStop(1,'rgba(6,3,18,.95)');ctx.fillStyle=sg;ctx.fillRect(-cw/2,ch/2-70,cw,70);
+  const nm=hc.name.toUpperCase();let nf=22;ctx.font='italic 800 '+nf+'px system-ui';while(nf>11&&ctx.measureText(nm).width>cw-20){nf--;ctx.font='italic 800 '+nf+'px system-ui'}
+  ctx.fillStyle='#fff';ctx.fillText(nm,0,ch/2-24);
+  ctx.restore();
+  ctx.beginPath();ctx.roundRect(-cw/2,-ch/2,cw,ch,14);ctx.strokeStyle=R.col;ctx.lineWidth=3;ctx.stroke();
+  ctx.restore();
+  // nuevo / repetido
+  ctx.lineWidth=6;ctx.strokeStyle='#1a0c36';ctx.font='bold 26px system-ui';
+  const msg=o.dup?'PERSONAJE REPETIDO':'¡NUEVO PERSONAJE!';ctx.strokeText(msg,W/2,cy+ch/2+34);ctx.fillStyle=o.dup?'#cfc4ee':'#ffd54a';ctx.fillText(msg,W/2,cy+ch/2+34);
+  ctx.font='bold 15px system-ui';ctx.fillStyle='#fff3c4';
+  if(o.dup){drawFragGem(W/2-78,cy+ch/2+66,8);ctx.textAlign='left';ctx.fillText('+'+o.refund+' fragmentos de vuelta',W/2-62,cy+ch/2+67);ctx.textAlign='center'}
+  else ctx.fillText('Ya podés elegirlo en la selección de personaje',W/2,cy+ch/2+66);
+  ctx.font='12px system-ui';ctx.fillStyle='#9a8bbd';ctx.fillText('Probabilidad de este personaje: '+(o.p*100).toFixed(1).replace('.',',')+'%'+(o.dev?'  ·  modo pruebas: no se guarda':''),W/2,cy+ch/2+92);
+  // saldo
+  const by=H-128;ctx.font='bold 15px system-ui';ctx.textAlign='center';
+  drawFragGem(W/2-52,by,8);ctx.fillStyle='#d9c2ff';ctx.textAlign='left';ctx.fillText(fragBank+' fragmentos',W/2-36,by+1);
   ctx.restore()}
 
  // ---- botones / pista ----
@@ -224,3 +308,48 @@ function drawFragOp(){
   ctx.restore()}
  else{ctx.save();ctx.globalAlpha=0.5*fa;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#cfc4ee';ctx.font='12px system-ui';ctx.fillText('Clic o Enter para saltar',W/2,H-24);ctx.restore()}
  ctx.restore()}
+
+// ---------- BLOQUEO DE PERSONAJES EN LA SELECCIÓN ----------
+// Se puede navegar y mirar la ficha de un héroe bloqueado, pero ELEGIR MAPA / Enter no avanzan hasta conseguirlo en el cofre.
+// Otros sitios donde se cambia de héroe: js/02 (teclas 1-9 y N durante la partida) usan heroOwned / heroNext de este archivo.
+let heroLockAt=-9; // ms del último intento de jugar con un héroe bloqueado (muestra el cartel)
+const _fragGoNext=goNext;
+goNext=function(){
+ if(!heroOwned(selected)){heroLockAt=performance.now();fragSnd(150,90,0.16,0.1,'square');return}
+ return _fragGoNext.apply(this,arguments)};
+const _fragDrawSelect=drawSelect;
+drawSelect=function(){_fragDrawSelect.apply(this,arguments);try{fragSelectLocks()}catch(e){}};
+function fragSelectLocks(){
+ const k=selected,now=performance.now();
+ // cartas del roster: candado + rareza (misma animación de cambio de página que el roster)
+ const pgA=ap(pgT/0.25),pgOff=(1-easeOut(pgA))*34*pgDir;
+ ctx.save();ctx.globalAlpha=pgA;ctx.translate(pgOff,0);
+ for(let sl=0;sl<PAGE;sl++){
+  const i=rosterPage*PAGE+sl;if(i>=KEYS.length)continue;
+  const id=KEYS[i];if(heroOwned(id))continue;
+  const b=TAB(sl),by=id===k?b.y-6:b.y,R=fragRarOf(id);
+  ctx.fillStyle='rgba(6,4,16,.66)';ctx.fillRect(b.x,by,b.w,b.h);
+  rsLock(b.x+b.w/2,by+b.h/2-22,30,'#d8d4ea');
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 10px system-ui';ctx.fillStyle=R.col;ctx.fillText(R.name.toUpperCase(),b.x+b.w/2,by+b.h/2+10);
+  ctx.fillRect(b.x,by+b.h-3,b.w,3)}
+ ctx.restore();
+ if(!heroOwned(k)){
+  const AX=100,AY=14,AW=384,AH=396,SK=34,R=fragRarOf(k),pr=fragPool().find(o=>o.id===k),cx=AX+AW/2,cy=AY+AH/2-30;
+  ctx.save();rsSlant(AX,AY,AW,AH,SK);ctx.clip();
+  ctx.fillStyle='rgba(4,2,14,.6)';ctx.fillRect(AX,AY,AW,AH);
+  rsLock(cx,cy,92,'#e4e0f5');
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='italic 900 26px system-ui';ctx.fillStyle='#fff';ctx.fillText('BLOQUEADO',cx,cy+78);
+  ctx.font='bold 15px system-ui';ctx.fillStyle=R.col;ctx.fillText('★ '+R.name.toUpperCase()+(pr?'  ·  '+(pr.p*100).toFixed(1).replace('.',',')+'% por cofre':''),cx,cy+108);
+  ctx.font='12px system-ui';ctx.fillStyle='#cfc4ee';ctx.fillText('Conseguilo en el Cofre de fragmentos (Tienda › Casino)',cx,cy+132);
+  ctx.restore();
+  ctx.fillStyle='#070313';ctx.beginPath();ctx.roundRect(BTN_GO.x-4,BTN_GO.y-3,BTN_GO.w+8,BTN_GO.h+6,14);ctx.fill();
+  pill(BTN_GO,'BLOQUEADO','#9a96b5',false,16)}
+ const dt=(now-heroLockAt)/1000; // cartel al intentar jugar con un héroe bloqueado
+ if(dt<2.4){
+  const a=Math.min(1,dt/0.15)*Math.min(1,(2.4-dt)/0.4),sh=dt<0.4?Math.sin(dt*70)*(1-dt/0.4)*7:0;
+  ctx.save();ctx.globalAlpha=a;ctx.translate(sh,0);
+  ctx.beginPath();ctx.roundRect(W/2-280,262,560,48,24);ctx.fillStyle='rgba(30,8,16,.92)';ctx.fill();ctx.strokeStyle='rgba(255,110,110,.9)';ctx.lineWidth=2;ctx.stroke();
+  rsLock(W/2-246,286,22,'#ff9a9a');
+  ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='bold 15px system-ui';ctx.fillText('Personaje bloqueado: conseguilo en el Cofre de fragmentos',W/2-222,286);
+  ctx.restore()}}
