@@ -190,3 +190,9 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 ### js/30_mapa_castillo.js
 - MAPA CASTILLO (medieval, 5º del selector): genCastleMap (distribución en casillas), csGround (suelos PATCH 5-10), csDraw/csLive (construcciones cs_*), CSP (verdes cálidos).
 - Enganches: js/01 drawBuilding/drawBuildingRaw · js/02 useMap, drawMap, MK_SPOTS · js/08 MAP_CHOICES · js/11 MAP_INFO y MAP_R.
+
+### js/31_fragmentos.js
+- FRAGMENTOS: 1 de cada 10 enemigos (FRAG.p = 0.10) suelta 1 fragmento; solo en Supervivencia y Defensa (achOn). Se guardan en localStorage (FRAG.key, variable fragBank) y salen como aviso «+1 fragmento» arriba al centro (FRAG.hudY). Se engancha envolviendo achKill (js/11), que se llama al morir cada enemigo.
+- COFRE DE FRAGMENTOS (tienda → Casino, primera entrada): cuesta FRAG.cost = 20 fragmentos. SIN rarezas ni probabilidades: BETA, siempre da FRAG.prize = 300 monedas. Animación estilo «deseo» de Genshin (estrella fugaz → impacto → cofre con rayos → se abre → monedas → premio); línea de tiempo en FRAG.T; clic/Enter la saltan en 2 pasos. Contador de fragmentos en la barra lateral de la tienda (drawFragWallet). En modo pruebas no gasta ni guarda nada.
+- Para cambiar el premio (p. ej. héroes) basta tocar fragStart (qué se entrega) y la pantalla de premio al final de drawFragOp.
+- Enganches: js/02 (tecla: fragKey), js/08 (clic: fragClick), js/10 (shopOwn, shopAct, rueda, vista previa e icono del ítem 'fragchest') y js/11 (precio y botón en drawShop, y drawFragOp/reinicio en el bucle). El ítem se agrega solo a SHOP_ITEMS desde este archivo.

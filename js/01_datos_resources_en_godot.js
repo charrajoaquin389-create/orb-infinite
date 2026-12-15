@@ -111,7 +111,7 @@ const CHARS={
    sw:[{dmg:9,windup:0.05,strike:0.09,recovery:0.07,arc:1.9,len:52,push:10,ult:1,side:1}, // [0] patada horizontal: poco daño y recuperación mínima
        {dmg:14,windup:0.09,strike:0.11,recovery:0.14,arc:1.5,len:58,push:14,ult:1.5,side:-1,lift:true}, // [1] patada ascendente
        {dmg:21,windup:0.11,strike:0.22,recovery:0.26,arc:6.2832,len:74,push:75,ult:2,side:1}]}, // [2] giro de 360°
-  diable:{name:'DIABLE JAMBE',dur:5,cd:18,reach:32, // [1] dur: s activa · cd: s de enfriamiento (cuenta desde que se activa) · reach: alcance extra del 3er golpe
+  diable:{name:'DIABLE JAMBE',dur:6,cd:12,reach:32, // [1] dur: s activa · cd: s de enfriamiento (cuenta desde que se activa) · reach: alcance extra del 3er golpe
    burn:{dur:2,every:0.5,dmg:4},pop:{R:135,dmg:18,push:45}}, // burn: quemadura de los golpes básicos · pop: explosión del 3er golpe
   ult:{name:'IFRIT JAMBE',max:100,charge:1.2,slow:0.25, // charge: s concentrando · slow: velocidad del mundo mientras concentra
    dash:{range:520,speed:2600,dmg:30},flurry:{n:12,every:0.085,R:105,dmg:13,push:6},final:{windup:0.32,R:230,dmg:220,push:220},rec:0.45,boomT:0.7,

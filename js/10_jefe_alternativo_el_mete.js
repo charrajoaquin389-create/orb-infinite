@@ -493,13 +493,13 @@ const shopItemById=id=>SHOP_ITEMS.find(i=>i.id===id);
 const SHOP_TAB_R=[{x:24,y:112,w:176,h:50},{x:24,y:172,w:176,h:50},{x:24,y:232,w:176,h:50},{x:24,y:292,w:176,h:50}];
 let shopTop=0;const SHOP_VIS=5,shopVis=()=>shopTab===INV_TAB?3:SHOP_VIS; // la lista muestra SHOP_VIS filas a la vez; shopTop = primera fila visible (se desplaza sola para seguir la selección)
 const SHOP_ROW_R=i=>({x:232,y:(shopTab===INV_TAB?262:148)+(i-shopTop)*88,w:396,h:80}); // en el Inventario la lista baja para dejar sitio a los 2 slots
-addEventListener('wheel',e=>{if(scene==='menu'&&shopOpen&&!chestOp&&!slotOp&&!rouOp&&!bjOp){const n=shopItems().length;if(n>shopVis())shopSel=Math.max(0,Math.min(n-1,shopSel+(e.deltaY>0?1:-1)))}},{passive:true});
+addEventListener('wheel',e=>{if(scene==='menu'&&shopOpen&&!chestOp&&!slotOp&&!rouOp&&!bjOp&&!fragOp){const n=shopItems().length;if(n>shopVis())shopSel=Math.max(0,Math.min(n-1,shopSel+(e.deltaY>0?1:-1)))}},{passive:true});
 const SHOP_DET={x:652,y:104,w:284,h:424},SHOP_PREV={x:668,y:120,w:252,h:152},SHOP_BUY={x:668,y:SHOP_DET.y+SHOP_DET.h-62,w:252,h:46},SHOP_BACK={x:24,y:520,w:176,h:40};
 let shopData=(()=>{try{const r=JSON.parse(localStorage.getItem(SHOP_KEY));if(r&&typeof r==='object')return{own:Array.isArray(r.own)?r.own.filter(x=>typeof x==='string'):[],kill:typeof r.kill==='string'?r.kill:'',rel:Array.isArray(r.rel)?r.rel.filter(x=>typeof x==='string').slice(0,2):[]}}catch(e){}return{own:[],kill:'',rel:[]}})();
 function saveShop(){try{localStorage.setItem(SHOP_KEY,JSON.stringify(shopData))}catch(e){}}
 const killFxOn=()=>shopData.kill==='aura'; // ¿hay un efecto de eliminación equipado?
 const relicOn=id=>shopData.rel.includes(id);
-const shopOwn=id=>!CHESTS[id]&&id!=='slots'&&id!=='roulette'&&id!=='blackjack'&&(devOn||shopData.own.includes(id)); // los cofres nunca "se adquieren": se pueden abrir cuantas veces quieras // en modo pruebas todo cuenta como comprado (sin modificar lo realmente comprado)
+const shopOwn=id=>!CHESTS[id]&&id!=='slots'&&id!=='roulette'&&id!=='blackjack'&&id!=='fragchest'&&(devOn||shopData.own.includes(id)); // los cofres nunca "se adquieren": se pueden abrir cuantas veces quieras // en modo pruebas todo cuenta como comprado (sin modificar lo realmente comprado)
 const shopItems=()=>SHOP_TABS[shopTab].id==='inv'?shopRelList():SHOP_ITEMS.filter(i=>i.tab===SHOP_TABS[shopTab].id); // Inventario = reliquias compradas, las equipadas primero
 const shopCur=()=>{const l=shopItems();return l[Math.max(0,Math.min(shopSel,l.length-1))]};
 const shopEq=it=>it.tab==='relic'?shopData.rel.includes(it.id):shopData.kill===it.id;
@@ -509,6 +509,7 @@ function shopAct(){ // comprar (si aún no es tuyo) o equipar / quitar. Máx. 2 
  if(it.id==='slots'){slotStart();return}
  if(it.id==='roulette'){rouStart();return}
  if(it.id==='blackjack'){bjStart();return}
+ if(it.id==='fragchest'){fragStart();return}
  if(it.tab==='chest'){chestStart(it);return}
  if(!shopOwn(it.id)){
   if(coinBank<it.price){shopDeny('Te faltan '+(it.price-coinBank)+' monedas.');return}
@@ -728,6 +729,7 @@ function chestPreview(it,cx,cy,t){ // vista previa del cofre en el panel de deta
  if(it.id==='slots'){drawSlotIcon(cx,cy+Math.sin(t*2.2)*3+4,128,t);return}
  if(it.id==='roulette'){drawRouIcon(cx,cy+Math.sin(t*2.2)*3+4,128,t);return}
  if(it.id==='blackjack'){drawBjIcon(cx,cy+Math.sin(t*2.2)*3+4,128,t);return}
+ if(it.id==='fragchest'){drawFragPreview(cx,cy,t);return}
  const c=CHESTS[it.id],cyc=t%3.6,op=cyc<0.5?easeBack(cyc/0.5)*0.9:cyc<1.7?0.9+0.04*Math.sin(t*8):cyc<2.2?0.9*(1-(cyc-1.7)/0.5):0;
  drawChestIcon(cx,cy+Math.sin(t*2.2)*3+6,118,c.col,Math.max(0,Math.min(1,op)),t)}
 function drawChestOp(){ // pantalla completa de la apertura
@@ -779,7 +781,7 @@ function drawChestOp(){ // pantalla completa de la apertura
  ctx.restore()}
 // ---- Pantalla de la tienda ----
 function shopIcon(it,cx,cy,s){ // icono cuadrado del ítem
- if(it.tab==='chest'){ctx.save();ctx.beginPath();ctx.rect(cx-s/2,cy-s/2,s,s);ctx.clip();if(it.id==='slots'){drawSlotIcon(cx,cy,s*0.95,0);ctx.restore();return}if(it.id==='roulette'){drawRouIcon(cx,cy,s*0.95,0.6);ctx.restore();return}if(it.id==='blackjack'){drawBjIcon(cx,cy,s*0.95,0.6);ctx.restore();return}drawChestIcon(cx,cy+2,s*0.95,CHESTS[it.id].col,0,0);ctx.restore();return}
+ if(it.tab==='chest'){ctx.save();ctx.beginPath();ctx.rect(cx-s/2,cy-s/2,s,s);ctx.clip();if(it.id==='slots'){drawSlotIcon(cx,cy,s*0.95,0);ctx.restore();return}if(it.id==='roulette'){drawRouIcon(cx,cy,s*0.95,0.6);ctx.restore();return}if(it.id==='blackjack'){drawBjIcon(cx,cy,s*0.95,0.6);ctx.restore();return}if(it.id==='fragchest'){drawFragIcon(cx,cy,s*0.95,0,performance.now()/1000);ctx.restore();return}drawChestIcon(cx,cy+2,s*0.95,CHESTS[it.id].col,0,0);ctx.restore();return}
  if(it.id==='totem'){totemFrame(14,cx+1,cy+2,s/108);return}
  if(it.id==='notebook'){ctx.save();ctx.beginPath();ctx.rect(cx-s/2,cy-s/2,s,s);ctx.clip();drawLibretaIcon(cx,cy,s*0.9,KFX_T*0.5);ctx.restore();return}
  ctx.save();ctx.beginPath();ctx.rect(cx-s/2,cy-s/2,s,s);ctx.clip();if(shopRelicArt(it.id,cx,cy,s*0.82,s*0.76)){ctx.restore();return}auraDraw(cx,cy+2,s*0.2,'#d93a45',KFX_T*0.38,3.1);ctx.restore()}
