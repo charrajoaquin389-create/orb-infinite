@@ -108,9 +108,9 @@ const CHARS={
  sanji:{name:'Sanji',color:'#f2c14e',hp:130,speed:265,sj:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:0,spread:0,r:0},
   kick:{reset:0.8, // reset: s sin atacar tras los que el combo vuelve al primer golpe
    lift:{dur:0.55,h:34,maxR:20}, // patada ascendente: s en el aire, altura (px) y tamaño máx. del enemigo que se levanta (jefes no)
-   sw:[{dmg:9,windup:0.05,strike:0.09,recovery:0.07,arc:1.9,len:52,push:10,ult:2.5,side:1}, // [0] patada horizontal: poco daño y recuperación mínima
-       {dmg:14,windup:0.09,strike:0.11,recovery:0.14,arc:1.5,len:58,push:14,ult:3.5,side:-1,lift:true}, // [1] patada ascendente
-       {dmg:21,windup:0.11,strike:0.22,recovery:0.26,arc:6.2832,len:74,push:75,ult:4.5,side:1}]}, // [2] giro de 360°
+   sw:[{dmg:9,windup:0.05,strike:0.09,recovery:0.07,arc:1.9,len:52,push:10,ult:1,side:1}, // [0] patada horizontal: poco daño y recuperación mínima
+       {dmg:14,windup:0.09,strike:0.11,recovery:0.14,arc:1.5,len:58,push:14,ult:1.5,side:-1,lift:true}, // [1] patada ascendente
+       {dmg:21,windup:0.11,strike:0.22,recovery:0.26,arc:6.2832,len:74,push:75,ult:2,side:1}]}, // [2] giro de 360°
   diable:{name:'DIABLE JAMBE',dur:6,cd:12,reach:32, // [1] dur: s activa · cd: s de enfriamiento (cuenta desde que se activa) · reach: alcance extra del 3er golpe
    burn:{dur:2,every:0.5,dmg:4},pop:{R:135,dmg:18,push:45}}, // burn: quemadura de los golpes básicos · pop: explosión del 3er golpe
   ult:{name:'IFRIT JAMBE',max:100,charge:1.2,slow:0.25, // charge: s concentrando · slow: velocidad del mundo mientras concentra
