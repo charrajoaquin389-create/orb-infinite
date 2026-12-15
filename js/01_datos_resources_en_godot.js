@@ -457,13 +457,15 @@ const BSTY={
 };
 function drawBuilding(b){ // los edificios son estáticos: se dibujan una vez en un canvas y luego solo se copian (la fuente tiene agua animada, esa sigue en vivo)
  if(b.s==='fountain'){drawBuildingRaw(b);return}
- const x=b.x*TS,y=b.y*TS,w=b.w*TS,h=b.h*TS,P=16,S=1.5;
+ const x=b.x*TS,y=b.y*TS,w=b.w*TS,h=b.h*TS,P=b.pad||16,S=1.5;
  if(!b.cv){const c=document.createElement('canvas');c.width=Math.ceil((w+2*P)*S);c.height=Math.ceil((h+2*P)*S);const real=ctx;ctx=c.getContext('2d');
   try{ctx.scale(S,S);ctx.translate(P-x,P-y);drawBuildingRaw(b)}finally{ctx=real}b.cv=c}
  ctx.drawImage(b.cv,x-P,y-P,w+2*P,h+2*P);
- if(b.s==='house'||BPAL[b.s]){const sx=x+w*0.78,t=performance.now()/1000;ctx.fillStyle='#f6f3fa';for(let k=0;k<3;k++){const p=(t*0.2+k/3+b.x*0.17)%1;ctx.globalAlpha=0.34*(1-p)*Math.min(1,p*6);ctx.beginPath();ctx.arc(sx+Math.sin(t*0.8+k*2.1+b.x)*3+p*16,y-14-p*44,3.5+p*8,0,7);ctx.fill()}ctx.globalAlpha=1} // humo de la chimenea (en vivo)
+ if(b.s.startsWith('cs_'))csLive(b); // mapa Castillo (js/30)
+ if(b.s==='house'||b.s==='cs_house'||BPAL[b.s]){const sx=x+w*0.78,t=performance.now()/1000;ctx.fillStyle='#f6f3fa';for(let k=0;k<3;k++){const p=(t*0.2+k/3+b.x*0.17)%1;ctx.globalAlpha=0.34*(1-p)*Math.min(1,p*6);ctx.beginPath();ctx.arc(sx+Math.sin(t*0.8+k*2.1+b.x)*3+p*16,y-14-p*44,3.5+p*8,0,7);ctx.fill()}ctx.globalAlpha=1} // humo de la chimenea (en vivo)
 }
 function drawBuildingRaw(b){
+ if(b.s.startsWith('cs_')){csDraw(b);return}
  const x=b.x*TS,y=b.y*TS,w=b.w*TS,h=b.h*TS,tm=performance.now()/1000;
  if(b.s==='bed'){ // parterre de flores con cerquita blanca
   const r=lcg(b.x*131+b.y*7);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x+3,y+4,w,h);ctx.fillStyle='#fffaf0';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#8a7a58';ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,h);

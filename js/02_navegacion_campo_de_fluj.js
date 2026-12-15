@@ -72,7 +72,7 @@ function genTestMap(){
  return{g,pt};
 }
 function useMap(m){
- if(!['survival','dusk','forest','town','test'].includes(m))m='survival';
+ if(!['survival','dusk','forest','town','castle','test'].includes(m))m='survival';
  if(!MAPS[m]){const r=genTestMap();MAPS[m]={g:r.g,pt:r.pt,mm:buildMM(r.g,r.pt),ws:null,wl:null}}
  const M=MAPS[m];activeMap=m;MAP=M.g;PATCH=M.pt;MM=M.mm;BL=M.bl||[];
  if(!M.ws){M.ws=buildWalk(18);M.wl=buildWalk(30)}
@@ -164,12 +164,12 @@ function terrainInfo(){ // datos del terreno que no cambian: mota del pasto, pro
 }
 const edgeRect=(k,x,y,w)=>{const X=x*TS,Y=y*TS;if(k===0)ctx.fillRect(X,Y,TS,w);else if(k===1)ctx.fillRect(X,Y+TS-w,TS,w);else if(k===2)ctx.fillRect(X,Y,w,TS);else ctx.fillRect(X+TS-w,Y,w,TS)};
 function drawMap(){
- const wtm=performance.now()/1000,I=terrainInfo();
+ const wtm=performance.now()/1000,I=terrainInfo(),cs=activeMap==='castle',TH=cs?CSP:SP; // TH: sprites del terreno según el mapa
   const cx=Math.round(cam.x),cy=Math.round(cam.y),x0=Math.max(0,Math.floor((cx-70)/TS)),y0=Math.max(0,Math.floor((cy-70)/TS)),x1=Math.min(MW-1,Math.floor((cx+W+70)/TS)),y1=Math.min(MH-1,Math.floor((cy+H+70)/TS));
-  ctx.fillStyle=activeMap==='dusk'?'#40345f':'#5aa889';ctx.fillRect(cx-71,cy-71,W+142,H+142);
+  ctx.fillStyle=activeMap==='dusk'?'#40345f':cs?CS_BG:'#5aa889';ctx.fillRect(cx-71,cy-71,W+142,H+142);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){ // manchas suaves de luz y sombra en el pasto (circulos difusos grandes que se mezclan; agua, arena y adoquines se pintan despues y las tapan)
   const i=y*MW+x;if(PATCH[i]!==0||MAP[i]===T_WATER)continue;const g=I.gn[i];
-  if(g===0){ctx.globalAlpha=0.15;ctx.drawImage(SP.blobD,x*TS-20,y*TS-20,72,72)}else if(g===3){ctx.globalAlpha=0.13;ctx.drawImage(SP.blobL,x*TS-20,y*TS-20,72,72)}}
+  if(g===0){ctx.globalAlpha=0.15;ctx.drawImage(TH.blobD,x*TS-20,y*TS-20,72,72)}else if(g===3){ctx.globalAlpha=0.13;ctx.drawImage(TH.blobL,x*TS-20,y*TS-20,72,72)}}
  ctx.globalAlpha=1;
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){ // suelo, orilla, agua y pasto alto
   const i=y*MW+x,t=MAP[i],pv=PATCH[i],X=x*TS,Y=y*TS,nb=I.nb[i];
@@ -181,7 +181,8 @@ function drawMap(){
     ctx.fillStyle='rgba(235,248,255,.2)';for(let k=0;k<4;k++)if(nb>>k&1)edgeRect(k,x,y,fw+4);
     ctx.fillStyle='rgba(235,248,255,.6)';for(let k=0;k<4;k++)if(nb>>k&1)edgeRect(k,x,y,fw)}
    continue}
-  if(pv===1){ctx.fillStyle='#75c0a2';ctx.fillRect(X,Y,TS,TS)}
+  if(pv>=5)csGround(pv,x,y);
+  else if(pv===1){ctx.fillStyle=cs?'#8db862':'#75c0a2';ctx.fillRect(X,Y,TS,TS)}
   else if(pv===4){const v=tH(x,y);ctx.fillStyle=v<0.5?'#9aa0a8':'#969ca5';ctx.fillRect(X,Y,TS,TS); // asfalto
    ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(X,Y,TS,1);ctx.fillStyle='rgba(0,0,0,.05)';ctx.fillRect(X+(((v*97)|0)%24),Y+(((v*53)|0)%24),5,2);
    for(let k=0;k<4;k++){const nx=x+NBD[k][0],ny=y+NBD[k][1];if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const j=ny*MW+nx;if(PATCH[j]!==4&&PATCH[j]!==3&&MAP[j]!==T_WALL&&MAP[j]!==T_WATER){ctx.fillStyle='rgba(235,235,240,.55)';edgeRect(k,x,y,3)}}}
@@ -193,19 +194,19 @@ function drawMap(){
    ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(X,Y,TS,1);ctx.fillRect(X,Y,1,TS);
    for(let k=0;k<4;k++){const nx=x+NBD[k][0],ny=y+NBD[k][1];if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const j=ny*MW+nx;
     if(PATCH[j]!==3&&MAP[j]!==T_WALL&&MAP[j]!==T_WATER){ctx.fillStyle='rgba(60,54,92,.24)';edgeRect(k,x,y,2)}}}
-  if(nb&&pv!==3&&pv!==4){ctx.fillStyle=pv===2?'rgba(120,95,50,.2)':'rgba(232,218,168,.55)';for(let k=0;k<4;k++)if(nb>>k&1)edgeRect(k,x,y,6)} // franja de arena en la orilla
+  if(nb&&pv!==3&&pv!==4&&pv!==8&&pv!==10){ctx.fillStyle=pv===2?'rgba(120,95,50,.2)':'rgba(232,218,168,.55)';for(let k=0;k<4;k++)if(nb>>k&1)edgeRect(k,x,y,6)} // franja de arena en la orilla
   if(t===T_BUSH){const v=(tH(x+2,y+5)*3)|0,sw=Math.round(Math.sin(wtm*1.7+x*0.8+y*0.45)*1.3); // pasto alto: pastitos que se mecen
-   ctx.drawImage(SP.bush,X,Y);ctx.drawImage(SP.bladeV[v],X+sw,Y);
-   if(y>0&&MAP[i-MW]!==T_BUSH)ctx.drawImage(SP.fringeV[v],X+sw,Y-8)}
+   ctx.drawImage(TH.bush,X,Y);ctx.drawImage(TH.bladeV[v],X+sw,Y);
+   if(y>0&&MAP[i-MW]!==T_BUSH)ctx.drawImage(TH.fringeV[v],X+sw,Y-8)}
   else if(t===T_GRASS&&pv<2){
-   if((x*7+y*13)%9===0)ctx.drawImage(SP.tuft,X,Y);
+   if((x*7+y*13)%9===0)ctx.drawImage(TH.tuft,X,Y);
    else{const h=tH(x+11,y+7);if(h<0.05&&pv===0){const px=X+5+((tH(x,y+3)*20)|0),py=Y+6+((tH(x+3,y)*18)|0); // florcitas sueltas
     ctx.fillStyle=FLW[(h*80)|0];ctx.fillRect(px,py,2,2);ctx.fillRect(px+3,py+1,2,2);ctx.fillRect(px+1,py+3,2,2)}}}
  }
  drawDecals();
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){ // paredes (con hitbox)
   const t=MAP[y*MW+x];
-   if(t===T_TREE){const v=tH(x+3,y+9);ctx.drawImage(SP.treeV[v<0.5?0:v<0.8?1:2],x*TS-8,y*TS-8,48,48)}
+   if(t===T_TREE){const v=tH(x+3,y+9);ctx.drawImage(TH.treeV[v<0.5?0:v<0.8?1:2],x*TS-8,y*TS-8,48,48)}
   else if(t===T_LEDGE)ctx.drawImage(SP.ledge,x*TS,y*TS);
   else if(t===T_SIGN)ctx.drawImage(SP.sign,x*TS,y*TS);
   else if(t===T_FENCE){const fx=x*TS+TS/2,fy=y*TS+TS/2,F=(a,b)=>a>=0&&b>=0&&a<MW&&b<MH&&MAP[b*MW+a]===T_FENCE;
@@ -215,8 +216,8 @@ function drawMap(){
     if(F(x,y-1)){ctx.fillRect(fx-6,y*TS,3,TS/2);ctx.fillRect(fx+2,y*TS,3,TS/2)}
     if(F(x,y+1)){ctx.fillRect(fx-6,fy,3,TS/2);ctx.fillRect(fx+2,fy,3,TS/2)}};
    ctx.save();ctx.translate(2,3);rails('rgba(0,0,0,.17)');ctx.fillStyle='rgba(0,0,0,.17)';ctx.fillRect(fx-4,fy-9,8,18);ctx.restore(); // sombra
-   rails('#efe6cf');
-   ctx.fillStyle='#fffaf0';ctx.fillRect(fx-4,fy-9,8,18);ctx.strokeStyle='#8a7a58';ctx.lineWidth=1.5;ctx.strokeRect(fx-4,fy-9,8,18);ctx.fillStyle='#e3d9b8';ctx.fillRect(fx-3,fy+4,6,4)}
+   rails(cs?'#9a6c3c':'#efe6cf');
+   ctx.fillStyle=cs?'#b4834c':'#fffaf0';ctx.fillRect(fx-4,fy-9,8,18);ctx.strokeStyle=cs?'#5a3a1e':'#8a7a58';ctx.lineWidth=1.5;ctx.strokeRect(fx-4,fy-9,8,18);ctx.fillStyle=cs?'#8a5f34':'#e3d9b8';ctx.fillRect(fx-3,fy+4,6,4)}
  }
  for(const b of BL)if(b.x*TS+b.w*TS>cx-70&&b.x*TS<cx+W+70&&b.y*TS+b.h*TS>cy-70&&b.y*TS<cy+H+70)drawBuilding(b);
  if(activeMap!=='test'){ctx.globalAlpha=0.11;for(let k=0;k<5;k++){ // sombras de nubes que pasan despacio
@@ -232,11 +233,11 @@ const MK_HEAL=25,MK_HEAL_MELEE=32,MK_CD=90,MK_R=15;
 const mkHeal=()=>MELEE_CHARS.includes(charId)?MK_HEAL_MELEE:MK_HEAL;
 let medkits=[];
 const MK_SPOTS={ // posiciones en tiles (centro del tile); se ajustan al hueco libre más cercano
- survival:[[58,38],[102,47],[24,64],[58,87]], town:[[56,31],[112,60],[44,78],[96,66]], test:[[86,36],[42,62],[88,62]]
+ survival:[[58,38],[102,47],[24,64],[58,87]], town:[[56,31],[112,60],[44,78],[96,66]], castle:[[64,57],[14,60],[108,20],[103,77]], test:[[86,36],[42,62],[88,62]]
 };
 function placeMedkits(){
  medkits=[];
- for(const[tx,ty]of MK_SPOTS[mode==='test'?'test':activeMap==='town'?'town':'survival']){
+ for(const[tx,ty]of MK_SPOTS[mode==='test'?'test':MK_SPOTS[activeMap]?activeMap:'survival']){
   let best=null;
   for(let r=0;r<=5&&!best;r++)for(let oy=-r;oy<=r&&!best;oy++)for(let ox=-r;ox<=r;ox++){
    if(Math.max(Math.abs(ox),Math.abs(oy))!==r)continue;

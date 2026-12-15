@@ -108,7 +108,7 @@ function drawShop(){
  if(eq){ctx.textAlign='left';ctx.fillStyle='#3fe08a';ctx.fillText('● EQUIPADO',D.x+16+rw+12,ny+2.5)}
  ctx.textAlign='left';ctx.fillStyle='#9aa1b1';ctx.font='13px system-ui';it.desc.forEach((l,i)=>ctx.fillText(l,D.x+16,ny+34+i*18));
  const SB=SHOP_BUY;
- if(!own){pill(SB,(it.id==='slots'||it.id==='roulette'||it.id==='blackjack')?'JUGAR':(it.tab==='chest'?'ABRIR · ':'COMPRAR · ')+it.price,'#a24dff',can,16,can?1:0.45);if(!can){ctx.textAlign='center';ctx.fillStyle='#ff8a8a';ctx.font='11px system-ui';ctx.fillText('Te faltan '+(it.price-coinBank)+' monedas · salen desde la oleada 3 de Supervivencia',D.x+D.w/2,SB.y-12)}}
+ if(!own){pill(SB,(it.id==='slots'||it.id==='roulette'||it.id==='blackjack')?'JUGAR':(it.tab==='chest'?'ABRIR · ':'COMPRAR · ')+it.price,'#a24dff',can,16,can?1:0.45);if(!can){ctx.textAlign='center';ctx.fillStyle='#ff8a8a';ctx.font='11px system-ui';ctx.fillText('Te faltan '+(it.price-coinBank)+' monedas',D.x+D.w/2,SB.y-12)}}
  else{const full=it.tab==='relic'&&!eq&&shopRelFull();pill(SB,eq?'QUITAR':'EQUIPAR','#a24dff',!eq&&!full,16,full?0.5:1);if(full){ctx.textAlign='center';ctx.fillStyle='#ff8a8a';ctx.font='11px system-ui';ctx.fillText('Slots llenos ('+EQUIP_MAX+'/'+EQUIP_MAX+') · quita una reliquia',D.x+D.w/2,SB.y-12)}}}
  pill(SHOP_BACK,'VOLVER','#ffffff',false,15);
  ctx.textAlign='center';ctx.fillStyle='#5f6676';ctx.font='11px system-ui';ctx.fillText('↑↓ ítem  ·  ←→ categoría  ·  Enter: '+(!it?'—':own?(eq?'quitar':'equipar'):it.tab==='chest'?'abrir':'comprar')+'  ·  Esc: volver',W/2+100,H-14);
@@ -255,8 +255,9 @@ const MAP_INFO={
  survival:{col:'#3fd0c9',desc:'Isla costera con bahía: avenidas, plazas, edificios, muelle, mercado y playa.'},
  dusk:{col:'#b69cff',desc:'La misma costa, vista al revés y teñida de violeta, como al atardecer.'},
  forest:{col:'#6fd45a',desc:'Bosque espeso con pasto alto, claros, cornisas y carteles.'},
- town:{col:'#ffb454',desc:'Ciudad con calles, plazas, un parque con parterres, mercado y estanques.'}};
-const MAP_R=MAP_CHOICES.map((_,i)=>({x:45+i*222,y:134,w:204,h:318})),MAP_BACK={x:W/2-80,y:496,w:160,h:40};
+ town:{col:'#ffb454',desc:'Ciudad con calles, plazas, un parque con parterres, mercado y estanques.'},
+ castle:{col:'#e2b95c',desc:'Reino medieval: castillo con foso, aldea, río, molino, ruinas y campamento.'}};
+const MAP_R=MAP_CHOICES.map((_,i)=>({x:26+i*184,y:134,w:172,h:318})),MAP_BACK={x:W/2-80,y:496,w:160,h:40};
 function goNext(){ // boton JUGAR / Enter de la seleccion de heroe
  if(mode==='test'){startGame();return}
  mapOpen=true;mapSel=Math.max(0,MAP_CHOICES.indexOf(selectedMap));mapAt=performance.now();mapMx=mouse.x;mapMy=mouse.y;

@@ -186,3 +186,7 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 - MONEDAS (js/03): ya no aparecen en el mapa; las sueltan los enemigos al morir (dropCoins): COINS.drop=1 los normales, COINS.boss=3 los jefes. Crías invocadas y mitades de Mitosis no sueltan.
 - INFLACIÓN (js/10): INFLATION=1.67*1.5 (50% sobre los precios anteriores).
 - LLUVIA DE METEORITOS (js/10, antes de startWave): 20% por oleada en Supervivencia normal. Números en METEOR. Se dibuja desde js/07.
+
+### js/30_mapa_castillo.js
+- MAPA CASTILLO (medieval, 5º del selector): genCastleMap (distribución en casillas), csGround (suelos PATCH 5-10), csDraw/csLive (construcciones cs_*), CSP (verdes cálidos).
+- Enganches: js/01 drawBuilding/drawBuildingRaw · js/02 useMap, drawMap, MK_SPOTS · js/08 MAP_CHOICES · js/11 MAP_INFO y MAP_R.
