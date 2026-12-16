@@ -15,7 +15,7 @@ const TAC={
 let tacCd=0;
 const tacCanHit=()=>tacCd<=0;
 function tacHit(gap){tacCd=gap===undefined?TAC.gap:gap}
-const tacMelee=e=>{const t=e.t;return!(t.boss||t.still||t.dodge||t.ranged||t.thrower||t.healer||t.mortar||t.echo||t.leech||t.exploder||t.phantom||t.mimic)};
+const tacMelee=e=>{const t=e.t;return!(t.boss||t.still||t.dodge||t.ranged||t.thrower||t.healer||t.mortar||t.echo||t.leech||t.exploder||t.phantom||t.mimic||t.herald||t.impaler)};
 
 // una vez por frame: reparte los turnos y un puesto (ángulo) alrededor del jugador
 function tacPlan(dt){
