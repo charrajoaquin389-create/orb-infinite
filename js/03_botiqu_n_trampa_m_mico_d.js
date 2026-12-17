@@ -254,6 +254,7 @@ function bossTouchImmune(){return MELEE_CHARS.includes(charId)||(!!player.sv&&pl
 function hurtPlayer(n,src,own){ // own: dueño de un proyectil (para la curación del Vampírico)
   // src: enemigo cuerpo a cuerpo que golpea (las balas no lo pasan)
  if(totem.iv>0)return; // Tótem: 3 s de invulnerabilidad tras revivir
+ if(xhInvuln())return; // habilidades [1] de js/36-39 (rodillazos de Itadori)
  n*=DMG_MUL; // los enemigos (y jefes) reciben el mismo buff de daño: +10% cada 2 oleadas
  if(player.wr&&player.wr.ult.t>0)return; // Visión Absoluta: esquiva todo daño enemigo durante la ulti
  if(player.wr&&player.wr.dash.t>0){achRmDodge();return} // el impulso del Paso Aéreo esquiva daño y proyectiles
@@ -314,7 +315,7 @@ function update(rdt){
   if(mouse.down&&!over)echoRec(); // el Eco aprende hacia dónde atacas
   cooldown-=dt*upAtkSpeed();
   if(!player.ab&&!player.sw&&!player.fi&&!player.jo&&!player.st&&!player.sk&&!player.ki&&!player.cb&&!player.or&&!player.mz&&!player.ra&&!player.wr&&!player.sv&&!player.ch&&!player.rp&&!player.bb&&!player.bt&&!player.su&&!player.sj&&!player.un&&mouse.down&&cooldown<=0){shoot();cooldown=1/CHARS[charId].w.rate}
-  updateAbility(dt);updateComp(dt);updateSword(dt);updateFist(dt,rdt);updateJotaro(dt);updateStorm(dt);updateSkulls(dt);updateKillua(rdt);updateCab(rdt);updateOrion(dt);updateMz(dt);updateRam(dt);updateSteve(dt);updateChoso(dt,rdt);updateReaper(dt);updateBarbablanca(dt);updateBateador(dt);updateSukuna(dt,rdt);updateSanji(dt,rdt);updateUndyne(dt);
+  updateAbility(dt);updateComp(dt);updateSword(dt);updateFist(dt,rdt);updateJotaro(dt);updateStorm(dt);updateSkulls(dt);updateKillua(rdt);updateCab(rdt);updateOrion(dt);updateMz(dt);updateRam(dt);updateSteve(dt);updateChoso(dt,rdt);updateReaper(dt);updateBarbablanca(dt);updateBateador(dt);updateSukuna(dt,rdt);updateSanji(dt,rdt);updateUndyne(dt);xhUpdate(dt);
  }
  if(player.sk)updateBeams(dt);
  if(bots.length&&!over&&!tsActive())updateBots(dt);

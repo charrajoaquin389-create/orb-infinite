@@ -212,3 +212,15 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 ### js/34_feedback.js
 
 - PULIDO DE FEEDBACK: sonidos de golpe, baja, daño recibido, curación, nivel, ulti lista, oleadas, jefe, derrota y menús; bordes de color (daño, vida baja, curación, alarma de jefe), arco que señala de dónde vino el golpe, marca de acierto en la mira, rachas (triple/masacre/imparable), cámara lenta al caer un jefe, monedas que vuelan al contador y confeti al ganar el coliseo. Números en FB (arriba del archivo): FB.on apaga todo, FB.vol el volumen de estos sonidos. También reemplaza la separación rojo/cian de js/11 al recibir golpes fuertes (la anterior dejaba la pantalla casi blanca y recortaba en alta resolución); eso no depende de FB.on. En js/07 los carteles largos se achican solos.
+
+### js/35_ext_hooks.js (se carga SEGUNDO, tras js/00)
+
+- PUENTE de habilidades [1] nuevas (js/36-39). Cada módulo se registra con `XH.upd / und / ovr / hud / rst / inv .push(fn)`. Ayudantes comunes: `xhHit` (daño por mkHealth + número), `xhPush` (empuje del juego: e.kt/e.kvx/e.kvy), `xhStun` (e.stun, lo respeta freezeMul de js/04; los jefes no), `xhChip` (casilla «[1] 7s» junto a la barra de ulti), `xhMx/xhMy` (cursor en mundo).
+- Se engancha en (una línea en cada sitio): js/03 update (`xhUpdate(dt)` tras updateUndyne) · js/03 hurtPlayer (`if(xhInvuln())return`) · js/01 reset (`xhReset()`) · js/07 draw (`xhUnder()` tras sjDrawUnder, `xhOver()` tras drawUndyne, `xhHud()` tras drawUnHud). Tiene que cargarse antes de js/11 porque reset() se llama al terminar de cargar.
+
+### js/36_emilia_reflejo.js · js/37_itadori_agarre.js · js/38_barbablanca_terremoto.js · js/39_osario_sepulcro.js
+
+- Emilia [1] REFLEJO GLACIAL (RFL arriba del archivo): espejo de hielo en el cursor que bloquea balas enemigas (ebullets) y al romperse suelta fragmentos (más cuanto más daño absorbió).
+- Itadori [1] AGARRE Y LANZAMIENTO (GRB): agarra a un enemigo pequeño (radio ≤ smallR) y lo lanza con una 2.ª pulsación (atraviesa a otros); contra jefes son 5 rodillazos (invulnerable mientras duran).
+- Barbablanca [1] TERREMOTO DE GURA (QKE): onda sísmica circular que empuja/aturde y destruye balas enemigas. Mantiene a Barbablanca en «recovery» (player.bb.st) mientras prepara el golpe para que no ataque a la vez.
+- Osario [1] SEPULCRO ASCENDENTE (SPS): fila de huesos hacia el cursor; los enemigos tocados quedan atrapados y reciben varios impactos.

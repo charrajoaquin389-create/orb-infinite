@@ -320,7 +320,7 @@ function draw(){
  drawTwinBeams();
  drawUpOrbs();drawUpFx();drawBooms();drawPotions();drawBots();
  for(const b of bullets){if(b.un){drawUnSpear(b);continue}if(b.rp){drawPellet(b);continue}if(b.arrow){drawArrow(b);continue}if(b.bl){drawBloodBullet(b);continue}if(b.spike){ctx.strokeStyle='rgba(170,225,255,.35)';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*0.045,b.y-b.vy*0.045);ctx.stroke();ctx.lineCap='butt';drawSpike(b.x,b.y,b.ang,1);continue}if(b.windCut){drawWindCut(b);continue}if(b.ram){ctx.strokeStyle='rgba(176,40,255,.55)';ctx.lineWidth=b.r*1.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*0.03,b.y-b.vy*0.03);ctx.stroke();ctx.lineCap='butt';ctx.fillStyle='rgba(160,20,255,.35)';ctx.beginPath();ctx.arc(b.x,b.y,b.r*2.3,0,7);ctx.fill();ctx.fillStyle='#b312ff';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill();ctx.fillStyle='#f0c8ff';ctx.beginPath();ctx.arc(b.x,b.y,b.r*0.42,0,7);ctx.fill();continue}ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill()}
- drawFxUnder();drawJoUnder();drawKiUnder();drawCbUnder();drawOrUnder();drawMzUnder();drawSvUnder();drawChUnder();drawRpUnder();drawUnUnder();drawUnSkUnder();sjDrawUnder();
+ drawFxUnder();drawJoUnder();drawKiUnder();drawCbUnder();drawOrUnder();drawMzUnder();drawSvUnder();drawChUnder();drawRpUnder();drawUnUnder();drawUnSkUnder();sjDrawUnder();xhUnder();
  if(player.sk)drawSkBeams();
  if(player.health.alive){
    if(player.sk)drawSkullBack();
@@ -342,6 +342,7 @@ function draw(){
   if(player.rp)drawReaper();
   if(player.bb)drawBb();if(player.bt)drawBt();if(player.su)drawSu();if(player.sj)drawSj();
   if(player.un)drawUndyne();
+  xhOver();
    drawDreamShield();
  }
  if(player.ch&&player.health.alive){drawChBeams();drawChForm()}
@@ -381,6 +382,7 @@ function draw(){
  if(player.rp&&player.health.alive)drawRpHud();
  if(player.bb&&player.health.alive)drawBbHud();if(player.bt&&player.health.alive)drawBtHud();if(player.su&&player.health.alive)drawSuHud();if(player.sj&&player.health.alive)drawSjHud();
  if(player.un&&player.health.alive)drawUnHud();
+ if(player.health.alive)xhHud();
  if(player.cb&&player.health.alive)drawCbHud();
  if(player.mz&&player.health.alive)drawMzHud();
  if(player.ra&&player.health.alive)drawRamHud();

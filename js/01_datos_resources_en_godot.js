@@ -437,7 +437,7 @@ function reset(id){makiSongStop();
  if(c.rp)player.rp={hand:0,cd:0,kick:[0,0],flash:[0,0],fx:[],ult:{charge:0,ph:'',t:0,tk:0,n:0,spin:0},wf:{t:0,cd:0},sh:{ph:'',t:0,cd:0,x:0,y:0},p1:false,p2:false}; // hand: escopeta que dispara a continuación (0 izq / 1 der)
  if(c.bt)player.bt=btInit();if(c.su)player.su=suInit();if(c.sj)player.sj=sjInit();if(c.bb)player.bb={st:'idle',k:0,t:0,kind:'slash',center:0,rest:1,wa:0,ia:0.78,comboT:0,hit:new Set(),trails:[],tr:null,ult:{charge:0,ph:'',t:0,sp:0,hits:0,waves:[]}}; // k: golpe del combo (0 tajo · 1 tajo · 2 estocada) · ia: postura de espera del arma
   if(c.un)player.un={cd:0,kick:0,n:0,tgt:null,tt:0,sp:[],iv:0,dmgAcc:0,det:0,hp0:-1,p1:false,p2:false,rain:{cd:0,v:[]},cage:{cd:0,c:[]},ult:{charge:0,ph:'',t:0,clk:0,tk:0,x:0,y:0,sx:0,sy:0,flash:0,out:0}}; // iv: s de invulnerabilidad restantes (ulti) · rain/cage: habilidades 1 y 2 · n: aciertos seguidos al mismo objetivo (tgt) · tt: tiempo restante de la racha · sp: lanzas del Juicio en el aire
- cam.x=player.x-W/2;cam.y=player.y-H/2;
+ xhReset();cam.x=player.x-W/2;cam.y=player.y-H/2;
  placeMedkits();botsInit();mortars=[];echoPend.length=0;ECHO.rec.length=0;coins.length=0;runCoins=0;coinWaveGot=0;coinsRun=coinsOn();dreamShieldCd=0;dreamShieldFlash=0;
  wq=[];wst='none';wHunt=false;wMod=null;visK=0;wModT=0;wPk=0;wMn=0;wGs=0;wWarn.length=0;achReset();achMk=0;achBb={i:-1,n:0};if(mode==='survival'||mode==='defense')startWave(1);
 }
