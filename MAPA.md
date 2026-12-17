@@ -208,3 +208,7 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 ### js/33_coliseo.js
 
 - COLISEO DE DESAFÍO: cada 5 oleadas (solo Supervivencia normal) se abre un portal por 15 s; adentro salen 5 enemigos al azar (sin Grunt, Runner ni Shooter) y 1 jefe al azar (sin Coloso ni Meteorólogo). Premio: 20 monedas. Morir adentro es derrota normal. Números en COL (arriba del archivo). La arena y el público se dibujan por código (sin imágenes). Zona de pruebas: botón «COLISEO». Se engancha envolviendo updateWaves, update, reset, useMap, drawMap, drawCoins, drawCoinHud y drawPanel (no hace falta tocar otros archivos).
+
+### js/34_feedback.js
+
+- PULIDO DE FEEDBACK: sonidos de golpe, baja, daño recibido, curación, nivel, ulti lista, oleadas, jefe, derrota y menús; bordes de color (daño, vida baja, curación, alarma de jefe), arco que señala de dónde vino el golpe, marca de acierto en la mira, rachas (triple/masacre/imparable), cámara lenta al caer un jefe, monedas que vuelan al contador y confeti al ganar el coliseo. Números en FB (arriba del archivo): FB.on apaga todo, FB.vol el volumen de estos sonidos. También reemplaza la separación rojo/cian de js/11 al recibir golpes fuertes (la anterior dejaba la pantalla casi blanca y recortaba en alta resolución); eso no depende de FB.on. En js/07 los carteles largos se achican solos.

@@ -184,7 +184,7 @@ function drawScreenFx(){ // destello de pantalla y cartel (coordenadas de pantal
    const sx=-260+(W+520)*easeOut(Math.min(1,el/0.5)),g=ctx.createLinearGradient(sx-130,0,sx+130,0);
    g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.5,'rgba(255,255,255,'+0.28*(1-el/0.5)+')');g.addColorStop(1,'rgba(255,255,255,0)');
    ctx.fillStyle=g;ctx.fillRect(0,104,W,72)}
-  ctx.globalAlpha=al;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 44px system-ui';
+  ctx.globalAlpha=al;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 44px system-ui';{const bw=ctx.measureText(banner.text).width;if(bw>600)ctx.font='bold '+Math.max(24,Math.floor(44*600/bw))+'px system-ui'} // los carteles largos se achican para no meterse bajo el minimapa
   ctx.lineWidth=6;ctx.strokeStyle='#000';ctx.strokeText(banner.text,W/2+slide,140);ctx.fillStyle=banner.col;ctx.fillText(banner.text,W/2+slide,140);
   ctx.globalAlpha=1;ctx.textBaseline='alphabetic'}
  if(wWarn.length&&!paused&&!over)drawSpawnWarn();
