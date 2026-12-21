@@ -714,7 +714,7 @@ function info(k){ // textos de la ficha: frases cortas, sin números, para que h
  if(k==='itadori')return[V('mucha','Aguanta bastante: pelea pegado a los enemigos.'),S('Puñetazos','Das dos puñetazos muy rápidos. Llegan poco lejos, así que acércate.'),
   S('Puño Divergente','Cada golpe pega dos veces: primero el puñetazo y después un golpe de energía.'),SK,
   UL(c.ult.name,'Se llena al golpear. El tiempo casi se para y aparece un círculo que se cierra. Haz clic justo cuando termine de cerrarse para pegar muy fuerte. Si fallas, pegas flojito.')];
- if(k==='storm')return[V('media','Pelea de lejos con su tormenta.'),S('Rayos','Lanzas dos rayos a la vez que buscan a los enemigos cercanos y los dejan quietos un momentito.'),NP,S('Torre Tesla [1]','Coloca una torre que los enemigos no ven. Dura 10 s y lanza rayos de 8 de daño. Recarga: 16 s.'),
+ if(k==='storm')return[V('media','Pelea de lejos con su tormenta.'),S('Rayos','Lanzas dos rayos a la vez que buscan a los enemigos cercanos y los dejan quietos un momentito.'),NP,S('Torre Tesla [1]','Coloca una torre que los enemigos no ven. Dura 10 s y lanza rayos de 8 de daño. Recarga: 13 s.'),
   UL(c.ult.name,'Se llena al lanzar rayos. Aparece una nube de tormenta que avanza despacito y deja caer rayos sobre los enemigos.')];
  if(k==='osario')return[V('media','Tres calaveras te acompañan y dos disparan de lejos.'),S('Rayos de calavera','Dos calaveras a tus lados disparan rayos azules que atraviesan a los enemigos.'),NP,SK,
   UL(c.ult.name,'Se llena al disparar. Una calavera gigante carga un rayo enorme y lo dispara. ¡Atraviesa todo!')];
@@ -722,7 +722,7 @@ function info(k){ // textos de la ficha: frases cortas, sin números, para que h
   S('Sistema de Alma','Cada golpe te da Alma. El Alma se gasta con las habilidades [1] y [2].'),
   S('[1] Concentrar  ·  [2] Sombra','[1] Con el Alma llena te curas, pero no puedes moverte y te hacen más daño. [2] Gastas un poco de Alma y lanzas una sombra que atraviesa a los enemigos.'),
   UL(c.ult.name,'Se llena al golpear. Lanzas un rugido que empuja a los enemigos y borra sus disparos. Mientras rugues, nada te hace daño.')];
- if(k==='killua')return[V('media','Es muy rápido: esquiva y no te quedes quieto.'),S('Yoyo','Lanzas un yoyo que golpea al enemigo y vuelve a ti. ¡Y golpea otra vez al volver!'),NP,SK,
+ if(k==='killua')return[V('media','Es muy rápido: esquiva y no te quedes quieto.'),S('Yoyo','Lanzas un yoyo que golpea al enemigo y vuelve a ti. ¡Y golpea otra vez al volver!'),NP,S('Rayo asesino [1]','Un rayo que salta hasta 5 enemigos (13 de daño, 1 menos por salto) y los electrifica. Si vuelve a tocar a uno electrificado, suma 6. Recarga: 7 s.'),
   UL(c.ult.name,'Se llena al golpear. Todo el mundo va lento, pero tú corres rapidísimo y nada te hace daño. Al final, los enemigos que tocaste reciben muchos golpes.')];
  if(k==='orion')return[V('media','Pelea de cerca y daña a muchos enemigos a la vez.'),S('Succión de almas','Mantén el clic y dañas a todos los enemigos que tengas delante. ¡Y te curas un poco!'),NP,
   S('[1] Bola de humo','Te vuelves una bola de humo un ratito: dañas a los de alrededor, los disparos te atraviesan y corres más. Después hay que esperar.'),

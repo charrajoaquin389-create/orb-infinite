@@ -316,7 +316,7 @@ addEventListener('keydown',e=>{
  if(lb.open){lbKey(e);return}
  if(e.code==='KeyG'&&!e.repeat){lbTry();return}
  const swap=id=>{if(!heroOwned(id))return; /* personaje bloqueado (js/31): no se puede cambiar a él */ if(mode==='test'){const ens=enemies,px=player.x,py=player.y;reset(id);enemies=ens;player.x=px;player.y=py}else reset(id)};
- if(i>=0&&mode!=='test'&&!player.cb&&!player.sw&&!player.or&&!player.mz&&!player.ra&&!player.wr&&!player.sv&&!player.ch&&!player.rp&&!player.un&&!player.bt&&!player.su&&!player.sj&&!player.st)swap(KEYS[i]); // (rp = Reaper: usa 1 y 2 como habilidades; si un personaje nuevo usa los dígitos, agrégalo a esta lista) en la zona de pruebas los dígitos ya no cambian de personaje (1 y 2 son habilidades; 5-8 crean enemigos): usa N
+ if(i>=0&&mode!=='test'&&!player.cb&&!player.sw&&!player.or&&!player.mz&&!player.ra&&!player.wr&&!player.sv&&!player.ch&&!player.rp&&!player.un&&!player.bt&&!player.su&&!player.sj&&!player.st&&!player.ki)swap(KEYS[i]); // (rp = Reaper: usa 1 y 2 como habilidades; si un personaje nuevo usa los dígitos, agrégalo a esta lista) en la zona de pruebas los dígitos ya no cambian de personaje (1 y 2 son habilidades; 5-8 crean enemigos): usa N
  if(e.code==='KeyN')swap(heroNext(charId)); // siguiente héroe DESBLOQUEADO (js/31)
  if(e.code==='KeyR'||(over&&overT>0.8&&e.code==='Enter'))reset();
  if(e.code==='Escape'){if(over){selected=charId;setScene('menu')}else setPause(true)}
@@ -413,7 +413,7 @@ addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.met
 addEventListener('resize',()=>{if(innerHeight>innerWidth&&scene==='play'&&!over&&!paused)setPause(true)}); // vertical: pausa
 function abCount(){ // cuántos botones de habilidad (1 y 2) tiene el personaje en el celu
  if(player.cb||player.sv||player.wr||player.rp||player.un)return 2;
- if(player.sw||player.or||player.mz||player.ra||player.su||player.sj||player.st)return 1;
+ if(player.sw||player.or||player.mz||player.ra||player.su||player.sj||player.st||player.ki)return 1;
  return 0}
 function abAutoAim(){ // botón de habilidad tocado SIN estar apuntando: la habilidad sale sola hacia el enemigo más cercano (Reaper: el Paso de Sombra va hacia donde te mueves)
  const p=player,mv=Math.hypot(tj.mx,tj.my);let ux=tj.dx,uy=tj.dy,dist=260,near=null,nd=720;
