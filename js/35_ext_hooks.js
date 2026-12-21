@@ -26,7 +26,7 @@ function xhChip(label,left,max,col){ // casilla "[1] …" de habilidad con enfri
 // ---- Registro de personajes nuevos: cada uno vive en su archivo y llama a regChar(id,{datos,arma,init,update,draw,hud,orb,info}) ----
 const CH_EXT={};
 function regChar(id,m){
- CH_EXT[id]=m;CHARS[id]=m.datos;KEYS.push(id);WN[id]=m.arma;
+ CH_EXT[id]=m;CHARS[id]=m.datos;if(!KEYS.includes(id))KEYS.push(id);WN[id]=m.arma;
  const mio=()=>charId===id&&player&&player.ext;
  XH.rst.push(()=>{if(charId===id&&player)player.ext=m.init()});
  XH.upd.push(dt=>{if(mio()&&player.health.alive)m.update(dt)});

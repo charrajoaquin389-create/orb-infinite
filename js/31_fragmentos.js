@@ -48,6 +48,7 @@ const FRAG_SC={
  jotaro:[3,5,4,3],      // ráfaga Ora Ora, reflejo con aturdimiento; THE WORLD para el tiempo 4 s
  ram:[4,4,4,3],         // cortes de viento a ~45 dps, dash, escudo de 70; Visión Absoluta
  tahur:[3,4,3,3],
+ cardon:[3,4,3,3],      // granada que revienta en 6 púas; zona de 6 s que daña y frena
  prisma:[3,3,5,4],
  sanji:[4,4,4,3],       // combo rápido ~38 dps con quemadura y explosión, Diable Jambe; Ifrit Jambe (~400 de ráfaga)
  steve:[3,4,5,4],       // espada + arco, poción, 150 HP; Warden aliado de 220 HP con provocación

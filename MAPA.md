@@ -224,3 +224,7 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 - Itadori [1] AGARRE Y LANZAMIENTO (GRB): agarra a un enemigo pequeño (radio ≤ smallR) y lo lanza con una 2.ª pulsación (atraviesa a otros); contra jefes son 5 rodillazos (invulnerable mientras duran).
 - Barbablanca [1] TERREMOTO DE GURA (QKE): onda sísmica circular que empuja/aturde y destruye balas enemigas. Mantiene a Barbablanca en «recovery» (player.bb.st) mientras prepara el golpe para que no ataque a la vez.
 - Osario [1] SEPULCRO ASCENDENTE (SPS): fila de huesos hacia el cursor; los enemigos tocados quedan atrapados y reciben varios impactos.
+
+### js/44_cardon.js
+
+- CARDÓN: granada que revienta en 6 púas (cada 60°) y ulti de zona de pinchos (daño cada 0,5 s + freno). Números en regChar, al final del archivo. Envuelve freezeMul (js/04) para el freno. Puntaje del cofre en FRAG_SC (js/31).
