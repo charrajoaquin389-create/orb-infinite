@@ -565,7 +565,7 @@ function updateSword(dt){
      if(dm>0){addDmg(e.x,e.y,dm,charId==='maki'?'#ffd5df':'#ffe066');(s.tr.vd?vdImpact(e,s.tr,s):burst(e.x,e.y,charId==='maki'?'#f46b91':'#ff3b4a',4));s.fx=Math.min(f.max,s.fx+f.perHit);s.fxT=f.grace;if(!CHARS[charId].noUlt&&u&&!mkAw())U.charge=Math.min(u.max,U.charge+u.perHit)}
    }
   }
-  if(p>=1){achMelee(s.hit.size);if(s.hit.size)stats.hits++;if(!s.tr.vd){const dd=decal('slash',player.x,player.y,s.tr.R,1.6);dd.R=s.tr.R;dd.sa=s.center+s.tr.a0;dd.sb=s.center+s.tr.a1;dd.red=true}s.state='recovery';s.t=0;s.rest=-s.rest;s.tr.done=true} // la espada queda donde termino; el proximo tajo va en sentido contrario
+  if(p>=1){if(s.tr.vd)vdFinish(s.tr);achMelee(s.hit.size);if(s.hit.size)stats.hits++;if(!s.tr.vd){const dd=decal('slash',player.x,player.y,s.tr.R,1.6);dd.R=s.tr.R;dd.sa=s.center+s.tr.a0;dd.sb=s.center+s.tr.a1;dd.red=true}s.state='recovery';s.t=0;s.rest=-s.rest;s.tr.done=true} // la espada queda donde termino; el proximo tajo va en sentido contrario
  }else if(s.state==='recovery'){s.t+=dt;s.center+=angDiff(player.ang-s.center)*Math.min(1,dt*10);if(s.t>=c.recovery)s.state='idle'}
 }
 // ---- ULTI: HOJA DE LA RETRIBUCION (la carga sube cada 1.2 s hasta 3; 1 solo ataque; auto tras 2 s en la 3a) ----
@@ -844,6 +844,24 @@ function drawAwSword(px,py,ang,len,gl=1,thrust=false){
   ctx.fillStyle='#e9eff6';ctx.strokeStyle='#15101a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(len*0.3,-4);ctx.quadraticCurveTo(len*0.7,-2,len+5,-16);ctx.quadraticCurveTo(len*0.7,10,len*0.3,6);ctx.closePath();ctx.fill();ctx.stroke()}
  ctx.restore();
 }
+function drawVdSwing(s,c,h,ang,gl,col){ // solo visual: estocada del brazo, hoja estirada, imágenes residuales y brillo al tomar impulso
+ const px=player.x,py=player.y,k=s.rest,L=c.len/SWK,st=s.state==='strike',wu=s.state==='windup';
+ const p=st?Math.min(1,s.t/c.strike):wu?Math.min(1,s.t/c.windup):0,v=st?Math.sin(p*Math.PI):0; // v: velocidad del golpe
+ const reach=st?10*v:wu?-6*easeOut(p):0,len=st?1+0.14*v:wu?1-0.1*easeOut(p):1;
+ if(st){const a0=k*(h+0.5);ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=5;i>=1;i--){const q=p-i*0.07;if(q<=0)continue;const a=s.center+a0-k*(c.arc+0.75)*swing(q),R=player.r+c.len*len,ca=Math.cos(a),sa=Math.sin(a),w=7;
+   ctx.fillStyle='rgba(255,45,70,'+(0.34*(1-i/6))+')';ctx.beginPath();ctx.moveTo(px+ca*player.r-sa*w*0.5,py+sa*player.r+ca*w*0.5);ctx.lineTo(px+ca*R*0.82-sa*w,py+sa*R*0.82+ca*w);ctx.lineTo(px+ca*R,py+sa*R);ctx.lineTo(px+ca*R*0.82+sa*w,py+sa*R*0.82-ca*w);ctx.lineTo(px+ca*player.r+sa*w*0.5,py+sa*player.r-ca*w*0.5);ctx.fill()}
+  ctx.restore()}
+ ctx.save();ctx.translate(px,py);ctx.rotate(ang);ctx.translate(player.r+reach,0);ctx.scale(SWK*len,SWK*(1-0.12*v));drawBlade(0,L,col,gl+2.5*v+(wu?1.5*p*p:0));ctx.restore();
+ if(wu&&p>0.55){const q=(p-0.55)/0.45,d=player.r+reach+c.len*len*(0.35+0.62*q),x=px+Math.cos(ang)*d,y=py+Math.sin(ang)*d,R=20*Math.sin(q*Math.PI)+2; // destello que recorre la hoja
+  ctx.save();ctx.translate(x,y);ctx.rotate(q*1.6);ctx.globalCompositeOperation='lighter';ctx.fillStyle='#fff';
+  ctx.beginPath();for(let i=0;i<8;i++){const a=i*0.7854,r=i%2?R*0.16:R;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.fill();ctx.restore()}
+}
+function vdFinish(tr){ // la punta frena en seco: onda corta y agujas que salen despedidas
+ const a=tr.ctr+tr.a1,x=player.x+Math.cos(a)*tr.R*0.92,y=player.y+Math.sin(a)*tr.R*0.92,d=Math.sign(tr.a1-tr.a0)||1;
+ rings.push({x,y,t:0,max:0.2,r0:4,r1:34,col:'255,80,100',w:4});shake=Math.max(shake,2.5);
+ for(let i=0;i<7&&parts.length<140*Q.p;i++){const q=a+d*1.5708+(Math.random()-0.5)*0.9,v=170+220*Math.random(),m=0.16+0.12*Math.random();parts.push({x,y,vx:Math.cos(q)*v,vy:Math.sin(q)*v,t:m,max:m,color:i%3?'#ff4d62':'#fff',s:1.5+Math.random()*1.3,ln:1})}
+}
 function drawSword(){
  const s=player.sw,c=meleeC(),U=s.ult,uc=c.ult,k=s.rest,px=player.x,py=player.y,ult=s.state==='ult';
  for(const tr of s.trails)drawTrail(tr,px,py);
@@ -859,9 +877,9 @@ function drawSword(){
    ang=ctr+pos;w0=clamp(a0,-h,h);w1=clamp(pos,-h,h);wa=0.4;
   }else if(U.ph==='rec'){const q=U.t/uc.rec;ang=ctr+k*(h+0.25*(1-easeOut(q)));w0=-h;w1=h;wa=0.35*(1-q)}
   else ang=ctr+k*U.a;
- }else if(s.state==='windup'){const p=s.t/c.windup;ctr=player.ang;ang=ctr+k*(h+0.5*smooth(p));w0=-h;w1=h;wa=0.1}
+ }else if(s.state==='windup'){const p=s.t/c.windup;ctr=player.ang;ang=ctr+k*(charId==='blast'?h+0.5*easeOut(Math.min(1,p))+0.035*p*p*Math.sin(performance.now()/14):h+0.5*smooth(p));w0=-h;w1=h;wa=0.1}
  else if(s.state==='strike'){const p=Math.min(1,s.t/c.strike),a0=k*(h+0.5),pos=a0-k*(c.arc+0.75)*swing(p);ang=ctr+pos;w0=clamp(a0,-h,h);w1=clamp(pos,-h,h);wa=0.35}
- else if(s.state==='recovery'){const q=s.t/c.recovery;ang=ctr+k*(h+0.25*(1-smooth(Math.min(1,q))));w0=-h;w1=h;wa=0.3*(1-q)}
+ else if(s.state==='recovery'){const q=s.t/c.recovery;ang=ctr+k*(h+0.25*(1-smooth(Math.min(1,q)))+(charId==='blast'?0.42*Math.sin(Math.min(1,q)*9.4248)*Math.pow(1-Math.min(1,q),2):0));w0=-h;w1=h;wa=0.3*(1-q)}
   else ang=player.ang+k*h;
   if(player.mk&&player.mk.t>0)ang=player.mk.a;
   else if(player.mk&&player.mk.rt>0&&s.state==='idle')ang=player.mk.a+angDiff(ang-player.mk.a)*smooth(1-player.mk.rt/0.14); // al acabar la Embestida el arma vuelve suave a su postura (antes pegaba un salto)
@@ -883,6 +901,7 @@ function drawSword(){
    gg.addColorStop(0,'rgba(255,210,215,'+0.32*bl+')');gg.addColorStop(0.35,'rgba(255,40,60,'+0.26*bl+')');gg.addColorStop(1,'rgba(255,0,30,0)');
    ctx.fillStyle=gg;ctx.beginPath();ctx.arc(tx,ty,R0*0.85,0,7);ctx.fill();ctx.restore()}}
   if(charId==='maki'){const thr=s.state==='strike'||!!(player.mk&&player.mk.t>0);if(mkAw())drawAwSword(px,py,ang,c.len*m,gl,thr);else drawNaginata(px,py,ang,c.len*m,gl,thr)}
+  else if(charId==='blast'&&!ult)drawVdSwing(s,c,h,ang,gl,col);
   else{ctx.save();ctx.translate(px,py);ctx.rotate(ang);ctx.translate(player.r,0);ctx.scale(m*SWK,m*SWK);drawBlade(0,c.len/SWK,col,gl);ctx.restore()}
  {const sk=ult?U.ph==='strike':s.state==='strike'&&charId!=='blast';if(sk){ // filo de luz: destello blanco que corre por el arco en el instante del golpe
   const R=player.r+c.len*m,I=ult?1:0.65+0.35*Math.min(1,s.fx/CHARS[charId].melee.fx.max),tl=0.42+0.2*I;
