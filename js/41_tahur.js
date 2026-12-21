@@ -1,7 +1,7 @@
 // ---- TAHÚR (charId 'tahur'): básico = 3 cartas en orden y recarga · ulti = despliega la baraja alrededor y la lanza ----
-function thReset(){if(charId==='tahur'&&player)player.th={ammo:3,cd:0,rl:0,cards:[],ult:{charge:0,ph:'',t:0,n:0,out:0}}}
-function thCharge(n){const U=player.th.ult;U.charge=Math.min(CHARS.tahur.ult.max,U.charge+n)}
-function thCard(x,y,a,ult){const C=CHARS.tahur.card;player.th.cards.push({x,y,vx:Math.cos(a)*C.speed,vy:Math.sin(a)*C.speed,left:C.range,hs:new Set(),pierced:false,bounced:false,ult,spin:Math.random()*6,tr:[],dead:false})}
+const thInit=()=>({ammo:3,cd:0,rl:0,cards:[],ult:{charge:0,ph:'',t:0,n:0,out:0}});
+function thCharge(n){const U=player.ext.ult;U.charge=Math.min(CHARS.tahur.ult.max,U.charge+n)}
+function thCard(x,y,a,ult){const C=CHARS.tahur.card;player.ext.cards.push({x,y,vx:Math.cos(a)*C.speed,vy:Math.sin(a)*C.speed,left:C.range,hs:new Set(),pierced:false,bounced:false,ult,spin:Math.random()*6,tr:[],dead:false})}
 function thHurt(e,d,c){const r=xhHit(e,d,'#7dffc0');if(r>0){stats.hits++;if(!c.ult)thCharge(CHARS.tahur.ult.perHit)}}
 function thBoom(c){
  const C=CHARS.tahur.card;c.dead=true;
@@ -31,7 +31,7 @@ function thMove(c,dt){
 }
 const thSlot=(i,t)=>{const u=CHARS.tahur.ult,a=i*6.283/u.n+t*1.3;return[a,player.x+Math.cos(a)*u.ring,player.y+Math.sin(a)*u.ring]};
 function thUpdate(dt){
- const z=player&&player.th;if(charId!=='tahur'||!z||!player.health.alive)return;
+ const z=player&&player.ext;if(charId!=='tahur'||!z||!player.health.alive)return;
  const C=CHARS.tahur.card,u=CHARS.tahur.ult,U=z.ult;
  for(const c of z.cards)thMove(c,dt);z.cards=z.cards.filter(c=>!c.dead);
  z.cd-=dt*upAtkSpeed();
@@ -57,7 +57,7 @@ function thFace(x,y,a,s,al){ // una carta: marco dorado, cara clara y rombo verd
  ctx.fillStyle='#11995c';ctx.beginPath();ctx.moveTo(0,-6*s);ctx.lineTo(4*s,0);ctx.lineTo(0,6*s);ctx.lineTo(-4*s,0);ctx.fill();ctx.restore();
 }
 function thDraw(){
- const z=player&&player.th;if(charId!=='tahur'||!z||!player.health.alive)return;
+ const z=player&&player.ext;if(charId!=='tahur'||!z||!player.health.alive)return;
  const u=CHARS.tahur.ult,U=z.ult,t=performance.now()/1000;
  ctx.save();ctx.lineCap='round';
  for(const c of z.cards){
@@ -76,10 +76,15 @@ function tahurOrb(e,alpha){ // cuerpo verde con sombrero de ala ancha y cinta do
  dot(0,0,r,'#157a4c');dot(-r*0.12,0,r*0.82,'#14211b');dot(-r*0.12,0,r*0.55,'#d9a521');dot(-r*0.12,0,r*0.43,'#22382d');ctx.restore();
 }
 function thHud(){
- const z=player&&player.th;if(charId!=='tahur'||!z)return;const u=CHARS.tahur.ult,k=z.ult.charge/u.max,w=300,x=W/2-w/2,y=H-48;
+ const z=player&&player.ext;if(charId!=='tahur'||!z)return;const u=CHARS.tahur.ult,k=z.ult.charge/u.max,w=300,x=W/2-w/2,y=H-48;
  for(let i=0;i<3;i++)thFace(x-62+i*20,y+11,(i-1)*0.15,1.1,i<z.ammo?1:0.22);
  ctx.save();ctx.fillStyle='rgba(6,20,14,.92)';ctx.fillRect(x,y,w,22);const g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#11995c');g.addColorStop(1,'#ffd766');ctx.fillStyle=g;ctx.fillRect(x,y,w*k,22);
  ctx.strokeStyle=k>=1?'#fff':'#d9a521';ctx.lineWidth=2.5;ctx.strokeRect(x,y,w,22);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 13px system-ui';ctx.lineWidth=4;ctx.strokeStyle='rgba(3,12,8,.85)';
  const l=u.name+(k>=1?'  ·  ESPACIO':'  '+Math.floor(k*100)+'%');ctx.strokeText(l,W/2,y+12);ctx.fillStyle='#fff';ctx.fillText(l,W/2,y+12);ctx.restore();
 }
-XH.upd.push(thUpdate);XH.ovr.push(thDraw);XH.hud.push(thHud);XH.rst.push(thReset);
+regChar('tahur',{arma:'Baraja cargada',datos:{name:'Tahúr',color:'#1fb574',hp:110,speed:240,th:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
+  card:{every:0.18,reload:1.1,speed:850,range:900,r:9,dmg:14,boom:12,R:60},
+  ult:{name:'ESCALERA REAL',max:100,perHit:4,n:24,deal:1.8,hold:0.4,ring:95,every:0.045,theme:{fill:'#1fb574',hot:['#e9fff4','#7dffc0'],name:'#a8f5d0',textFull:'#032016'}}},
+ init:thInit,update:thUpdate,draw:thDraw,hud:thHud,orb:tahurOrb,
+ info:(V,S,UL,c)=>[V('media','Dispara de lejos lanzando cartas.'),S('Cartas cargadas','Lanza 3 en orden y recarga. Atraviesan a un enemigo, explotan en el segundo y rebotan una vez.'),
+   UL(c.ult.name,'Se llena al golpear. Despliega la baraja a su alrededor y la lanza en espiral.')]});

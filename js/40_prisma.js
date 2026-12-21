@@ -1,9 +1,9 @@
 // ---- PRISMA (charId 'prisma'): básico = rayo cargado (dibujo del rayo de Choso, en azul y más grueso) · ulti = se quita el visor ----
 const PZ_PAL=['#0b3fa8','#2f8bff','#eaf7ff','rgba(225,245,255,.95)','rgba(47,139,255,0)'];
-function pzReset(){if(charId==='prisma'&&player)player.pz={cg:0,ch:false,cd:0,beams:[],ult:{charge:0,ph:'',t:0,tk:0,i:0,hit:new Map()}}}
+const pzInit=()=>({cg:0,ch:false,cd:0,beams:[],ult:{charge:0,ph:'',t:0,tk:0,i:0,hit:new Map()}});
 const pzUltHeld=()=>keys.Space||keys.KeyQ||keys.ShiftLeft||keys.ShiftRight;
 function pzSee(x,y){const dx=x-player.x,dy=y-player.y,d=Math.hypot(dx,dy);for(let s=8;s<d;s+=12)if(solidAt(player.x+dx*s/d,player.y+dy*s/d))return false;return true}
-function pzCharge(n){const U=player.pz.ult;U.charge=Math.min(CHARS.prisma.ult.max,U.charge+n)}
+function pzCharge(n){const U=player.ext.ult;U.charge=Math.min(CHARS.prisma.ult.max,U.charge+n)}
 // PASIVA «Reacción cinética»: 3 impactos del rayo desestabilizan; el siguiente impacto pega más
 const PZ_PAS={hits:3,keep:4,bonus:0.5,stun:0.7,big:28};
 function pzHit(e,dmg){
@@ -31,7 +31,7 @@ function pzFire(z){
  z.cd=B.recover;z.cg=0;rings.push({x,y,t:0,max:0.3,r0:8,r1:45+45*p,col:'80,160,255',w:6});burst(x,y,'#7fc4ff',8+Math.round(10*p));player.vx-=ux*160*p;player.vy-=uy*160*p;stats.shots++;shake=Math.max(shake,3+5*p);sfxTone(1300+p*500,170,0.3,0.18,'sawtooth');sfxHiss('highpass',2500,8000,0.25,0.16,1);
 }
 function pzUpdate(dt){
- const z=player&&player.pz;if(charId!=='prisma'||!z||!player.health.alive)return;
+ const z=player&&player.ext;if(charId!=='prisma'||!z||!player.health.alive)return;
  const B=CHARS.prisma.beam,u=CHARS.prisma.ult,U=z.ult;z.cd-=dt*upAtkSpeed();
  for(const e of enemies){if(e.pzT>0&&(e.pzT-=dt)<=0){e.pzN=0;e.pzMark=false}}
  for(const b of z.beams){
@@ -104,7 +104,7 @@ function pzCone(U,u,x,y,a,t){ // abanico: se abre de golpe, con chorros, ondas q
  ctx.globalAlpha=1;
 }
 function pzDraw(){
- const z=player&&player.pz;if(charId!=='prisma'||!z||!player.health.alive)return;
+ const z=player&&player.ext;if(charId!=='prisma'||!z||!player.health.alive)return;
  const u=CHARS.prisma.ult,U=z.ult,a=player.ang,t=performance.now()/1000,x=player.x+Math.cos(a)*player.r*0.8,y=player.y+Math.sin(a)*player.r*0.8;
  for(const b of z.beams)pzBeam(b,t);
  pzMarks(t);
@@ -116,7 +116,7 @@ function pzDraw(){
  ctx.restore();
 }
 function prismaOrb(e,alpha){ // cuerpo azul con visor de tres cristales; en la ulti el visor queda flotando al costado
- const r=e.r,off=!!(player.pz&&player.pz.ult.ph==='on');
+ const r=e.r,off=!!(player.ext&&player.ext.ult.ph==='on');
  ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.translate(e.x,e.y);ctx.rotate(player.ang);
  const g=ctx.createRadialGradient(-r*0.3,-r*0.3,r*0.1,0,0,r);g.addColorStop(0,'#63a9ff');g.addColorStop(1,'#123a8c');
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
@@ -127,7 +127,7 @@ function prismaOrb(e,alpha){ // cuerpo azul con visor de tres cristales; en la u
  ctx.restore();
 }
 function pzHud(){ // barra de la ulti: inclinada, segmentada, con gema; brilla cuando está lista o activa
- const z=player&&player.pz;if(charId!=='prisma'||!z)return;
+ const z=player&&player.ext;if(charId!=='prisma'||!z)return;
  const u=CHARS.prisma.ult,U=z.ult,on=U.ph==='on',k=on?1-U.t/u.dur:U.charge/u.max,full=!on&&k>=1,t=performance.now()/1000;
  const w=340,h=22,x=W/2-w/2+16,y=H-48,sk=10;
  const bar=(x0,ww)=>{ctx.beginPath();ctx.moveTo(x0+sk,y);ctx.lineTo(x0+ww+sk,y);ctx.lineTo(x0+ww,y+h);ctx.lineTo(x0,y+h);ctx.closePath()};
@@ -149,4 +149,10 @@ function pzHud(){ // barra de la ulti: inclinada, segmentada, con gema; brilla c
  ctx.strokeText(label,x+w/2+sk/2,cy+1);ctx.fillStyle='#fff';ctx.fillText(label,x+w/2+sk/2,cy+1);
  ctx.restore();
 }
-XH.upd.push(pzUpdate);XH.ovr.push(pzDraw);XH.hud.push(pzHud);XH.rst.push(pzReset);
+regChar('prisma',{arma:'Rayo del visor',datos:{name:'Prisma',color:'#2f7dff',hp:120,speed:230,pz:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
+  beam:{tMax:0.9,dmgMin:16,dmgMax:40,w:17,speed:3200,range:1100,recover:0.3},
+  ult:{name:'CALIFORNIA',max:100,perHit:8,arc:105*Math.PI/180,range:850,dur:3,ticks:18,total:270,theme:{fill:'#2f7dff',hot:['#eaf7ff','#7fc4ff'],name:'#9fd4ff',textFull:'#02122e'}}},
+ init:pzInit,update:pzUpdate,draw:pzDraw,hud:pzHud,orb:prismaOrb,
+ info:(V,S,UL,c)=>[V('media','Dispara de lejos con el rayo de su visor.'),S('Rayo cargado','Mantén el clic para cargar y suelta para disparar un rayo azul que atraviesa a todos.'),
+   S('Pasiva: Reacción cinética','Cada 3 impactos del rayo desestabilizan al enemigo y el siguiente le pega 50% más. Los grandes no se aturden.'),
+   UL(c.ult.name,'Se llena al golpear. Se quita el visor y libera un abanico de 105° que hace cada vez más daño (270 en total).')]});

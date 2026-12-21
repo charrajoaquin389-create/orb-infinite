@@ -673,7 +673,7 @@ function unChips(){
  unChip(H-92,'2','Jaula',1-g.cd/c.cage.cd,g.cd<=0,gOn&&g.cd>c.cage.cd-1.2,g.cd>0?g.cd.toFixed(1)+'s':(player.un.det>=CHARS.undyne.det.max?'LISTA ★':'LISTA'))}
 
 // ---- Menu principal (verde) y seleccion de personaje (negra) ----
-const WN={pulse:'Picos de hielo',blast:'Espada',itadori:'Puños de energía',jotaro:'Ráfaga Ora Ora',storm:'Rayos desde las manos',osario:'Rayos de calavera',killua:'Yoyo',cab:'Aguijón',orion:'Succión de almas',maz:'Mazos de hierro',ramattra:'Bastón de miniproyectiles',ram:'Cortes de viento',steve:'Espada y arco',maki:'Naginata',choso:'Convergencia',reaper:'Escopetas de mano',barbablanca:'Naginata pesada',undyne:'Lanza acuática',bateador:'Bate de béisbol',sukuna:'Cortes en el espacio',sanji:'Patadas',prisma:'Rayo del visor',tahur:'Baraja cargada'};
+const WN={pulse:'Picos de hielo',blast:'Espada',itadori:'Puños de energía',jotaro:'Ráfaga Ora Ora',storm:'Rayos desde las manos',osario:'Rayos de calavera',killua:'Yoyo',cab:'Aguijón',orion:'Succión de almas',maz:'Mazos de hierro',ramattra:'Bastón de miniproyectiles',ram:'Cortes de viento',steve:'Espada y arco',maki:'Naginata',choso:'Convergencia',reaper:'Escopetas de mano',barbablanca:'Naginata pesada',undyne:'Lanza acuática',bateador:'Bate de béisbol',sukuna:'Cortes en el espacio',sanji:'Patadas'};
 const PAGE=6,ARW_L={x:14,y:442,w:34,h:68},ARW_R={x:W-48,y:442,w:34,h:68};
 const rosterPages=()=>Math.max(2,Math.ceil((KEYS.length+1)/PAGE)); // siempre hay al menos una página con 'próximamente'
 const pageOf=k=>Math.max(0,Math.floor(KEYS.indexOf(k)/PAGE));
@@ -714,7 +714,7 @@ function info(k){ // textos de la ficha: frases cortas, sin números, para que h
  if(k==='itadori')return[V('mucha','Aguanta bastante: pelea pegado a los enemigos.'),S('Puñetazos','Das dos puñetazos muy rápidos. Llegan poco lejos, así que acércate.'),
   S('Puño Divergente','Cada golpe pega dos veces: primero el puñetazo y después un golpe de energía.'),SK,
   UL(c.ult.name,'Se llena al golpear. El tiempo casi se para y aparece un círculo que se cierra. Haz clic justo cuando termine de cerrarse para pegar muy fuerte. Si fallas, pegas flojito.')];
- if(k==='storm')return[V('media','Pelea de lejos con su tormenta.'),S('Rayos','Lanzas dos rayos a la vez que buscan a los enemigos cercanos y los dejan quietos un momentito.'),NP,SK,
+ if(k==='storm')return[V('media','Pelea de lejos con su tormenta.'),S('Rayos','Lanzas dos rayos a la vez que buscan a los enemigos cercanos y los dejan quietos un momentito.'),NP,S('Torre Tesla [1]','Coloca una torre que los enemigos no ven. Dura 10 s y lanza rayos de 8 de daño. Recarga: 16 s.'),
   UL(c.ult.name,'Se llena al lanzar rayos. Aparece una nube de tormenta que avanza despacito y deja caer rayos sobre los enemigos.')];
  if(k==='osario')return[V('media','Tres calaveras te acompañan y dos disparan de lejos.'),S('Rayos de calavera','Dos calaveras a tus lados disparan rayos azules que atraviesan a los enemigos.'),NP,SK,
   UL(c.ult.name,'Se llena al disparar. Una calavera gigante carga un rayo enorme y lo dispara. ¡Atraviesa todo!')];
@@ -749,11 +749,7 @@ function info(k){ // textos de la ficha: frases cortas, sin números, para que h
  if(k==='sanji')return[V('media','Pelea de cerca a puras patadas. Mantén el clic para encadenarlas.'),S('Combo de patadas','Una patada horizontal rápida, una ascendente que levanta a los enemigos chicos y un giro que golpea a todos alrededor.'),NP,
   S('[1] Diable Jambe','Prende fuego a su pierna por un ratito: las patadas queman y la tercera llega más lejos y explota. Después hay que esperar.'),
   UL(CHARS.sanji.ult.name,'Se llena al golpear. Junta fuego azul en la pierna, sale disparado hacia tu mouse, patea sin parar y remata con una explosión azul. Mientras dura no le pueden hacer daño.')];
- if(k==='tahur')return[V('media','Dispara de lejos lanzando cartas.'),S('Cartas cargadas','Lanza 3 en orden y recarga. Atraviesan a un enemigo, explotan en el segundo y rebotan una vez.'),
-   UL(c.ult.name,'Se llena al golpear. Despliega la baraja a su alrededor y la lanza en espiral.')];
-  if(k==='prisma')return[V('media','Dispara de lejos con el rayo de su visor.'),S('Rayo cargado','Mantén el clic para cargar y suelta para disparar un rayo azul que atraviesa a todos.'),
-   S('Pasiva: Reacción cinética','Cada 3 impactos del rayo desestabilizan al enemigo y el siguiente le pega 50% más. Los grandes no se aturden.'),
-   UL(c.ult.name,'Se llena al golpear. Se quita el visor y libera un abanico de 105° que hace cada vez más daño (270 en total).')];
+  if(CH_EXT[k])return CH_EXT[k].info(V,S,UL,c);
   if(k==='bateador')return[V('media','Golpea de cerca con un bate de béisbol. Mantén el clic para encadenar golpes.'),S('Bate de béisbol','Dos tajos anchos y, de remate, un batazo fuerte que empuja a todos los enemigos que tiene delante.'),
   UL(CHARS.bateador.ult.name,'Se llena al golpear. Conecta un HOME RUN que manda la pelota lejísimos y corre 4 vueltas al diamante golpeando todo lo que toca. Mientras corre no le pueden hacer daño.')];
  if(k==='barbablanca')return[V('mucha','Es lento pero aguanta mucho. Pelea de cerca con su naginata gigante.'),S('Naginata','Cada vez que atacas haces dos tajos anchos y, de remate, una estocada larga hacia el frente que atraviesa a todos los enemigos del camino.'),NP,SK,

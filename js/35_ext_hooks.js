@@ -22,3 +22,14 @@ function xhChip(label,left,max,col){ // casilla "[1] …" de habilidad con enfri
  ctx.strokeStyle=rdy?(col||'#fff'):'#667';ctx.lineWidth=2;ctx.strokeRect(bx,by,76,26);
  ctx.fillStyle=rdy?'#fff':'#99a';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.fillText('[1] '+(label||(rdy?'LISTO':Math.ceil(left)+'s')),bx+38,by+13);ctx.restore()}
+
+// ---- Registro de personajes nuevos: cada uno vive en su archivo y llama a regChar(id,{datos,arma,init,update,draw,hud,orb,info}) ----
+const CH_EXT={};
+function regChar(id,m){
+ CH_EXT[id]=m;CHARS[id]=m.datos;KEYS.push(id);WN[id]=m.arma;
+ const mio=()=>charId===id&&player&&player.ext;
+ XH.rst.push(()=>{if(charId===id&&player)player.ext=m.init()});
+ XH.upd.push(dt=>{if(mio()&&player.health.alive)m.update(dt)});
+ XH.ovr.push(()=>{if(mio())m.draw()});
+ XH.hud.push(()=>{if(mio())m.hud()});
+}
