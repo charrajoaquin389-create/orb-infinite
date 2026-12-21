@@ -263,10 +263,11 @@ function drawBloodBeam(b,k){ // un rayo de sangre (k: 1 entero → 0 apagado). L
  const hx=b.x+b.ux*b.len,hy=b.y+b.uy*b.len,nx=-b.uy,ny=b.ux,w=b.w*(0.35+0.65*k);
  const poly=wh=>{ctx.beginPath();ctx.moveTo(b.x+nx*wh*0.35,b.y+ny*wh*0.35);ctx.lineTo(hx+nx*wh,hy+ny*wh);ctx.lineTo(hx+b.ux*wh*1.8,hy+b.uy*wh*1.8);ctx.lineTo(hx-nx*wh,hy-ny*wh);ctx.lineTo(b.x-nx*wh*0.35,b.y-ny*wh*0.35);ctx.closePath()};
  ctx.save();
- ctx.globalAlpha=0.3*k;ctx.fillStyle='#c4122e';poly(w*2.4);ctx.fill();
- ctx.globalAlpha=0.85*k;ctx.fillStyle='#ff2a4a';poly(w*1.3);ctx.fill();
- ctx.globalAlpha=k;ctx.fillStyle='#fff0f3';poly(w*0.5);ctx.fill();
- if(!b.done){const g=ctx.createRadialGradient(hx,hy,0,hx,hy,w*3);g.addColorStop(0,'rgba(255,230,235,.95)');g.addColorStop(1,'rgba(255,60,90,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(hx,hy,w*3,0,7);ctx.fill()}
+ const P=b.pal||['#c4122e','#ff2a4a','#fff0f3','rgba(255,230,235,.95)','rgba(255,60,90,0)'];
+ ctx.globalAlpha=0.3*k;ctx.fillStyle=P[0];poly(w*2.4);ctx.fill();
+ ctx.globalAlpha=0.85*k;ctx.fillStyle=P[1];poly(w*1.3);ctx.fill();
+ ctx.globalAlpha=k;ctx.fillStyle=P[2];poly(w*0.5);ctx.fill();
+ if(!b.done){const g=ctx.createRadialGradient(hx,hy,0,hx,hy,w*3);g.addColorStop(0,P[3]);g.addColorStop(1,P[4]);ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(hx,hy,w*3,0,7);ctx.fill()}
  ctx.restore();
 }
 function drawChosoHud(){

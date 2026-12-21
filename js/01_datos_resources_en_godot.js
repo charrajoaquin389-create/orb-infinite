@@ -117,7 +117,10 @@ const CHARS={
    dash:{range:520,speed:2600,dmg:30},flurry:{n:12,every:0.085,R:105,dmg:13,push:6},final:{windup:0.32,R:230,dmg:220,push:220},rec:0.45,boomT:0.7,
    theme:{fill:'#1f7dff',hot:['#e0f6ff','#5cc8ff'],name:'#8fdcff',textFull:'#02122e'}}}
 };
- const KEYS=['pulse','blast','itadori','jotaro','storm','osario','killua','cab','orion','maz','ramattra','ram','steve','maki','choso','reaper','barbablanca','undyne','bateador','sukuna','sanji'];
+ CHARS.prisma={name:'Prisma',color:'#2f7dff',hp:120,speed:230,pz:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
+  beam:{tMax:0.9,dmgMin:16,dmgMax:40,w:17,speed:3200,range:1100,recover:0.3},
+  ult:{name:'SIN VISOR',max:100,perHit:8,arc:105*Math.PI/180,range:520,dur:3,ticks:18,total:270,theme:{fill:'#2f7dff',hot:['#eaf7ff','#7fc4ff'],name:'#9fd4ff',textFull:'#02122e'}}};
+ const KEYS=['pulse','blast','itadori','jotaro','storm','osario','killua','cab','orion','maz','ramattra','ram','steve','maki','choso','reaper','barbablanca','undyne','bateador','sukuna','sanji','prisma'];
 // ---- Maki: DESPERTAR. Tras la animación de su ulti recibe un buff permanente (hasta que acabe la partida) y cambia de arma ----
 const MAKI_AW={hp:1.6,dmg:1.5,red:0.8,spd:1.25,regen:0.01}; // vida máx. x1.6 (y se cura por completo), daño x1.5, daño recibido -20%, movimiento +25%, regenera 1% de la vida máx. por segundo
 const MAKI_AW_MELEE=Object.assign({},CHARS.maki.melee,{dmg:16,as:1.45,arc:1.7,len:162}); // arma nueva: tajo 12→16 (x1.5 con el buff = x2 en total), +34% de velocidad de ataque, arco más ancho y más alcance
