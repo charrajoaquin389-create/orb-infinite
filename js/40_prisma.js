@@ -4,6 +4,26 @@ function pzReset(){if(charId==='prisma'&&player)player.pz={cg:0,ch:false,cd:0,be
 const pzUltHeld=()=>keys.Space||keys.KeyQ||keys.ShiftLeft||keys.ShiftRight;
 function pzSee(x,y){const dx=x-player.x,dy=y-player.y,d=Math.hypot(dx,dy);for(let s=8;s<d;s+=12)if(solidAt(player.x+dx*s/d,player.y+dy*s/d))return false;return true}
 function pzCharge(n){const U=player.pz.ult;U.charge=Math.min(CHARS.prisma.ult.max,U.charge+n)}
+// PASIVA «Reacción cinética»: 3 impactos del rayo desestabilizan; el siguiente impacto pega más
+const PZ_PAS={hits:3,keep:4,bonus:0.5,stun:0.7,big:28};
+function pzHit(e,dmg){
+ const P=PZ_PAS,mark=!!e.pzMark,d=xhHit(e,Math.round(dmg*(mark?1+P.bonus:1)),mark?'#ffe066':'#7fc4ff');
+ if(!(d>0))return d;
+ if(mark){e.pzMark=false;e.pzN=0;e.pzT=0;rings.push({x:e.x,y:e.y,t:0,max:0.35,r0:8,r1:e.r+55,col:'255,224,102',w:7});burst(e.x,e.y,'#ffe066',14);shake=Math.max(shake,6);return d}
+ e.pzN=(e.pzN||0)+1;e.pzT=P.keep;
+ if(e.pzN>=P.hits){e.pzMark=true;if(e.r<P.big)xhStun(e,P.stun);rings.push({x:e.x,y:e.y,t:0,max:0.3,r0:e.r+34,r1:e.r,col:'255,224,102',w:4})} // grandes y jefes: sin aturdir
+ return d;
+}
+function pzMarks(t){
+ ctx.save();ctx.lineCap='round';
+ for(const e of enemies){
+  if(!xhAlive(e)||!(e.pzN>0))continue;
+  if(e.pzMark){ctx.strokeStyle='#ffe066';ctx.lineWidth=3;
+   for(let i=0;i<3;i++){const q=t*6+i*2.094;ctx.beginPath();ctx.arc(e.x,e.y,e.r+7+2*Math.sin(t*20+i),q,q+1.2);ctx.stroke()}}
+  for(let i=0;i<PZ_PAS.hits;i++){const x=e.x+(i-1)*12,y=e.y-e.r-14;ctx.fillStyle=i<e.pzN?(e.pzMark?'#ffe066':'#8fd0ff'):'rgba(10,20,45,.7)';ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x+5,y);ctx.lineTo(x,y+6);ctx.lineTo(x-5,y);ctx.fill()}
+ }
+ ctx.restore();
+}
 function pzFire(z){
  const B=CHARS.prisma.beam,p=z.cg/B.tMax,a=player.ang,ux=Math.cos(a),uy=Math.sin(a),x=player.x+ux*player.r*0.8,y=player.y+uy*player.r*0.8;
  let L=B.range;for(let d=0;d<=B.range;d+=8)if(solidAt(x+ux*d,y+uy*d)){L=Math.max(0,d-8);break}
@@ -13,13 +33,14 @@ function pzFire(z){
 function pzUpdate(dt){
  const z=player&&player.pz;if(charId!=='prisma'||!z||!player.health.alive)return;
  const B=CHARS.prisma.beam,u=CHARS.prisma.ult,U=z.ult;z.cd-=dt*upAtkSpeed();
+ for(const e of enemies){if(e.pzT>0&&(e.pzT-=dt)<=0){e.pzN=0;e.pzMark=false}}
  for(const b of z.beams){
   if(b.done){b.fade+=dt;continue}
   b.len=Math.min(b.max,b.len+B.speed*dt);
   for(const e of enemies){
    if(!xhAlive(e)||b.hs.has(e))continue;
    const dx=e.x-b.x,dy=e.y-b.y,s=Math.max(0,Math.min(b.len,dx*b.ux+dy*b.uy));
-   if(Math.hypot(dx-b.ux*s,dy-b.uy*s)<e.r+b.w){b.hs.add(e);if(xhHit(e,Math.round(b.dmg),'#7fc4ff')>0){stats.hits++;pzCharge(u.perHit);burst(e.x,e.y,'#2f8bff',7)}}
+   if(Math.hypot(dx-b.ux*s,dy-b.uy*s)<e.r+b.w){b.hs.add(e);if(pzHit(e,b.dmg)>0){stats.hits++;pzCharge(u.perHit);burst(e.x,e.y,'#2f8bff',7)}}
   }
   if(b.len>=b.max)b.done=true;
  }
@@ -86,6 +107,7 @@ function pzDraw(){
  const z=player&&player.pz;if(charId!=='prisma'||!z||!player.health.alive)return;
  const u=CHARS.prisma.ult,U=z.ult,a=player.ang,t=performance.now()/1000,x=player.x+Math.cos(a)*player.r*0.8,y=player.y+Math.sin(a)*player.r*0.8;
  for(const b of z.beams)pzBeam(b,t);
+ pzMarks(t);
  ctx.save();
  if(z.ch){const p=z.cg/CHARS.prisma.beam.tMax,R=12+24*p,g=ctx.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,'rgba(234,247,255,.95)');g.addColorStop(0.45,'rgba(47,139,255,.6)');g.addColorStop(1,'rgba(47,139,255,0)');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();
@@ -104,9 +126,27 @@ function prismaOrb(e,alpha){ // cuerpo azul con visor de tres cristales; en la u
  else visor();
  ctx.restore();
 }
-function pzHud(){
- const z=player&&player.pz;if(charId!=='prisma'||!z)return;const u=CHARS.prisma.ult,k=z.ult.charge/u.max,w=220,bx=W/2-w/2,by=H-52;
- ctx.save();ctx.fillStyle='rgba(10,12,18,.8)';ctx.fillRect(bx,by,w,26);ctx.fillStyle='#2f7dff';ctx.fillRect(bx,by,w*k,26);ctx.strokeStyle=k>=1?'#eaf7ff':'#667';ctx.lineWidth=2;ctx.strokeRect(bx,by,w,26);
- ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(k>=1?u.name+' [ESPACIO]':u.name+' '+Math.floor(k*100)+'%',W/2,by+13);ctx.restore();
+function pzHud(){ // barra de la ulti: inclinada, segmentada, con gema; brilla cuando está lista o activa
+ const z=player&&player.pz;if(charId!=='prisma'||!z)return;
+ const u=CHARS.prisma.ult,U=z.ult,on=U.ph==='on',k=on?1-U.t/u.dur:U.charge/u.max,full=!on&&k>=1,t=performance.now()/1000;
+ const w=340,h=22,x=W/2-w/2+16,y=H-48,sk=10;
+ const bar=(x0,ww)=>{ctx.beginPath();ctx.moveTo(x0+sk,y);ctx.lineTo(x0+ww+sk,y);ctx.lineTo(x0+ww,y+h);ctx.lineTo(x0,y+h);ctx.closePath()};
+ ctx.save();
+ if(full||on){ctx.shadowColor='#4aa8ff';ctx.shadowBlur=18+8*Math.sin(t*8)}
+ ctx.fillStyle='rgba(6,12,30,.92)';bar(x,w);ctx.fill();ctx.shadowBlur=0;
+ ctx.save();bar(x,w);ctx.clip();
+ const g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#0b3fa8');g.addColorStop(0.6,'#2f8bff');g.addColorStop(1,'#8ff3ff');
+ ctx.fillStyle=g;ctx.fillRect(x,y,(w+sk)*k,h);
+ ctx.beginPath();ctx.rect(x,y,(w+sk)*k,h);ctx.clip();
+ ctx.fillStyle='rgba(255,255,255,.22)';for(let i=-1;i<12;i++){const sx=x+i*34+(t*60)%34;ctx.beginPath();ctx.moveTo(sx+sk,y);ctx.lineTo(sx+sk+12,y);ctx.lineTo(sx+12,y+h);ctx.lineTo(sx,y+h);ctx.fill()}
+ ctx.restore();
+ ctx.strokeStyle='rgba(6,12,30,.8)';ctx.lineWidth=2;for(let i=1;i<10;i++){ctx.beginPath();ctx.moveTo(x+w*i/10+sk,y);ctx.lineTo(x+w*i/10,y+h);ctx.stroke()}
+ ctx.strokeStyle=full?'#fff':'#4a78c0';ctx.lineWidth=2.5;bar(x,w);ctx.stroke();
+ const cx=x-16,cy=y+h/2,R=19+(full?2*Math.sin(t*8):0);
+ ctx.fillStyle=full||on?'#8ff3ff':'#123a8c';ctx.strokeStyle='#eaf7ff';ctx.beginPath();for(let i=0;i<6;i++)ctx.lineTo(cx+Math.cos(i*1.047)*R,cy+Math.sin(i*1.047)*R);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 13px system-ui';ctx.lineWidth=4;ctx.strokeStyle='rgba(3,8,24,.85)';
+ const label=on?u.name:full?u.name+'  ·  ESPACIO':u.name+'  '+Math.floor(k*100)+'%';
+ ctx.strokeText(label,x+w/2+sk/2,cy+1);ctx.fillStyle='#fff';ctx.fillText(label,x+w/2+sk/2,cy+1);
+ ctx.restore();
 }
 XH.upd.push(pzUpdate);XH.ovr.push(pzDraw);XH.hud.push(pzHud);XH.rst.push(pzReset);

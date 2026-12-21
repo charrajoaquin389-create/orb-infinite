@@ -119,7 +119,7 @@ const CHARS={
 };
  CHARS.prisma={name:'Prisma',color:'#2f7dff',hp:120,speed:230,pz:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
   beam:{tMax:0.9,dmgMin:16,dmgMax:40,w:17,speed:3200,range:1100,recover:0.3},
-  ult:{name:'SIN VISOR',max:100,perHit:8,arc:105*Math.PI/180,range:850,dur:3,ticks:18,total:270,theme:{fill:'#2f7dff',hot:['#eaf7ff','#7fc4ff'],name:'#9fd4ff',textFull:'#02122e'}}};
+  ult:{name:'CALIFORNIA',max:100,perHit:8,arc:105*Math.PI/180,range:850,dur:3,ticks:18,total:270,theme:{fill:'#2f7dff',hot:['#eaf7ff','#7fc4ff'],name:'#9fd4ff',textFull:'#02122e'}}};
  const KEYS=['pulse','blast','itadori','jotaro','storm','osario','killua','cab','orion','maz','ramattra','ram','steve','maki','choso','reaper','barbablanca','undyne','bateador','sukuna','sanji','prisma'];
 // ---- Maki: DESPERTAR. Tras la animación de su ulti recibe un buff permanente (hasta que acabe la partida) y cambia de arma ----
 const MAKI_AW={hp:1.6,dmg:1.5,red:0.8,spd:1.25,regen:0.01}; // vida máx. x1.6 (y se cura por completo), daño x1.5, daño recibido -20%, movimiento +25%, regenera 1% de la vida máx. por segundo

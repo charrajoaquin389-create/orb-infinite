@@ -750,6 +750,7 @@ function info(k){ // textos de la ficha: frases cortas, sin números, para que h
   S('[1] Diable Jambe','Prende fuego a su pierna por un ratito: las patadas queman y la tercera llega más lejos y explota. Después hay que esperar.'),
   UL(CHARS.sanji.ult.name,'Se llena al golpear. Junta fuego azul en la pierna, sale disparado hacia tu mouse, patea sin parar y remata con una explosión azul. Mientras dura no le pueden hacer daño.')];
  if(k==='prisma')return[V('media','Dispara de lejos con el rayo de su visor.'),S('Rayo cargado','Mantén el clic para cargar y suelta para disparar un rayo azul que atraviesa a todos.'),
+   S('Pasiva: Reacción cinética','Cada 3 impactos del rayo desestabilizan al enemigo y el siguiente le pega 50% más. Los grandes no se aturden.'),
    UL(c.ult.name,'Se llena al golpear. Se quita el visor y libera un abanico de 105° que hace cada vez más daño (270 en total).')];
   if(k==='bateador')return[V('media','Golpea de cerca con un bate de béisbol. Mantén el clic para encadenar golpes.'),S('Bate de béisbol','Dos tajos anchos y, de remate, un batazo fuerte que empuja a todos los enemigos que tiene delante.'),
   UL(CHARS.bateador.ult.name,'Se llena al golpear. Conecta un HOME RUN que manda la pelota lejísimos y corre 4 vueltas al diamante golpeando todo lo que toca. Mientras corre no le pueden hacer daño.')];
