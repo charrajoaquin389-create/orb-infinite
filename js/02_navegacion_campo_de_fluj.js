@@ -363,7 +363,7 @@ function updStick(isMove,x,y){const R=stickR(isMove);
  else{const s=stickMove(tj.abx,tj.aby,x,y,R);tj.am=s.m;if(s.m>0.12){tj.dx=s.nx;tj.dy=s.ny}tj.akx=s.kx;tj.aky=s.ky}}
  function ultFrac(){const p=player,c=CHARS[charId];if(c.noUlt)return 0;let ch=0,mx=100;
  if(p.sw){ch=p.sw.ult.charge;mx=c.melee.ult.max}else if(p.ul){ch=p.ul.charge;mx=c.ult.max}
- else{const o=p.fi||p.jo||p.st||p.sk||p.ki||p.cb||p.or||p.mz||p.ra||p.wr||p.sv||p.rp||p.bb||p.bt||p.su||p.sj||p.un||p.pz;if(o){ch=o.ult.charge;mx=c.ult.max}}
+ else{const o=p.fi||p.jo||p.st||p.sk||p.ki||p.cb||p.or||p.mz||p.ra||p.wr||p.sv||p.rp||p.bb||p.bt||p.su||p.sj||p.un||p.pz||p.th;if(o){ch=o.ult.charge;mx=c.ult.max}}
  return Math.max(0,Math.min(1,ch/mx))}
 addEventListener('touchstart',e=>{
  e.preventDefault();
@@ -413,7 +413,7 @@ addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.met
 addEventListener('resize',()=>{if(innerHeight>innerWidth&&scene==='play'&&!over&&!paused)setPause(true)}); // vertical: pausa
 function abCount(){ // cuántos botones de habilidad (1 y 2) tiene el personaje en el celu
  if(player.cb||player.sv||player.wr||player.rp||player.un)return 2;
- if(player.sw||player.or||player.mz||player.ra||player.su||player.sj||player.pz)return 1;
+ if(player.sw||player.or||player.mz||player.ra||player.su||player.sj||player.pz||player.th)return 1;
  return 0}
 function abAutoAim(){ // botón de habilidad tocado SIN estar apuntando: la habilidad sale sola hacia el enemigo más cercano (Reaper: el Paso de Sombra va hacia donde te mueves)
  const p=player,mv=Math.hypot(tj.mx,tj.my);let ux=tj.dx,uy=tj.dy,dist=260,near=null,nd=720;

@@ -314,7 +314,7 @@ function update(rdt){
   player.ang=Math.atan2(mouse.y+cam.y-player.y,mouse.x+cam.x-player.x);
   if(mouse.down&&!over)echoRec(); // el Eco aprende hacia dónde atacas
   cooldown-=dt*upAtkSpeed();
-  if(!player.ab&&!player.sw&&!player.fi&&!player.jo&&!player.st&&!player.sk&&!player.ki&&!player.cb&&!player.or&&!player.mz&&!player.ra&&!player.wr&&!player.sv&&!player.ch&&!player.rp&&!player.bb&&!player.bt&&!player.su&&!player.sj&&!player.un&&!player.pz&&mouse.down&&cooldown<=0){shoot();cooldown=1/CHARS[charId].w.rate}
+  if(!player.ab&&!player.sw&&!player.fi&&!player.jo&&!player.st&&!player.sk&&!player.ki&&!player.cb&&!player.or&&!player.mz&&!player.ra&&!player.wr&&!player.sv&&!player.ch&&!player.rp&&!player.bb&&!player.bt&&!player.su&&!player.sj&&!player.un&&!player.pz&&!player.th&&mouse.down&&cooldown<=0){shoot();cooldown=1/CHARS[charId].w.rate}
   updateAbility(dt);updateComp(dt);updateSword(dt);updateFist(dt,rdt);updateJotaro(dt);updateStorm(dt);updateSkulls(dt);updateKillua(rdt);updateCab(rdt);updateOrion(dt);updateMz(dt);updateRam(dt);updateSteve(dt);updateChoso(dt,rdt);updateReaper(dt);updateBarbablanca(dt);updateBateador(dt);updateSukuna(dt,rdt);updateSanji(dt,rdt);updateUndyne(dt);xhUpdate(dt);
  }
  if(player.sk)updateBeams(dt);
@@ -763,7 +763,8 @@ function ramattraOrb(e,alpha){ // armadura oscura con ribetes dorados, capa, má
 function orb(e,alpha){
  if(e.t&&e.t.mitosis){mitosisOrb(e,alpha);return}
  if(e===player&&charId==='pulse'){frostOrb(e,alpha);return}
- if(e===player&&charId==='prisma'){prismaOrb(e,alpha);return}
+ if(e===player&&charId==='tahur'){tahurOrb(e,alpha);return}
+  if(e===player&&charId==='prisma'){prismaOrb(e,alpha);return}
   if(e===player&&charId==='choso'){bloodOrb(e,alpha);return}
  if(e===player&&charId==='blast'){bladeOrb(e,alpha);return}
  if(e===player&&charId==='itadori'){impactOrb(e,alpha);return}
