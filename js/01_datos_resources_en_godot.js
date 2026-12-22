@@ -117,10 +117,10 @@ const CHARS={
    dash:{range:520,speed:2600,dmg:30},flurry:{n:12,every:0.085,R:105,dmg:13,push:6},final:{windup:0.32,R:230,dmg:220,push:220},rec:0.45,boomT:0.7,
    theme:{fill:'#1f7dff',hot:['#e0f6ff','#5cc8ff'],name:'#8fdcff',textFull:'#02122e'}}}
 };
- CHARS.prisma={name:'Prisma',color:'#2f7dff',hp:120,speed:230,pz:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
+ CHARS.prisma={name:'Ciclope',color:'#2f7dff',hp:120,speed:230,pz:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
   beam:{tMax:0.9,dmgMin:16,dmgMax:40,w:17,speed:3200,range:1100,recover:0.3},
   ult:{name:'CALIFORNIA',max:100,perHit:8,arc:105*Math.PI/180,range:850,dur:3,ticks:18,total:270,theme:{fill:'#2f7dff',hot:['#eaf7ff','#7fc4ff'],name:'#9fd4ff',textFull:'#02122e'}}};
- CHARS.tahur={name:'Tahúr',color:'#1fb574',hp:110,speed:240,th:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
+ CHARS.tahur={name:'Gambito',color:'#1fb574',hp:110,speed:240,th:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
   card:{every:0.18,reload:1.1,speed:850,range:900,r:9,dmg:14,boom:12,R:60},
   ult:{name:'ESCALERA REAL',max:100,perHit:4,n:24,deal:1.8,hold:0.4,ring:95,every:0.045,theme:{fill:'#1fb574',hot:['#e9fff4','#7dffc0'],name:'#a8f5d0',textFull:'#032016'}}};
  const KEYS=['pulse','blast','itadori','jotaro','storm','osario','killua','cab','orion','maz','ramattra','ram','steve','maki','choso','reaper','barbablanca','undyne','bateador','sukuna','sanji','prisma','tahur'];
