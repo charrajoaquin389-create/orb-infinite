@@ -102,7 +102,7 @@ function cdZoneDraw(q){
  const g=ctx.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,'rgba(90,60,30,.18)');g.addColorStop(1,'rgba(255,170,60,.3)');
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R*up,0,7);ctx.fill();
  const stab=q.flash/0.18; // cada golpe las púas saltan hacia arriba
- for(const t of q.th){const h=(22+12*stab)*t.s*up;cdTri(t.x,t.y+4,-1.571+t.l,h,7*t.s,'#8a5a2b');cdTri(t.x,t.y+2,-1.571+t.l,h*0.82,3.6*t.s,stab>0?'#fff0cf':'#ffc457')}
+ for(const t of q.th){const h=(11+9*stab)*t.s*up;cdTri(t.x,t.y+3,-1.571+t.l,h,3.6*t.s,'#8a5a2b');cdTri(t.x,t.y+1,-1.571+t.l,h*0.8,1.8*t.s,stab>0?'#fff0cf':'#ffc457')}
  ctx.strokeStyle='rgba(255,196,87,.95)';ctx.lineWidth=3;ctx.setLineDash([12,9]);ctx.lineDashOffset=-q.t*30;ctx.beginPath();ctx.arc(0,0,R*up,0,7);ctx.stroke();ctx.setLineDash([]);
  ctx.strokeStyle='#5fe0c8';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,R+7,-1.571,-1.571+6.283*left);ctx.stroke(); // anillo exterior: tiempo que le queda
  ctx.font='900 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,12,4,.85)';
@@ -115,9 +115,9 @@ function cdDraw(){
  const u=CHARS.cardon.ult;ctx.save();ctx.lineCap='round';
  for(const b of z.bombs)cdPlant(b.x,b.y,b.spin,1);
  for(const s of z.spines){ // púas: agujas finas color hueso con estela ámbar
-  const c=Math.cos(s.a),n=Math.sin(s.a),tail=Math.min(22,CHARS.cardon.spine.range-s.left);
-  ctx.strokeStyle='rgba(255,170,60,.55)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(s.x-c*tail,s.y-n*tail);ctx.lineTo(s.x,s.y);ctx.stroke();
-  cdTri(s.x-c*4,s.y-n*4,s.a,13,3,'#fff0cf');
+  const c=Math.cos(s.a),n=Math.sin(s.a),tail=Math.min(34,CHARS.cardon.spine.range-s.left);
+  ctx.strokeStyle='rgba(255,170,60,.55)';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(s.x-c*tail,s.y-n*tail);ctx.lineTo(s.x,s.y);ctx.stroke();
+  cdTri(s.x-c*9,s.y-n*9,s.a,27,7,'#8a5a2b');cdTri(s.x-c*7,s.y-n*7,s.a,23,4.6,'#fff0cf');
  }
  for(const l of z.lobs){ // granada de la ulti en el aire: sombra, punto de caída y arco
   const k=Math.min(1,l.t/l.dur),x=l.x0+(l.x1-l.x0)*k,y=l.y0+(l.y1-l.y0)*k,h=Math.sin(k*Math.PI)*110;
@@ -139,7 +139,7 @@ function cardonOrb(e,alpha){ // cuerpo terracota, hojas de agave turquesa atrás
 function cdHud(){const z=player&&player.ext;if(charId!=='cardon'||!z)return;drawChargeBar(CHARS.cardon.ult,z.ult.charge)}
 regChar('cardon',{arma:'Granada de espinas',datos:{name:'Cardón',color:'#c9773d',hp:110,speed:240,w:{dmg:16,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
   bomb:{every:0.75,speed:620,range:340,r:10,dmg:16},
-  spine:{n:6,speed:520,range:150,r:4,dmg:8},
+  spine:{n:6,speed:520,range:150,r:6,dmg:8},
   ult:{name:'¡PINCHOS POR TODAS PARTES!',max:100,perHit:3,range:520,fly:0.55,R:165,dur:6,every:0.75,dmg:12,slow:0.5,theme:{fill:'#c9773d',hot:['#fff0cf','#ffc457'],name:'#ffd591',textFull:'#2b1606'}}},
  init:cdInit,update:cdUpdate,draw:cdDraw,hud:cdHud,orb:cardonOrb,
  info:(V,S,UL,c)=>[V('media','Controla el espacio a media distancia.'),S('Granada de espinas','Revienta al pegar o al final del recorrido y suelta 6 púas en círculo. Cuanto más grande el enemigo, más púas recibe.'),S('Sin pasiva','Lo suyo es apuntar y encerrar a los enemigos en la zona.'),
