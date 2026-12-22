@@ -28,7 +28,7 @@ const CHARS={
  orion:{name:'Orion',color:'#46e0b8',hp:125,speed:225,or:true,w:{dmg:3,rate:5,speed:0,range:270,pellets:1,spread:0,r:0},
   drain:{dmg:3,boss:4.5,rate:5,range:270,cone:0.55,heal:0.01/1.5,ult:0.11725/1.5}, // daño +50% (3 / jefes 4.5); heal y carga de ulti se dividen por 1.5 porque escalan con el daño: curación y carga POR GOLPE quedan exactamente igual que antes
   smoke:{dur:3,cd:11,speed:1.35},
-  ult:{name:'AGUJERO NEGRO',max:100,dur:5,tick:0.25,dmg:5,pullR:400,pull:300,scale:2.6,heal:0,push:760,pushT:0.45,slow:0.55,
+  ult:{name:'AGUJERO NEGRO',max:100,dur:5,tick:0.25,dmg:8,pullR:400,pull:300,scale:2.6,heal:0,push:760,pushT:0.45,slow:0.55,
    theme:{fill:'#ff9a4d',hot:['#fff2e0','#ffb877'],name:'#ffd2a0',textFull:'#2a1200'}}},
  killua:{name:'Killua',color:'#a9b8ff',hp:115,speed:265,ki:true,w:{dmg:8,rate:3,speed:0,range:320,pellets:1,spread:0,r:0},
   yoyo:{dmg:8,range:320,out:1400,back:1700,r:12,hr:11,cd:0.04},

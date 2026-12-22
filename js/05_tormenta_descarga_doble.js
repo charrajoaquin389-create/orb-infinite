@@ -538,6 +538,19 @@ function drawOrCosmos(){
   ctx.fillStyle=fl;ctx.fillRect(hx-W,hy-1.6,W*2,3.2);
   const fv=ctx.createLinearGradient(0,hy-Rs*2.2,0,hy+Rs*2.2);fv.addColorStop(0,'rgba(255,200,140,0)');fv.addColorStop(0.5,'rgba(255,230,200,'+0.28*k+')');fv.addColorStop(1,'rgba(255,200,140,0)');
   ctx.fillStyle=fv;ctx.fillRect(hx-1,hy-Rs*2.2,2,Rs*4.4);
+  { // extras: ondas que se contraen, escombros en espiral, filamentos sobre los enemigos y chorros polares
+   const R=u.pullR;ctx.lineCap='round';
+   for(let i=0;i<3;i++){const p=(t*0.9+i/3)%1;ctx.strokeStyle='rgba(190,140,255,'+p*0.4*k+')';ctx.lineWidth=1+p*3;ctx.beginPath();ctx.arc(hx,hy,Rs*1.3+(R-Rs*1.3)*(1-p*p),0,7);ctx.stroke()}
+   for(let i=0;i<46;i++){const p=(t*(0.45+(i%5)*0.07)+i*0.618)%1,pos=q=>{const r=Rs+(R-Rs)*Math.pow(1-q,1.4),a=i*2.4+q*q*6+t*0.6;return[hx+Math.cos(a)*r,hy+Math.sin(a)*r]};
+    ctx.strokeStyle=(i%3?'rgba(255,190,120,':'rgba(180,150,255,')+Math.min(1,p*3)*0.6*k+')';ctx.lineWidth=1+p*1.6;ctx.beginPath();for(let j=6;j>=0;j--)ctx.lineTo(...pos(Math.max(0,p-j*0.005)));ctx.stroke()}
+   ctx.setLineDash([16,12]);ctx.lineDashOffset=-t*220;
+   for(const e of enemies){if(!e.health.alive)continue;const dx=e.x-hx,dy=e.y-hy,d=Math.hypot(dx,dy);if(d>R+e.r||d<Rs)continue;
+    for(const[col,w,c]of[['rgba(150,90,255,',7,0.45],['rgba(255,225,190,',2.5,0.3]]){ctx.strokeStyle=col+(0.45+pulse*0.5)*k+')';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.quadraticCurveTo(hx+dx*0.5-dy*c,hy+dy*0.5+dx*c,hx,hy);ctx.stroke()}}
+   ctx.setLineDash([]);
+   for(const d of[-1,1]){const len=Rs*(4.2+0.5*Math.sin(t*11+d)+pulse),g2=ctx.createLinearGradient(hx,hy,hx,hy+d*len);g2.addColorStop(0,'rgba(215,200,255,'+0.85*k+')');g2.addColorStop(1,'rgba(120,80,255,0)');
+    ctx.fillStyle=g2;ctx.beginPath();ctx.moveTo(hx-Rs*0.22,hy+d*Rs);ctx.lineTo(hx,hy+d*len);ctx.lineTo(hx+Rs*0.22,hy+d*Rs);ctx.fill()}
+   ctx.lineCap='butt';
+  }
   // 6) entrada: destello blanco al activarla; singularidad que nace
   if(T<0.35){const f=1-T/0.35;ctx.fillStyle='rgba(255,248,235,'+0.85*f*f+')';ctx.fillRect(X0,Y0,CW,CH);
    const sg2=ctx.createRadialGradient(hx,hy,0,hx,hy,120*f+20);sg2.addColorStop(0,'rgba(255,255,255,'+f+')');sg2.addColorStop(1,'rgba(255,200,120,0)');ctx.fillStyle=sg2;ctx.beginPath();ctx.arc(hx,hy,120*f+20,0,7);ctx.fill()}
