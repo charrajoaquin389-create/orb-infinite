@@ -6,7 +6,7 @@ function thHurt(e,d,c){const r=xhHit(e,d,'#7dffc0');if(r>0){stats.hits++;if(!c.u
 function thBoom(c){
  const C=CHARS.tahur.card;c.dead=true;
  for(const e of enemies)if(xhAlive(e)&&Math.hypot(e.x-c.x,e.y-c.y)<C.R+e.r)thHurt(e,C.boom,c);
- rings.push({x:c.x,y:c.y,t:0,max:0.3,r0:8,r1:C.R,col:'60,230,150',w:7});burst(c.x,c.y,'#3ce696',9);burst(c.x,c.y,'#ffd766',6);shake=Math.max(shake,3);
+ rings.push({x:c.x,y:c.y,t:0,max:0.3,r0:8,r1:C.R,col:'60,230,150',w:7});burst(c.x,c.y,'#f527f5',9);burst(c.x,c.y,'#ef75fa',6);shake=Math.max(shake,3);
  sfxHiss('bandpass',900,3000,0.18,0.12,1);sfxTone(180,60,0.18,0.14,'sine');
 }
 function thMove(c,dt){
@@ -24,7 +24,7 @@ function thMove(c,dt){
    if(!xhAlive(e)||c.hs.has(e)||Math.hypot(e.x-c.x,e.y-c.y)>e.r+C.r)continue;
    c.hs.add(e);thHurt(e,C.dmg,c);
    if(c.pierced){thBoom(c);return} // atraviesa al primero y detona en el segundo
-   c.pierced=true;burst(e.x,e.y,'#3ce696',6);
+   c.pierced=true;burst(e.x,e.y,'#e63cbe',6);
   }
   if(c.left<=0){if(c.pierced)thBoom(c);else c.dead=true;return}
  }
