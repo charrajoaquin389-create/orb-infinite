@@ -227,4 +227,4 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 
 ### js/44_cardon.js
 
-- CARDÓN: granada que revienta en 6 púas (cada 60°) y ulti de zona de pinchos (daño cada 0,5 s + freno). Números en regChar, al final del archivo. Envuelve freezeMul (js/04) para el freno. Puntaje del cofre en FRAG_SC (js/31).
+- CARDÓN: granada que revienta en 6 púas (cada 60°) y ulti de zona de pinchos (daño cada 0,75 s + freno). Números en regChar, al final del archivo. Envuelve freezeMul (js/04) para el freno. Puntaje del cofre en FRAG_SC (js/31).

@@ -48,7 +48,7 @@ function cdThrowUlt(){
 function cdLand(x,y){
  const u=CHARS.cardon.ult,th=[];
  for(let i=0;i<34;i++){const a=i*2.39996,d=Math.sqrt((i+0.5)/34)*u.R*0.92;th.push({x:Math.cos(a)*d,y:Math.sin(a)*d,s:0.75+(i*7%5)*0.13,l:((i%5)-2)*0.12})}
- player.ext.zones.push({x,y,t:0,tick:0,th,flash:0}); // tick: s que faltan para el próximo golpe (0 = pega al caer)
+ player.ext.zones.push({x,y,t:0,tick:0,th,flash:0,n:0}); // n: golpes dados · tick: s que faltan para el próximo golpe (0 = pega al caer)
  rings.push({x,y,t:0,max:0.45,r0:14,r1:u.R*1.1,col:'255,196,87',w:8});burst(x,y,'#2f9e8f',20);burst(x,y,'#ffc457',16);shake=Math.max(shake,7);
  sfxHiss('lowpass',1800,200,0.35,0.22,1);sfxTone(150,50,0.3,0.18,'sine');
 }
@@ -68,7 +68,7 @@ function cdUpdate(dt){
  for(const l of z.lobs){l.t+=dt;if(l.t>=l.dur)cdLand(l.x1,l.y1)}
  for(const q of z.zones){
   q.t+=dt;q.tick-=dt;q.flash=Math.max(0,q.flash-dt);
-  while(q.tick<=0&&q.t<u.dur){q.tick+=u.every;cdZoneTick(q)}
+  while(q.tick<=0&&q.n<Math.ceil(u.dur/u.every-1e-6)){q.tick+=u.every;q.n++;cdZoneTick(q)} // cantidad fija de golpes
  }
  // limpieza: todo lo terminado se descarta en el mismo cuadro
  z.bombs=z.bombs.filter(b=>!b.dead);z.spines=z.spines.filter(s=>!s.dead);
@@ -102,7 +102,7 @@ function cdZoneDraw(q){
  const g=ctx.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,'rgba(90,60,30,.18)');g.addColorStop(1,'rgba(255,170,60,.3)');
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R*up,0,7);ctx.fill();
  const stab=q.flash/0.18; // cada golpe las púas saltan hacia arriba
- for(const t of q.th){const h=(11+9*stab)*t.s*up;cdTri(t.x,t.y+3,-1.571+t.l,h,3.6*t.s,'#8a5a2b');cdTri(t.x,t.y+1,-1.571+t.l,h*0.8,1.8*t.s,stab>0?'#fff0cf':'#ffc457')}
+ for(const t of q.th){const h=(22+12*stab)*t.s*up;cdTri(t.x,t.y+4,-1.571+t.l,h,7*t.s,'#8a5a2b');cdTri(t.x,t.y+2,-1.571+t.l,h*0.82,3.6*t.s,stab>0?'#fff0cf':'#ffc457')}
  ctx.strokeStyle='rgba(255,196,87,.95)';ctx.lineWidth=3;ctx.setLineDash([12,9]);ctx.lineDashOffset=-q.t*30;ctx.beginPath();ctx.arc(0,0,R*up,0,7);ctx.stroke();ctx.setLineDash([]);
  ctx.strokeStyle='#5fe0c8';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,R+7,-1.571,-1.571+6.283*left);ctx.stroke(); // anillo exterior: tiempo que le queda
  ctx.font='900 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,12,4,.85)';
@@ -138,10 +138,10 @@ function cardonOrb(e,alpha){ // cuerpo terracota, hojas de agave turquesa atrás
 }
 function cdHud(){const z=player&&player.ext;if(charId!=='cardon'||!z)return;drawChargeBar(CHARS.cardon.ult,z.ult.charge)}
 regChar('cardon',{arma:'Granada de espinas',datos:{name:'Cardón',color:'#c9773d',hp:110,speed:240,w:{dmg:16,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
-  bomb:{every:0.75,speed:620,range:420,r:10,dmg:16},
+  bomb:{every:0.75,speed:620,range:340,r:10,dmg:16},
   spine:{n:6,speed:520,range:150,r:4,dmg:8},
-  ult:{name:'¡PINCHOS POR TODAS PARTES!',max:100,perHit:5,range:520,fly:0.55,R:165,dur:6,every:0.5,dmg:12,slow:0.5,theme:{fill:'#c9773d',hot:['#fff0cf','#ffc457'],name:'#ffd591',textFull:'#2b1606'}}},
+  ult:{name:'¡PINCHOS POR TODAS PARTES!',max:100,perHit:3,range:520,fly:0.55,R:165,dur:6,every:0.75,dmg:12,slow:0.5,theme:{fill:'#c9773d',hot:['#fff0cf','#ffc457'],name:'#ffd591',textFull:'#2b1606'}}},
  init:cdInit,update:cdUpdate,draw:cdDraw,hud:cdHud,orb:cardonOrb,
  info:(V,S,UL,c)=>[V('media','Controla el espacio a media distancia.'),S('Granada de espinas','Revienta al pegar o al final del recorrido y suelta 6 púas en círculo. Cuanto más grande el enemigo, más púas recibe.'),S('Sin pasiva','Lo suyo es apuntar y encerrar a los enemigos en la zona.'),
-   UL(c.ult.name,'Se llena al golpear. Deja 6 s de pinchos que dañan cada medio segundo y frenan a la mitad.')]});
+   UL(c.ult.name,'Se llena al golpear. Deja 6 s de pinchos que dañan cada 0,75 s y frenan a la mitad.')]});
 XH.und.push(cdUnder);
