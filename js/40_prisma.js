@@ -115,7 +115,7 @@ function pzDraw(){
  if(U.ph==='on')pzCone(U,u,x,y,a,t);
  ctx.restore();
 }
-function prismaOrb(e,alpha){ // top-down: cowl rubí con aletas, visor frontal y desprendimiento en ulti (misma paleta)
+function ciclopeOrb(e,alpha){ // top-down: cowl rubí con aletas, visor frontal y desprendimiento en ulti (misma paleta)
  const r=e.r,off=!!(player.ext&&player.ext.ult.ph==='on');
  ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.translate(e.x,e.y);ctx.rotate(player.ang);
 
@@ -180,7 +180,6 @@ function prismaOrb(e,alpha){ // top-down: cowl rubí con aletas, visor frontal y
 
  ctx.restore();
 }
-
 function pzHud(){ // barra de la ulti: inclinada, segmentada, con gema; brilla cuando está lista o activa
  const z=player&&player.ext;if(charId!=='prisma'||!z)return;
  const u=CHARS.prisma.ult,U=z.ult,on=U.ph==='on',k=on?1-U.t/u.dur:U.charge/u.max,full=!on&&k>=1,t=performance.now()/1000;
@@ -207,7 +206,7 @@ function pzHud(){ // barra de la ulti: inclinada, segmentada, con gema; brilla c
 regChar('prisma',{arma:'Rayo del visor',datos:{name:'Prisma',color:'#9b111e',hp:120,speed:230,pz:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
   beam:{tMax:0.9,dmgMin:16,dmgMax:32,w:17,speed:3200,range:1100,recover:0.3},
   ult:{name:'CALIFORNIA',max:100,perHit:8,arc:105*Math.PI/180,range:850,dur:3,ticks:18,total:270,theme:{fill:'#9b111e',hot:['#ffecee','#d93a48'],name:'#e8646f',textFull:'#1f0205'}}},
- init:pzInit,update:pzUpdate,draw:pzDraw,hud:pzHud,orb:prismaOrb,
+ init:pzInit,update:pzUpdate,draw:pzDraw,hud:pzHud,orb:ciclopeOrb,
  info:(V,S,UL,c)=>[V('media','Dispara de lejos con el rayo de su visor.'),S('Rayo cargado','Mantén el clic para cargar y suelta para disparar un rayo carmesí que atraviesa a todos.'),
    S('Pasiva: Reacción cinética','Cada 3 impactos del rayo desestabilizan al enemigo y el siguiente le pega 50% más. Los grandes no se aturden.'),
    UL(c.ult.name,'Se llena al golpear. Se quita el visor y libera un abanico de 105° que hace cada vez más daño (270 en total).')]});
