@@ -1,5 +1,5 @@
 // ---- TORRE TESLA: habilidad [1] del Mago eléctrico. No es una entidad: los enemigos no la ven ni la atacan ----
-const TESLA={dur:10,cd:13,dmg:8};
+const TESLA={dur:10,cd:23,dmg:8};
 let tesla={t:0,cd:0,shot:0,p1:false,x:0,y:0,bolt:null,age:0};
 function teslaReset(){tesla={t:0,cd:0,shot:0,p1:false,x:0,y:0,bolt:null,age:0}}
 function teslaUpdate(dt){
