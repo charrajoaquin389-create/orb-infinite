@@ -115,40 +115,72 @@ function pzDraw(){
  if(U.ph==='on')pzCone(U,u,x,y,a,t);
  ctx.restore();
 }
-function prismaOrb(e,alpha){ // cuerpo rubí con visor de tres cristales; en la ulti el visor queda flotando al costado
+function prismaOrb(e,alpha){ // top-down: cowl rubí con aletas, visor frontal y desprendimiento en ulti (misma paleta)
  const r=e.r,off=!!(player.ext&&player.ext.ult.ph==='on');
  ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.translate(e.x,e.y);ctx.rotate(player.ang);
- const g=ctx.createRadialGradient(-r*0.3,-r*0.3,r*0.1,0,0,r);g.addColorStop(0,'#c92a39');g.addColorStop(1,'#4a0810');
- ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
- const visor=()=>{ctx.fillStyle='#22040a';ctx.beginPath();ctx.moveTo(r*0.35,-r*0.85);ctx.lineTo(r*0.95,-r*0.45);ctx.lineTo(r*0.95,r*0.45);ctx.lineTo(r*0.35,r*0.85);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#ff5a6a';for(const s of[-1,0,1]){ctx.beginPath();for(let i=0;i<6;i++)ctx.lineTo(r*0.68+Math.cos(i*1.047)*r*0.17,s*r*0.37+Math.sin(i*1.047)*r*0.17);ctx.fill()}};
- if(off){ctx.fillStyle='#ffecee';ctx.shadowColor='#9b111e';ctx.shadowBlur=16;for(const s of[-1,1]){ctx.beginPath();ctx.arc(r*0.62,s*r*0.3,r*0.19,0,7);ctx.fill()}ctx.shadowBlur=0;ctx.translate(-r*1.7,r*0.9);ctx.rotate(0.5);visor()}
- else visor();
+
+ // 1. Aletas laterales (rompen el círculo en top-down sin perder la paleta rubí)
+ ctx.fillStyle='#9b111e';ctx.strokeStyle='#22040a';ctx.lineWidth=Math.max(1.8,r*0.09);ctx.lineJoin='round';
+ for(const s of[-1,1]){
+  ctx.beginPath();
+  ctx.moveTo(-r*0.32,s*r*0.78);
+  ctx.lineTo(r*0.18,s*r*1.16);
+  ctx.lineTo(r*0.38,s*r*0.66);
+  ctx.closePath();ctx.fill();ctx.stroke();
+ }
+
+ // 2. Base del orbe con cel-shading en 2 tonos (sin degradado borroso)
+ ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);
+ ctx.fillStyle='#9b111e';ctx.fill();
+ ctx.save();ctx.clip();
+ ctx.fillStyle='#5c0a12';
+ ctx.beginPath();ctx.arc(-r*0.26,r*0.28,r*1.04,0,Math.PI*2);ctx.fill();
+ // Franja superior sutil del casco (compatible con todos los navegadores)
+ ctx.fillStyle='#c92a39';
+ ctx.fillRect(-r*0.85,-r*0.22,r*1.35,r*0.44);
+ ctx.restore();
+
+ // Contorno limpio del orbe
+ ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);
+ ctx.strokeStyle='#22040a';ctx.lineWidth=Math.max(2,r*0.1);ctx.stroke();
+
+ // 3. Visor frontal (mantiene los 3 cristales en formato más compacto y legible)
+ const visor=()=>{
+  ctx.save();
+  ctx.fillStyle='#22040a';ctx.strokeStyle='#ffecee';ctx.lineWidth=Math.max(1.2,r*0.05);
+  ctx.beginPath();
+  ctx.moveTo(r*0.28,-r*0.72);
+  ctx.lineTo(r*0.98,-r*0.42);
+  ctx.lineTo(r*0.98,r*0.42);
+  ctx.lineTo(r*0.28,r*0.72);
+  ctx.closePath();ctx.fill();ctx.stroke();
+
+  ctx.fillStyle='#ff5a6a';
+  for(const s of[-1,0,1]){
+   ctx.beginPath();
+   for(let i=0;i<6;i++){
+    const ang=i*1.047,px=r*0.66+Math.cos(ang)*r*0.14,py=s*r*0.33+Math.sin(ang)*r*0.14;
+    if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+   }
+   ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
+ };
+
+ if(off){
+  // Ojos descubiertos durante la ulti
+  ctx.fillStyle='#ffecee';ctx.shadowColor='#9b111e';ctx.shadowBlur=16;
+  for(const s of[-1,1]){ctx.beginPath();ctx.arc(r*0.62,s*r*0.3,r*0.19,0,Math.PI*2);ctx.fill()}
+  ctx.shadowBlur=0;
+  // Visor flotando a un costado
+  ctx.translate(-r*1.7,r*0.9);ctx.rotate(0.5);visor();
+ }else{
+  visor();
+ }
+
  ctx.restore();
 }
-function pzHud(){ // barra de la ulti: inclinada, segmentada, con gema; brilla cuando está lista o activa
- const z=player&&player.ext;if(charId!=='prisma'||!z)return;
- const u=CHARS.prisma.ult,U=z.ult,on=U.ph==='on',k=on?1-U.t/u.dur:U.charge/u.max,full=!on&&k>=1,t=performance.now()/1000;
- const w=340,h=22,x=W/2-w/2+16,y=H-48,sk=10;
- const bar=(x0,ww)=>{ctx.beginPath();ctx.moveTo(x0+sk,y);ctx.lineTo(x0+ww+sk,y);ctx.lineTo(x0+ww,y+h);ctx.lineTo(x0,y+h);ctx.closePath()};
- ctx.save();
- if(full||on){ctx.shadowColor='#d12a3a';ctx.shadowBlur=18+8*Math.sin(t*8)}
- ctx.fillStyle='rgba(30,6,9,.92)';bar(x,w);ctx.fill();ctx.shadowBlur=0;
- ctx.save();bar(x,w);ctx.clip();
- const g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#5c0a12');g.addColorStop(0.6,'#9b111e');g.addColorStop(1,'#ff5a6a');
- ctx.fillStyle=g;ctx.fillRect(x,y,(w+sk)*k,h);
- ctx.beginPath();ctx.rect(x,y,(w+sk)*k,h);ctx.clip();
- ctx.fillStyle='rgba(255,255,255,.22)';for(let i=-1;i<12;i++){const sx=x+i*34+(t*60)%34;ctx.beginPath();ctx.moveTo(sx+sk,y);ctx.lineTo(sx+sk+12,y);ctx.lineTo(sx+12,y+h);ctx.lineTo(sx,y+h);ctx.fill()}
- ctx.restore();
- ctx.strokeStyle='rgba(30,6,9,.8)';ctx.lineWidth=2;for(let i=1;i<10;i++){ctx.beginPath();ctx.moveTo(x+w*i/10+sk,y);ctx.lineTo(x+w*i/10,y+h);ctx.stroke()}
- ctx.strokeStyle=full?'#fff':'#8a4a50';ctx.lineWidth=2.5;bar(x,w);ctx.stroke();
- const cx=x-16,cy=y+h/2,R=19+(full?2*Math.sin(t*8):0);
- ctx.fillStyle=full||on?'#ff5a6a':'#4a0810';ctx.strokeStyle='#ffecee';ctx.beginPath();for(let i=0;i<6;i++)ctx.lineTo(cx+Math.cos(i*1.047)*R,cy+Math.sin(i*1.047)*R);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 13px system-ui';ctx.lineWidth=4;ctx.strokeStyle='rgba(24,3,6,.85)';
- const label=on?u.name:full?u.name+'  ·  ESPACIO':u.name+'  '+Math.floor(k*100)+'%';
- ctx.strokeText(label,x+w/2+sk/2,cy+1);ctx.fillStyle='#fff';ctx.fillText(label,x+w/2+sk/2,cy+1);
- ctx.restore();
-}
+
 regChar('prisma',{arma:'Rayo del visor',datos:{name:'Prisma',color:'#9b111e',hp:120,speed:230,pz:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
   beam:{tMax:0.9,dmgMin:16,dmgMax:40,w:17,speed:3200,range:1100,recover:0.3},
   ult:{name:'CALIFORNIA',max:100,perHit:8,arc:105*Math.PI/180,range:850,dur:3,ticks:18,total:270,theme:{fill:'#9b111e',hot:['#ffecee','#d93a48'],name:'#e8646f',textFull:'#1f0205'}}},
