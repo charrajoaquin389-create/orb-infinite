@@ -8,7 +8,6 @@ function tsLayout(){
  TS_AC.forEach((r,i)=>out.push({x:X+8+(i%3)*aw,y:ay+Math.floor(i/3)*28,w:aw-4,h:24,n:r[0]+(r[0]==='Invulnerable'?': '+(god?'SÍ':'NO'):''),act:1,f:r[1]}));
  return{X,Y,W:Wd,H:ay-Y+Math.ceil(TS_AC.length/3)*28+6,out,ay};
 }
-tsMenuH=()=>tsLayout().H;
 panelHit=(px,py)=>{const L=tsLayout();return tsIn(px,py,TS_BTN.x,TS_BTN.y,TS_BTN.w,TS_BTN.h)||(tsOpen&&tsIn(px,py,L.X,L.Y,L.W,L.H))};
 panelClick=()=>{const px=mouse.x,py=mouse.y;if(!panelHit(px,py))return false;
  if(tsIn(px,py,TS_BTN.x,TS_BTN.y,TS_BTN.w,TS_BTN.h))tsOpen=!tsOpen;else{const b=tsLayout().out.find(b=>tsIn(px,py,b.x,b.y,b.w,b.h));if(b)b.f()}return true};
@@ -27,3 +26,10 @@ drawPanel=()=>{
    ctx.fillStyle=b.act?'#b9c6e6':'#f0f4ff';ctx.font=(tab||b.boss?'bold 13px':b.act?'11px':'12px')+' system-ui';ctx.fillText(b.n,tx,b.y+b.h/2+1,b.col?b.w-(tx-b.x)-6:b.w-8)}}
  ctx.restore();
 };
+// conserva el botón COLISEO que js/33 había añadido al panel anterior
+{
+ const dibuja=drawPanel,clic=panelClick,toca=panelHit;
+ drawPanel=()=>{dibuja();if(!colIn){ctx.save();pill(CL_TEST,'COLISEO','#c58bff',false,15);ctx.restore()}};
+ panelClick=()=>{if(colOnTest(mouse.x,mouse.y)){colEnter();return true}return clic()};
+ panelHit=(x,y)=>colOnTest(x,y)||toca(x,y);
+}
