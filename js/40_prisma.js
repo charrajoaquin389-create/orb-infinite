@@ -181,6 +181,29 @@ function prismaOrb(e,alpha){ // top-down: cowl rubí con aletas, visor frontal y
  ctx.restore();
 }
 
+function pzHud(){ // barra de la ulti: inclinada, segmentada, con gema; brilla cuando está lista o activa
+ const z=player&&player.ext;if(charId!=='prisma'||!z)return;
+ const u=CHARS.prisma.ult,U=z.ult,on=U.ph==='on',k=on?1-U.t/u.dur:U.charge/u.max,full=!on&&k>=1,t=performance.now()/1000;
+ const w=340,h=22,x=W/2-w/2+16,y=H-48,sk=10;
+ const bar=(x0,ww)=>{ctx.beginPath();ctx.moveTo(x0+sk,y);ctx.lineTo(x0+ww+sk,y);ctx.lineTo(x0+ww,y+h);ctx.lineTo(x0,y+h);ctx.closePath()};
+ ctx.save();
+ if(full||on){ctx.shadowColor='#d12a3a';ctx.shadowBlur=18+8*Math.sin(t*8)}
+ ctx.fillStyle='rgba(30,6,9,.92)';bar(x,w);ctx.fill();ctx.shadowBlur=0;
+ ctx.save();bar(x,w);ctx.clip();
+ const g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#5c0a12');g.addColorStop(0.6,'#9b111e');g.addColorStop(1,'#ff5a6a');
+ ctx.fillStyle=g;ctx.fillRect(x,y,(w+sk)*k,h);
+ ctx.beginPath();ctx.rect(x,y,(w+sk)*k,h);ctx.clip();
+ ctx.fillStyle='rgba(255,255,255,.22)';for(let i=-1;i<12;i++){const sx=x+i*34+(t*60)%34;ctx.beginPath();ctx.moveTo(sx+sk,y);ctx.lineTo(sx+sk+12,y);ctx.lineTo(sx+12,y+h);ctx.lineTo(sx,y+h);ctx.fill()}
+ ctx.restore();
+ ctx.strokeStyle='rgba(30,6,9,.8)';ctx.lineWidth=2;for(let i=1;i<10;i++){ctx.beginPath();ctx.moveTo(x+w*i/10+sk,y);ctx.lineTo(x+w*i/10,y+h);ctx.stroke()}
+ ctx.strokeStyle=full?'#fff':'#8a4a50';ctx.lineWidth=2.5;bar(x,w);ctx.stroke();
+ const cx=x-16,cy=y+h/2,R=19+(full?2*Math.sin(t*8):0);
+ ctx.fillStyle=full||on?'#ff5a6a':'#4a0810';ctx.strokeStyle='#ffecee';ctx.beginPath();for(let i=0;i<6;i++)ctx.lineTo(cx+Math.cos(i*1.047)*R,cy+Math.sin(i*1.047)*R);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 13px system-ui';ctx.lineWidth=4;ctx.strokeStyle='rgba(24,3,6,.85)';
+ const label=on?u.name:full?u.name+'  ·  ESPACIO':u.name+'  '+Math.floor(k*100)+'%';
+ ctx.strokeText(label,x+w/2+sk/2,cy+1);ctx.fillStyle='#fff';ctx.fillText(label,x+w/2+sk/2,cy+1);
+ ctx.restore();
+}
 regChar('prisma',{arma:'Rayo del visor',datos:{name:'Prisma',color:'#9b111e',hp:120,speed:230,pz:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
   beam:{tMax:0.9,dmgMin:16,dmgMax:40,w:17,speed:3200,range:1100,recover:0.3},
   ult:{name:'CALIFORNIA',max:100,perHit:8,arc:105*Math.PI/180,range:850,dur:3,ticks:18,total:270,theme:{fill:'#9b111e',hot:['#ffecee','#d93a48'],name:'#e8646f',textFull:'#1f0205'}}},
