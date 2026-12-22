@@ -1,5 +1,5 @@
 // ---- Enemigos: MOLDEADOR (lodo que frena) · MICELIO (hongos venenosos) · MINERO (ataca desde abajo) ----
-const NV={lodo:{cd:6,aviso:0.9,dura:7,r:170,slow:0.75},hongo:{cada:2.2,max:14,vida:12,total:10},mina:{vel:150,aviso:0.6,fuera:1.2,golpe:16,r:55}};
+const NV={lodo:{cd:6,aviso:0.5,dura:7,r:170,slow:0.60},hongo:{cada:2.2,max:14,vida:12,total:10},mina:{vel:150,aviso:0.6,fuera:1.2,golpe:16,r:55}};
 let nvShrooms=[];
 const nvDist=(x,y)=>Math.hypot(player.x-x,player.y-y);
 function nvAI(e,dt){
@@ -102,7 +102,7 @@ function nvOver(){
 {
  const base={ranged:false,dmg:0,speed:0,score:40};
  const add=(k,n,o,d,a)=>{ENEMIES['nv_'+k]=Object.assign({},base,o,{nv:k});TS_EN.push([n,'nv_'+k]);DNAMES['nv_'+k]=n;BES.push({k:'nv_'+k,n,tab:0,from:'Enemigo',d,a})};
- add('lodo','Moldeador',{r:19,hp:90,color:'#9a6b3f'},'Convierte el suelo en lodo.',[['Lodazal','Un área grande que te frena un 25%.']]);
+ add('lodo','Moldeador',{r:23,hp:90,color:'#9a6b3f'},'Convierte el suelo en lodo.',[['Lodazal','Un área grande que te frena un 25%.']]);
  add('hongo','Micelio',{r:17,hp:70,color:'#7fae3a'},'Siembra hongos tóxicos al caminar.',[['Esporas','Envenenan: 10 de daño en 5 s.']]);
  add('mina','Minero',{r:17,hp:80,color:'#c98a2e'},'Viaja bajo tierra. Solo se le puede dar cuando sale.',[['Picotazo','Sale, pega una vez y vuelve a enterrarse.']]);
  // speed es 0 para la IA común; la velocidad propia se guarda aquí
