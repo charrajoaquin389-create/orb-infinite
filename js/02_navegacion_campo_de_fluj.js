@@ -381,12 +381,7 @@ addEventListener('touchstart',e=>{
   if(mode==='test'&&panelHit(x,y)){const sx=mouse.x,sy=mouse.y;mouse.x=x;mouse.y=y;panelClick();mouse.x=sx;mouse.y=sy;continue}
   if(player.ch){const B=abPos(1);if(Math.hypot(x-B.x,y-B.y)<B.r+12){tj.b2=0.22;tj.cid=t.identifier;continue}} // Choso: botón de Sangre Perforante (habilidad 2), se mantiene para cargar
   {const nb=abCount();if(nb){let hb=false;for(let i=0;i<nb;i++){const B=abPos(i);if(Math.hypot(x-B.x,y-B.y)<B.r+12){tj['b'+(i+1)]=0.22;hb=true;break}}if(hb)continue}} // un toque = la habilidad sale (estilo gadget)
-   const U=ultPos();if(!CHARS[charId].noUlt&&tj.uid<0&&Math.hypot(x-U.x,y-U.y)<U.r+12){if(player.mk&&player.sw.ult.charge>=CHARS.maki.melee.ult.max){startMakiUltimate();continue}tj.uid=t.identifier;tj.ultT=0.22;continue}
-  const hm=stickHome(true),ha=stickHome(false),dm=Math.hypot(x-hm.x,y-hm.y),da=Math.hypot(x-ha.x,y-ha.y),isMove=dm<da,Rr=stickR(isMove),hh=isMove?hm:ha,anch=(isMove?dm:da)<Rr*1.6; // cerca del joystick: fijo; en otro lado: flotante
-  const bx=anch?hh.x:clamp(x,Rr+10,W-Rr-10),by=anch?hh.y:clamp(y,H*0.4,H-Rr-10);
-  if(isMove&&tj.mid<0){tj.mid=t.identifier;tj.mbx=bx;tj.mby=by;tj.mkx=bx;tj.mky=by;tj.mx=tj.my=0}
-  else if(!isMove&&tj.aid<0){tj.aid=t.identifier;tj.sx=tj.dx;tj.sy=tj.dy;tj.abx=bx;tj.aby=by;tj.akx=bx;tj.aky=by;tj.am=0}
-  if(anch&&((isMove&&tj.mid===t.identifier)||(!isMove&&tj.aid===t.identifier)))updStick(isMove,x,y);
+  bsStart(t,x,y); // ulti y joysticks: js/50_tactil.js
  }},{passive:false});
 addEventListener('touchmove',e=>{
  e.preventDefault();
@@ -395,11 +390,13 @@ addEventListener('touchmove',e=>{
   if(!cfg.touch){if(t.identifier===tj.pid)ptr(t.clientX,t.clientY);continue}
   const[x,y]=tPt(t);
   if(t.identifier===tj.mid)updStick(true,x,y);
-  else if(t.identifier===tj.aid)updStick(false,x,y)
+  else if(t.identifier===tj.aid)updStick(false,x,y);
+  else if(t.identifier===tj.uid)bsUlt(x,y)
  }},{passive:false});
 function touchEnd(e){
  e.preventDefault();if(layEdit)layUp();
  for(const t of e.changedTouches){const id=t.identifier;
+  bsEnd(id,e.type==='touchcancel'); // soltar = atacar (js/50_tactil.js)
   if(id===tj.mid){tj.mid=-1;tj.mx=tj.my=0}
   if(id===tj.aid){tj.aid=-1;tj.am=0}
   if(id===tj.uid)tj.uid=-1;

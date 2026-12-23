@@ -228,3 +228,7 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 ### js/44_cardon.js
 
 - CARDÓN: granada que revienta en 6 púas (cada 60°) y ulti de zona de pinchos (daño cada 0,75 s + freno). Números en regChar, al final del archivo. Envuelve freezeMul (js/04) para el freno. Puntaje del cofre en FRAG_SC (js/31).
+
+### js/50_tactil.js
+
+- CONTROLES TÁCTILES (celular): mover con joystick flotante, atacar y ulti «arrastrar y soltar», toque corto = enemigo más cercano. Héroes que atacan manteniendo en BS.hold, ráfagas en BS.burst. Editor de controles con modo de ataque y botón PROBAR. Se engancha en js/02 (bsStart / bsUlt / bsEnd en los eventos táctiles).
