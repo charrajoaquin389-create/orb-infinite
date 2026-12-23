@@ -131,12 +131,12 @@ function ciclopeOrb(e,alpha){ // top-down: cowl rubí con aletas, visor frontal 
 
  // 2. Base del orbe con cel-shading en 2 tonos (sin degradado borroso)
  ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);
- ctx.fillStyle='#9b111e';ctx.fill();
+ ctx.fillStyle='#1f3aed';ctx.fill();
  ctx.save();ctx.clip();
- ctx.fillStyle='#5c0a12';
+ ctx.fillStyle='#1f3aed';
  ctx.beginPath();ctx.arc(-r*0.26,r*0.28,r*1.04,0,Math.PI*2);ctx.fill();
  // Franja superior sutil del casco (compatible con todos los navegadores)
- ctx.fillStyle='#c92a39';
+ ctx.fillStyle='#f5c61b';
  ctx.fillRect(-r*0.85,-r*0.22,r*1.35,r*0.44);
  ctx.restore();
 
