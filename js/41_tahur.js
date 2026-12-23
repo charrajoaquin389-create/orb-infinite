@@ -82,7 +82,7 @@ function thHud(){
  ctx.strokeStyle=k>=1?'#fff':'#d9a521';ctx.lineWidth=2.5;ctx.strokeRect(x,y,w,22);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 13px system-ui';ctx.lineWidth=4;ctx.strokeStyle='rgba(3,12,8,.85)';
  const l=u.name+(k>=1?'  ·  ESPACIO':'  '+Math.floor(k*100)+'%');ctx.strokeText(l,W/2,y+12);ctx.fillStyle='#fff';ctx.fillText(l,W/2,y+12);ctx.restore();
 }
-regChar('tahur',{arma:'Baraja cargada',datos:{name:'Tahúr',color:'#1fb574',hp:110,speed:240,th:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
+regChar('tahur',{arma:'Baraja cargada',datos:{name:'Gambito',color:'#1fb574',hp:110,speed:240,th:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
   card:{every:0.18,reload:1.1,speed:850,range:900,r:9,dmg:14,boom:12,R:60},
   ult:{name:'ESCALERA REAL',max:100,perHit:4,n:24,deal:1.8,hold:0.4,ring:95,every:0.045,theme:{fill:'#1fb574',hot:['#e9fff4','#7dffc0'],name:'#a8f5d0',textFull:'#032016'}}},
  init:thInit,update:thUpdate,draw:thDraw,hud:thHud,orb:tahurOrb,
