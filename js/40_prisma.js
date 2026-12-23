@@ -203,7 +203,7 @@ function pzHud(){ // barra de la ulti: inclinada, segmentada, con gema; brilla c
  ctx.strokeText(label,x+w/2+sk/2,cy+1);ctx.fillStyle='#fff';ctx.fillText(label,x+w/2+sk/2,cy+1);
  ctx.restore();
 }
-regChar('prisma',{arma:'Rayo del visor',datos:{name:'Prisma',color:'#9b111e',hp:120,speed:230,pz:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
+regChar('prisma',{arma:'Rayo del visor',datos:{name:'Ciclope',color:'#9b111e',hp:120,speed:230,pz:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
   beam:{tMax:0.9,dmgMin:16,dmgMax:32,w:17,speed:3200,range:1100,recover:0.3},
   ult:{name:'CALIFORNIA',max:100,perHit:8,arc:105*Math.PI/180,range:850,dur:3,ticks:18,total:270,theme:{fill:'#9b111e',hot:['#ffecee','#d93a48'],name:'#e8646f',textFull:'#1f0205'}}},
  init:pzInit,update:pzUpdate,draw:pzDraw,hud:pzHud,orb:ciclopeOrb,
