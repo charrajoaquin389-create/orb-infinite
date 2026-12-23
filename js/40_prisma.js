@@ -120,7 +120,7 @@ function ciclopeOrb(e,alpha){ // top-down: cowl rubí con aletas, visor frontal 
  ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.translate(e.x,e.y);ctx.rotate(player.ang);
 
  // 1. Aletas laterales (rompen el círculo en top-down sin perder la paleta rubí)
- ctx.fillStyle='#9b111e';ctx.strokeStyle='#22040a';ctx.lineWidth=Math.max(1.8,r*0.09);ctx.lineJoin='round';
+ ctx.fillStyle='#fad30f';ctx.strokeStyle='#1d3cdb';ctx.lineWidth=Math.max(1.8,r*0.09);ctx.lineJoin='round';
  for(const s of[-1,1]){
   ctx.beginPath();
   ctx.moveTo(-r*0.32,s*r*0.78);
@@ -204,7 +204,7 @@ function pzHud(){ // barra de la ulti: inclinada, segmentada, con gema; brilla c
  ctx.restore();
 }
 regChar('prisma',{arma:'Rayo del visor',datos:{name:'Ciclope',color:'#9b111e',hp:120,speed:230,pz:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
-  beam:{tMax:0.9,dmgMin:16,dmgMax:32,w:17,speed:3200,range:1100,recover:0.3},
+  beam:{tMax:0.9,dmgMin:16,dmgMax:27,w:17,speed:3200,range:1100,recover:0.3},
   ult:{name:'CALIFORNIA',max:100,perHit:8,arc:105*Math.PI/180,range:850,dur:3,ticks:18,total:270,theme:{fill:'#9b111e',hot:['#ffecee','#d93a48'],name:'#e8646f',textFull:'#1f0205'}}},
  init:pzInit,update:pzUpdate,draw:pzDraw,hud:pzHud,orb:ciclopeOrb,
  info:(V,S,UL,c)=>[V('media','Dispara de lejos con el rayo de su visor.'),S('Rayo cargado','Mantén el clic para cargar y suelta para disparar un rayo carmesí que atraviesa a todos.'),
