@@ -249,7 +249,7 @@ function updateEnemy(e,dt){
  e.x=clamp(e.x+vx*dt,e.r,WW-e.r);e.y=clamp(e.y+vy*dt,e.r,WH-e.r);if(!e.pz)pushOut(e); // intangible: atraviesa paredes
 }
 // Los personajes cuerpo a cuerpo no reciben daño por contacto (hitbox) con los jefes; sus ataques, proyectiles y habilidades siguen dañando
- const MELEE_CHARS=['blast','itadori','jotaro','cab','maz','maki','barbablanca','bateador','sanji'];
+ const MELEE_CHARS=['blast','itadori','jotaro','cab','maz','maki','barbablanca','sanji','lin'];
 function bossTouchImmune(){return MELEE_CHARS.includes(charId)||(!!player.sv&&player.sv.wp==='sword')||(!!player.ra&&player.ra.ti.t>0)}
 function hurtPlayer(n,src,own){ // own: dueño de un proyectil (para la curación del Vampírico)
   // src: enemigo cuerpo a cuerpo que golpea (las balas no lo pasan)
@@ -260,7 +260,7 @@ function hurtPlayer(n,src,own){ // own: dueño de un proyectil (para la curació
  if(player.wr&&player.wr.dash.t>0){achRmDodge();return} // el impulso del Paso Aéreo esquiva daño y proyectiles
  if(player.un&&player.un.iv>0)return;if(player.su&&player.su.ult.ph==='cast')return; // Sukuna: invulnerable mientras dura la animación de FUGA
  if(sjLock())return; // Sanji: invulnerable durante toda la ulti
- if(player.bt&&player.bt.ult.ph==='run')return; // Bateador: invulnerable mientras corre el HOME RUN // Undyne: 3 s de invulnerabilidad al activar su ulti
+  // Undyne: 3 s de invulnerabilidad al activar su ulti
  if(kiZone())return; // Killua es intocable mientras está en la zona
  if(mzAir())return; // Megamazo en el aire (salto de la ulti): intocable
  if(player.cb){if(player.cb.ult.ph!=='')return;if(player.cb.heal.ph==='on')n*=CHARS[charId].heal.vuln} // Caballerito: inmune al rugir; al concentrar recibe más daño
@@ -305,8 +305,8 @@ function update(rdt){
   if(cfg.touch&&tj.mid>=0){dx=tj.mx;dy=tj.my} // joystick analogico
   if(wMod==='invert'&&wModT<=0){dx=-dx;dy=-dy} // controles invertidos: arriba=abajo, izquierda=derecha (tras la cuenta atrás)
   const ramDashing=player.wr?updateWindRam(dt,dx,dy):false;
-  if(!kiZone()&&!cabLock()&&!mzLock()&&!btLock()&&!sjLock()&&!ramDashing){ // en la zona de Killua el movimiento lo lleva el camino de la ulti; Caballerito no se mueve al concentrar ni al rugir
-    const sf=1-Math.exp(-((dx||dy)?ACC:DEC)*dt),relicSpeed=(relicOn('hermes')?1.4:1)*diceSpd();player.vx+=(dx*player.speed*UP.spd*SPW.slow*relicSpeed-player.vx)*sf;player.vy+=(dy*player.speed*UP.spd*SPW.slow*relicSpeed-player.vy)*sf;
+  if(!kiZone()&&!cabLock()&&!mzLock()&&!sjLock()&&!ramDashing){ // en la zona de Killua el movimiento lo lleva el camino de la ulti; Caballerito no se mueve al concentrar ni al rugir
+    const sf=1-Math.exp(-((dx||dy)?ACC:DEC)*dt),relicSpeed=(relicOn('hermes')?1.2:1)*diceSpd();player.vx+=(dx*player.speed*UP.spd*SPW.slow*relicSpeed-player.vx)*sf;player.vy+=(dy*player.speed*UP.spd*SPW.slow*relicSpeed-player.vy)*sf;
    if(!dx&&!dy&&Math.hypot(player.vx,player.vy)<4){player.vx=0;player.vy=0}
    player.x=clamp(player.x+player.vx*dt,player.r,WW-player.r);
    player.y=clamp(player.y+player.vy*dt,player.r,WH-player.r);
@@ -314,8 +314,8 @@ function update(rdt){
   player.ang=Math.atan2(mouse.y+cam.y-player.y,mouse.x+cam.x-player.x);
   if(mouse.down&&!over)echoRec(); // el Eco aprende hacia dónde atacas
   cooldown-=dt*upAtkSpeed();
-  if(!player.ab&&!player.sw&&!player.fi&&!player.jo&&!player.st&&!player.sk&&!player.ki&&!player.cb&&!player.or&&!player.mz&&!player.ra&&!player.wr&&!player.sv&&!player.ch&&!player.rp&&!player.bb&&!player.bt&&!player.su&&!player.sj&&!player.un&&!player.ext&&mouse.down&&cooldown<=0){shoot();cooldown=1/CHARS[charId].w.rate}
-  updateAbility(dt);updateComp(dt);updateSword(dt);updateFist(dt,rdt);updateJotaro(dt);updateStorm(dt);updateSkulls(dt);updateKillua(rdt);updateCab(rdt);updateOrion(dt);updateMz(dt);updateRam(dt);updateSteve(dt);updateChoso(dt,rdt);updateReaper(dt);updateBarbablanca(dt);updateBateador(dt);updateSukuna(dt,rdt);updateSanji(dt,rdt);updateUndyne(dt);xhUpdate(dt);
+  if(!player.ab&&!player.sw&&!player.fi&&!player.jo&&!player.st&&!player.sk&&!player.ki&&!player.cb&&!player.or&&!player.mz&&!player.ra&&!player.wr&&!player.sv&&!player.ch&&!player.rp&&!player.bb&&!player.su&&!player.sj&&!player.un&&!player.ext&&mouse.down&&cooldown<=0){shoot();cooldown=1/CHARS[charId].w.rate}
+  updateAbility(dt);updateComp(dt);updateSword(dt);updateFist(dt,rdt);updateJotaro(dt);updateStorm(dt);updateSkulls(dt);updateKillua(rdt);updateCab(rdt);updateOrion(dt);updateMz(dt);updateRam(dt);updateSteve(dt);updateChoso(dt,rdt);updateReaper(dt);updateBarbablanca(dt);updateSukuna(dt,rdt);updateSanji(dt,rdt);updateUndyne(dt);xhUpdate(dt);
  }
  if(player.sk)updateBeams(dt);
  if(bots.length&&!over&&!tsActive())updateBots(dt);
@@ -807,7 +807,7 @@ function updateComp(dt){
  let tx=player.x+Math.cos(p.a)*C.orbit,ty=player.y+Math.sin(p.a)*C.orbit*0.8-8+Math.sin(p.a*2.6)*4;
  if(solidAt(tx,ty)){tx=player.x;ty=player.y-26}
  const f=1-Math.exp(-9*dt);p.x+=(tx-p.x)*f;p.y+=(ty-p.y)*f;
- p.cd-=dt;
+ p.cd-=dt*upAtkSpeed();
  if(p.cd>0)return;
  let best=null,bd=C.range;
  for(const e of enemies){if(!e.health.alive)continue;const d=Math.hypot(e.x-p.x,e.y-p.y)-e.r;if(d<bd&&clearLine(p.x,p.y,e.x,e.y,2)){bd=d;best=e}}
@@ -829,7 +829,7 @@ function drawComp(){
 }
 function updateAbility(dt){
  const a=player.ab;if(!a)return;const c=CHARS[charId].ab;
- dt*=c.as||1; // +22% de velocidad de ataque
+ dt*=(c.as||1)*upAtkSpeed(); // +22% de velocidad de ataque y Adrenalina
  const L=player.ul,u=CHARS[charId].ult;
  for(let i=0;i<4;i++)if(a.fl[i]>0)a.fl[i]-=dt;
  if(L&&!zones.length&&L.charge>=u.max&&(keys.Space||keys.KeyQ||keys.ShiftLeft||keys.ShiftRight)){L.charge=0;castZone()} // ulti: barra llena + Espacio / Q / Shift

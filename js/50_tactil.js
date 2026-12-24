@@ -10,7 +10,7 @@ const bs={fire:null,aim:null,drag:false,udrag:false,uam:0,ux:1,uy:0,ut:0,ubx:0,u
 const bsHold=()=>!bsRelease||BS.hold.includes(charId);
 function bsUltOn(){ // hay una ulti en curso: se controla directo (algunas piden clics o apuntar mientras duran)
  if(!player)return false;if(player.sw&&player.sw.state==='ult')return true;if(player.ext&&player.ext.u)return true;
- return['fi','jo','st','sk','ki','cb','or','mz','ra','wr','sv','rp','bb','bt','su','sj','un','ext','ch','ul'].some(k=>{const p=player[k]&&player[k].ult&&player[k].ult.ph;return!!p&&p!=='idle'})}
+ return['fi','jo','st','sk','ki','cb','or','mz','ra','wr','sv','rp','bb','su','sj','un','ext','ch','ul'].some(k=>{const p=player[k]&&player[k].ult&&player[k].ult.ph;return!!p&&p!=='idle'})}
 function bsNear(){let near=null,nd=720;for(const e of enemies){if(!e.health.alive||e.pz)continue;const d=Math.hypot(e.x-player.x,e.y-player.y);if(d<nd){nd=d;near=e}}
  if(near){const d=Math.max(nd,1);return{ux:(near.x-player.x)/d,uy:(near.y-player.y)/d,dist:Math.max(40,nd)}}
  const mv=Math.hypot(tj.mx,tj.my);return mv>0.2?{ux:tj.mx/mv,uy:tj.my/mv,dist:240}:{ux:Math.cos(player.ang),uy:Math.sin(player.ang),dist:240}}

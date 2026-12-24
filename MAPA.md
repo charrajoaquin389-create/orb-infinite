@@ -11,7 +11,7 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 - Estado ----
 - Supervivencia +: cada 2 oleadas se ofrece 1 mejora aleatoria e
 - Cartas de golpe: todo el daño del jugador a enemigos pasa por
-- Anillo de espinas (RELIQUIA 'thorns', se compra en la tienda): los enemigos que te tocan reciben el 20% de tu daño base (upBaseDmg/upThorns aquí; se llama desde hurtPlayer en 03). Definida en SHOP_ITEMS (js/10) con imagen assets/anillo_espinas.png.
+- Anillo de espinas (RELIQUIA 'thorns', se compra en la tienda): los enemigos que te tocan reciben tu daño base, mínimo 10 (upBaseDmg/upThorns aquí; se llama desde hurtPlayer en 03). Definida en SHOP_ITEMS (js/10) con imagen assets/anillo_espinas.png.
 - Tienda: la lista muestra 5 filas y se desplaza (shopTop/SHOP_VIS en js/10; dibujo en js/11; clic en js/08).
 - Dado defectuoso (RELIQUIA 'dice'): cada 15 s sale un efecto al azar (daño/velocidad/defensa ±30% durante 8 s, curación +15%, herida -8%). Toda la lógica y la tabla de efectos están en js/10 (bloque «Dado defectuoso»: DICE, DICE_FX, diceTick, diceRoll, drawDiceHud). Se engancha en: js/09 mkHealth (daño que hacés), js/01 reset (daño que recibís), js/03 (velocidad y tick), js/07 (HUD). Imagen: assets/dado_defectuoso.png.
 - Mapa por tiles (inspirado en una ruta de bosque): arboles, cor
@@ -60,7 +60,6 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 - ITADORI: puños de corto alcance, Puño Divergente (pasiva) y DE
 - HUD de ultis: la MISMA barra y nombre para todos los personaje
 - Dibujo ----
-- BATEADOR: bate de béisbol. Básico: 2 tajos anchos y un batazo
 
 ### js/08_ulti_marejada_gemela.js  (70 KB)
 - ULTI: MAREJADA GEMELA ----
@@ -154,7 +153,7 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 - Hooks: js/02 (teclas), js/08 (clic), js/10 (ítem 'roulette', vista previa e icono) y js/11 (dibujo). Reusa slRand y slotPartsStep de js/20.
 
 ### js/22_libreta.js
-- Libreta mortal (RELIQUIA ACTIVA 'notebook', se compra en la tienda o sale en cofres épicos): tecla G (o clic/toque en su icono del HUD, debajo del dado) congela el juego y muestra una pantalla con las especies de enemigos vivas (SIN jefes); al elegir una mueren todas las de esa especie (e.health.hp=0 → camino normal de muerte; e.noSplit evita que Mitosis se divida, ver js/03). Enfriamiento LBK.cd = 60 s (cancelar con Esc no lo gasta; también rige en modo pruebas). Icono dibujado por código (drawLibretaIcon), sin imagen.
+- Libreta mortal (RELIQUIA ACTIVA 'notebook', se compra en la tienda o sale en cofres épicos): tecla G (o clic/toque en su icono del HUD, debajo del dado) congela el juego y muestra una pantalla con las especies de enemigos vivas (SIN jefes); al elegir una mueren todas las de esa especie (e.health.hp=0 → camino normal de muerte; e.noSplit evita que Mitosis se divida, ver js/03). Una vez cada LBK.waves = 3 oleadas (cancelar con Esc no la gasta; en modo pruebas, cada LBK.cd = 60 s). Icono dibujado por código (drawLibretaIcon), sin imagen.
 - Hooks: js/01 reset (lbReset) · js/02 teclas/clic/toque · js/03 (lbTick, noSplit) · js/07 (drawLbHud) · js/10 (ítem en SHOP_ITEMS y pools de cofres, shopIcon) · js/11 (bucle: pausa mientras lb.open y drawLb; vista previa de la tienda).
 - Táctil (js/02, bucle de tj): la distancia del punto de mira desde tu personaje es 22 + 318·(recorrido del stick de apuntar), antes mínimo 150 px; así con el stick apenas inclinado se apunta/ataca cerca del personaje (útil para habilidades que usan la posición del cursor).
 
@@ -195,7 +194,7 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 - FRAGMENTOS: 1 de cada 10 enemigos (FRAG.p = 0.10) suelta 1 fragmento; solo en Supervivencia y Defensa (achOn). Se guardan en localStorage (FRAG.key, variable fragBank) y salen como aviso «+1 fragmento» arriba al centro (FRAG.hudY). Se engancha envolviendo achKill (js/11), que se llama al morir cada enemigo.
 - COFRE DE FRAGMENTOS (tienda → Casino, primera entrada): cuesta FRAG.cost = 20 fragmentos y da UN PERSONAJE al azar. Animación estilo «deseo» de Genshin (estrella fugaz → impacto → cofre con rayos → se abre → carta del personaje); línea de tiempo en FRAG.T; clic/Enter la saltan en 2 pasos. Contador de fragmentos en la barra lateral de la tienda (drawFragWallet). En modo pruebas (dev) no gasta ni guarda nada.
 - PERSONAJES BLOQUEADOS: solo los de FRAG_STARTERS (Emilia) vienen desbloqueados; el resto sale del cofre. Lo conseguido se guarda en localStorage (HERO_KEY, variable heroBank). heroOwned(id) = se puede jugar (los starters, los del cofre, y TODOS en modo dev y en la zona de pruebas); heroHas(id) = lo conseguiste de verdad. En la selección los bloqueados se pueden mirar pero no jugar (candado, rareza y % en la carta; el botón dice BLOQUEADO; fragSelectLocks).
-- PROBABILIDADES (todo en js/31): tabla FRAG_SC = puntajes 1-5 de cada héroe [Daño, Ulti, Mecánicas, Supervivencia] (con un comentario de por qué). Poder = media ponderada (FRAG_WT) → rareza por cortes (FRAG_CUT) → probabilidad = FRAG_RAR[].w repartido a partes iguales entre los héroes de esa rareza (más fuerte = más raro). Hoy: Común 40% (5 héroes, 8% c/u) · Rara 32% (5, 6,4%) · Épica 20% (7, 2,86%) · Legendaria 8% (3: Barbablanca, Undyne y Sukuna, 2,67%). Un héroe nuevo sin puntaje cuenta como [3,3,3,3]. Repetido: devuelve DUP_REFUND (50%, js/10) de los fragmentos. En la consola: fragOdds() (tabla) y fragSim(100000) (simula).
+- PROBABILIDADES (todo en js/31): tabla FRAG_SC = puntajes 1-5 de cada héroe [Daño, Ulti, Mecánicas, Supervivencia] (con un comentario de por qué). Poder = media ponderada (FRAG_WT) → rareza por cortes (FRAG_CUT) → probabilidad = FRAG_RAR[].w repartido a partes iguales entre los héroes de esa rareza (más fuerte = más raro). Hoy: Común 40% (4 héroes, 10% c/u) · Rara 32% (8, 4%) · Épica 20% (8, 2,5%) · Legendaria 8% (3: Barbablanca, Undyne y Sukuna, 2,67%). Un héroe nuevo sin puntaje cuenta como [3,3,3,3]. Repetido: devuelve DUP_REFUND (50%, js/10) de los fragmentos. En la consola: fragOdds() (tabla) y fragSim(100000) (simula).
 - Enganches: js/02 (tecla: fragKey; y en las teclas 1-9 / N durante la partida: heroOwned / heroNext), js/08 (clic: fragClick), js/10 (shopOwn, shopAct, rueda, vista previa e icono del ítem 'fragchest') y js/11 (precio y botón en drawShop, y drawFragOp/reinicio en el bucle; goNext y drawSelect se envuelven desde js/31). El ítem se agrega solo a SHOP_ITEMS desde este archivo.
 
 ### js/32_heraldo_empalador.js

@@ -28,7 +28,7 @@ function pzFire(z){
  const B=CHARS.prisma.beam,p=z.cg/B.tMax,a=player.ang,ux=Math.cos(a),uy=Math.sin(a),x=player.x+ux*player.r*0.8,y=player.y+uy*player.r*0.8;
  let L=B.range;for(let d=0;d<=B.range;d+=8)if(solidAt(x+ux*d,y+uy*d)){L=Math.max(0,d-8);break}
  z.beams.push({x,y,ux,uy,len:0,max:L,w:B.w*(0.75+0.5*p),dmg:B.dmgMin+(B.dmgMax-B.dmgMin)*p,hs:new Set(),done:false,fade:0,pal:PZ_PAL});
- z.cd=B.recover;z.cg=0;rings.push({x,y,t:0,max:0.3,r0:8,r1:45+45*p,col:'200,40,55',w:6});burst(x,y,'#d93a48',8+Math.round(10*p));player.vx-=ux*160*p;player.vy-=uy*160*p;stats.shots++;shake=Math.max(shake,3+5*p);sfxTone(1300+p*500,170,0.3,0.18,'sawtooth');sfxHiss('highpass',2500,8000,0.25,0.16,1);
+ z.cd=B.recover+0.45*(1-p);z.cg=0;rings.push({x,y,t:0,max:0.3,r0:8,r1:45+45*p,col:'200,40,55',w:6});burst(x,y,'#d93a48',8+Math.round(10*p));player.vx-=ux*160*p;player.vy-=uy*160*p;stats.shots++;shake=Math.max(shake,3+5*p);sfxTone(1300+p*500,170,0.3,0.18,'sawtooth');sfxHiss('highpass',2500,8000,0.25,0.16,1);
 }
 function pzUpdate(dt){
  const z=player&&player.ext;if(charId!=='prisma'||!z||!player.health.alive)return;
@@ -204,7 +204,7 @@ function pzHud(){ // barra de la ulti: inclinada, segmentada, con gema; brilla c
  ctx.restore();
 }
 regChar('prisma',{arma:'Rayo del visor',datos:{name:'Ciclope',color:'#9b111e',hp:120,speed:230,pz:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
-  beam:{tMax:0.9,dmgMin:16,dmgMax:27,w:17,speed:3200,range:1100,recover:0.3},
+  beam:{tMax:0.9,dmgMin:16,dmgMax:40,w:17,speed:3200,range:1100,recover:0.3},
   ult:{name:'CALIFORNIA',max:100,perHit:8,arc:105*Math.PI/180,range:850,dur:3,ticks:18,total:270,theme:{fill:'#9b111e',hot:['#ffecee','#d93a48'],name:'#e8646f',textFull:'#1f0205'}}},
  init:pzInit,update:pzUpdate,draw:pzDraw,hud:pzHud,orb:ciclopeOrb,
  info:(V,S,UL,c)=>[V('media','Dispara de lejos con el rayo de su visor.'),S('Rayo cargado','Mantén el clic para cargar y suelta para disparar un rayo carmesí que atraviesa a todos.'),

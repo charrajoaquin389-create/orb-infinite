@@ -673,7 +673,7 @@ function unChips(){
  unChip(H-92,'2','Jaula',1-g.cd/c.cage.cd,g.cd<=0,gOn&&g.cd>c.cage.cd-1.2,g.cd>0?g.cd.toFixed(1)+'s':(player.un.det>=CHARS.undyne.det.max?'LISTA ★':'LISTA'))}
 
 // ---- Menu principal (verde) y seleccion de personaje (negra) ----
-const WN={pulse:'Picos de hielo',blast:'Espada',itadori:'Puños de energía',jotaro:'Ráfaga Ora Ora',storm:'Rayos desde las manos',osario:'Rayos de calavera',killua:'Yoyo',cab:'Aguijón',orion:'Succión de almas',maz:'Mazos de hierro',ramattra:'Bastón de miniproyectiles',ram:'Cortes de viento',steve:'Espada y arco',maki:'Naginata',choso:'Convergencia',reaper:'Escopetas de mano',barbablanca:'Naginata pesada',undyne:'Lanza acuática',bateador:'Bate de béisbol',sukuna:'Cortes en el espacio',sanji:'Patadas'};
+const WN={pulse:'Picos de hielo',blast:'Espada',itadori:'Puños de energía',jotaro:'Ráfaga Ora Ora',storm:'Rayos desde las manos',osario:'Rayos de calavera',killua:'Yoyo',cab:'Aguijón',orion:'Succión de almas',maz:'Mazos de hierro',ramattra:'Bastón de miniproyectiles',ram:'Cortes de viento',steve:'Espada y arco',maki:'Naginata',choso:'Convergencia',reaper:'Escopetas de mano',barbablanca:'Naginata pesada',undyne:'Lanza acuática',sukuna:'Cortes en el espacio',sanji:'Patadas'};
 const PAGE=6,ARW_L={x:14,y:442,w:34,h:68},ARW_R={x:W-48,y:442,w:34,h:68};
 const rosterPages=()=>Math.max(2,Math.ceil((KEYS.length+1)/PAGE)); // siempre hay al menos una página con 'próximamente'
 const pageOf=k=>Math.max(0,Math.floor(KEYS.indexOf(k)/PAGE));
@@ -750,9 +750,7 @@ function info(k){ // textos de la ficha: frases cortas, sin números, para que h
   S('[1] Diable Jambe','Prende fuego a su pierna por un ratito: las patadas queman y la tercera llega más lejos y explota. Después hay que esperar.'),
   UL(CHARS.sanji.ult.name,'Se llena al golpear. Junta fuego azul en la pierna, sale disparado hacia tu mouse, patea sin parar y remata con una explosión azul. Mientras dura no le pueden hacer daño.')];
   if(CH_EXT[k])return CH_EXT[k].info(V,S,UL,c);
-  if(k==='bateador')return[V('media','Golpea de cerca con un bate de béisbol. Mantén el clic para encadenar golpes.'),S('Bate de béisbol','Dos tajos anchos y, de remate, un batazo fuerte que empuja a todos los enemigos que tiene delante.'),
-  UL(CHARS.bateador.ult.name,'Se llena al golpear. Conecta un HOME RUN que manda la pelota lejísimos y corre 4 vueltas al diamante golpeando todo lo que toca. Mientras corre no le pueden hacer daño.')];
- if(k==='barbablanca')return[V('mucha','Es lento pero aguanta mucho. Pelea de cerca con su naginata gigante.'),S('Naginata','Cada vez que atacas haces dos tajos anchos y, de remate, una estocada larga hacia el frente que atraviesa a todos los enemigos del camino.'),NP,SK,
+  if(k==='barbablanca')return[V('mucha','Es lento pero aguanta mucho. Pelea de cerca con su naginata gigante.'),S('Naginata','Cada vez que atacas haces dos tajos anchos y, de remate, una estocada larga hacia el frente que atraviesa a todos los enemigos del camino.'),NP,SK,
   UL(c.ult.name,'Se llena al golpear. Levanta el mar: dos olas gigantes cruzan toda la pantalla, una desde cada lado, y pegan fuertísimo. ¡Si un enemigo queda en el medio, recibe las dos!')];
  if(k==='undyne')return[V('media','Lanza desde lejos. Si te rodean, muévete: no es de pelear de cerca.'),S('Lanza acuática','Lanzas una lanza azul en línea recta. Atraviesa al primer enemigo y puede pegarles también a los que están detrás. Si le pegas varias veces seguidas al mismo enemigo, tus siguientes lanzas vuelan cada vez más rápido; si cambias de enemigo, vuelve a ir normal.'),
   S('Determinación','Por cada 50 de daño que recibes ganas un corazón. Con 3, tu próxima habilidad es más fuerte: la Lluvia suelta más lanzas y la Jaula se cierra el doble de rápido. Después se vacían.'),

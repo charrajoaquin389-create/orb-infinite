@@ -340,13 +340,13 @@ function draw(){
   if(player.ra)drawRam();
   if(player.sv)drawSteve();
   if(player.rp)drawReaper();
-  if(player.bb)drawBb();if(player.bt)drawBt();if(player.su)drawSu();if(player.sj)drawSj();
+  if(player.bb)drawBb();if(player.su)drawSu();if(player.sj)drawSj();
   if(player.un)drawUndyne();
   xhOver();
    drawDreamShield();
  }
  if(player.ch&&player.health.alive){drawChBeams();drawChForm()}
- drawFxOver();drawMeteorsOver();drawMeteoOver();drawSpiderOver();drawOrCosmos();drawBbWaves();drawBtOver();drawUnOver();drawUnSkOver();sjDrawOver();
+ drawFxOver();drawMeteorsOver();drawMeteoOver();drawSpiderOver();drawOrCosmos();drawBbWaves();drawUnOver();drawUnSkOver();sjDrawOver();
  drawKillFx();drawVdFx();for(const p of parts){ctx.globalAlpha=Math.max(0,p.t/p.max);if(p.ln){vdSpark(p);continue}ctx.fillStyle=p.color;ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)}
  ctx.globalAlpha=1;ctx.font='bold 18px system-ui';ctx.textAlign='center';
  for(const d of dmgNums)drawDmgNum(d); // js/16
@@ -357,7 +357,7 @@ function draw(){
  ctx.fillText(mode==='test'?'ZONA DE PRUEBAS   ·   Enemigos: '+enemies.length:mode==='defense'?'DEFENSA · Oleada '+wave+(wst==='break'?' · siguiente en '+Math.ceil(wbt)+'s':' · restan '+(wq.length+enemies.length))+' · Punto '+Math.ceil(defenseCore.hp)+'/'+defenseCore.max+'   Bajas: '+kills+'   Tiempo: '+mm+':'+ss:'Oleada '+wave+(wst==='break'?' · siguiente en '+Math.ceil(wbt)+'s':' · restan '+(wq.length+enemies.length))+'   Puntos: '+score+'   Bajas: '+kills+'   Tiempo: '+mm+':'+ss+'   Enemigos: '+enemies.length,14,24);
  if(defenseCore)bar(14,32,210,7,defenseCore.hp/defenseCore.max,defenseCore.hp/defenseCore.max>0.35?'#42e5d9':'#ff5d62');
  ctx.font='12px system-ui';ctx.fillStyle='#8b94a8';
-   if(!over)ctx.fillText(cfg.touch?CHARS[charId].name:CHARS[charId].name+'  |  '+(mode==='test'?'N personaje':player.cb?'1 curar · 2 sombra':player.or?'1 humo · N personaje':player.mz?'1 furia · N personaje':player.sv?'1 espada/arco · 2 poción · N personaje':player.wr?'1 Paso Aéreo · 2 El Huma · N personaje':player.ch?'2 (mantén y suelta) Sangre Perforante · N personaje':player.mk?'1 embestida · ESPACIO ulti · N personaje':player.su?'1 corte mayor · ESPACIO ulti · N personaje':player.sj?'1 diable jambe · ESPACIO ulti · N personaje':player.un?'1 lluvia de lanzas · 2 jaula de tridentes · ESPACIO ulti · N personaje':(player.rp||player.bb||player.bt||player.su)?'ESPACIO ulti · 1-'+(KEYS.length>9?'0':KEYS.length)+' personaje':player.sw?'1 tajo de arco · N personaje':'1-'+(KEYS.length>9?'0':KEYS.length)+' personaje')+' · WASD mover · Mouse apuntar/disparar · R reiniciar',14,H-14);
+   if(!over)ctx.fillText(cfg.touch?CHARS[charId].name:CHARS[charId].name+'  |  '+(mode==='test'?'N personaje':player.cb?'1 curar · 2 sombra':player.or?'1 humo · N personaje':player.mz?'1 furia · N personaje':player.sv?'1 espada/arco · 2 poción · N personaje':player.wr?'1 Paso Aéreo · 2 El Huma · N personaje':player.ch?'2 (mantén y suelta) Sangre Perforante · N personaje':player.mk?'1 embestida · ESPACIO ulti · N personaje':player.su?'1 corte mayor · ESPACIO ulti · N personaje':player.sj?'1 diable jambe · ESPACIO ulti · N personaje':player.un?'1 lluvia de lanzas · 2 jaula de tridentes · ESPACIO ulti · N personaje':(player.rp||player.bb||player.su)?'ESPACIO ulti · 1-'+(KEYS.length>9?'0':KEYS.length)+' personaje':player.sw?'1 tajo de arco · N personaje':'1-'+(KEYS.length>9?'0':KEYS.length)+' personaje')+' · WASD mover · Mouse apuntar/disparar · R reiniciar',14,H-14);
  if(player.ab&&player.health.alive){const a=player.ab,cx=W/2,y=H-104;
   for(let i=0;i<4;i++){const on=a.slots[i],bl=a.state==='charging'&&i===a.gen;drawSpike(cx-45+i*30,y,-Math.PI/2,on||bl?1:0.5,bl?a.t/CHARS[charId].ab.genDelay:1,!on&&!bl)}
   ctx.textAlign='center';ctx.font='12px system-ui';ctx.fillStyle='#bfe9ff';
@@ -380,7 +380,7 @@ function draw(){
  if(player.ki&&player.health.alive)drawKiHud();
  if(player.or&&player.health.alive)drawOrHud();
  if(player.rp&&player.health.alive)drawRpHud();
- if(player.bb&&player.health.alive)drawBbHud();if(player.bt&&player.health.alive)drawBtHud();if(player.su&&player.health.alive)drawSuHud();if(player.sj&&player.health.alive)drawSjHud();
+ if(player.bb&&player.health.alive)drawBbHud();if(player.su&&player.health.alive)drawSuHud();if(player.sj&&player.health.alive)drawSjHud();
  if(player.un&&player.health.alive)drawUnHud();
  if(player.health.alive)xhHud();
  if(player.cb&&player.health.alive)drawCbHud();
@@ -409,185 +409,6 @@ function draw(){
  if(over)drawOver();
 }
 // ======================================================================
-// ---- BATEADOR: bate de béisbol. Básico: 2 tajos anchos y un batazo fuerte que empuja a todos. Ulti HOME RUN: batazo de contacto, la pelota sale volando y el bateador corre 4 vueltas al diamante golpeando todo lo que toca ----
-// Ataque básico: combo de 3 golpes mientras mantienes el clic: [0] tajo, [1] tajo en sentido contrario, [2] batazo fuerte (arco más ancho, más alcance y empuja).
-// Ulti: carga → batazo de contacto (empuja a lo que tiene delante) → la pelota vuela → corre 4 vueltas al diamante con home en su posición. Cada vuelta golpea una vez a cada enemigo que toca. Invulnerable mientras corre.
-function btInit(){return{st:'idle',k:0,kind:0,t:0,center:0,wa:0,ia:0.78,comboT:0,swPos:0,tr:null,trails:[],hit:new Set(),ult:{charge:0,ph:'',t:0,run:null,ball:null}}}
-function btLock(){const b=player&&player.bt;return!!(b&&b.ult.ph!=='')} // sin moverse mientras dura la ulti
-function btIdleOff(b){return b.k===2?0.14:(b.k===1?-1:1)*0.78}
-function btBegin(b){b.kind=b.k;b.st='windup';b.t=0;b.wa=b.ia;b.center=player.ang;b.hit.clear();stats.shots++}
-function btStrike(b,c){
- b.st='strike';b.t=0;b.center=player.ang;b.hit.clear();b.swPos=c.rest*(c.arc/2+0.45);
- b.tr={px:player.x,py:player.y,c:b.center,a0:b.swPos,a1:b.swPos,R:player.r+upMeleeReach(c.len),f:0,max:c.big?0.42:0.3,done:false,big:!!c.big};b.trails.push(b.tr);
- if(c.big){player.vx+=Math.cos(b.center)*150;player.vy+=Math.sin(b.center)*150;shake=Math.max(shake,4);sfxBbStab()}
- else sfxBbSlash(b.kind);
-}
-// golpe a un enemigo: daño, empuje y carga de ulti
-function btHit(b,e,dmg,ux,uy,push,ult,big){
- const dm=e.health.damage(dmg);if(!(dm>0))return false;
- addDmg(e.x,e.y,dm,big?'#fff1dc':'#ffe2c2');burst(e.x,e.y,big?'#ffb070':'#ffd9a8',big?8:4);if(big)burst(e.x,e.y,'#ffffff',3);
- if(push>0)knock(e,ux,uy,e.bo?push*0.25:push);
- if(ult>0&&b.ult.ph==='')b.ult.charge=Math.min(CHARS.bateador.ult.max,b.ult.charge+ult);
- sfxBbHit(big);return true}
-function btEnd(b,c){if(b.hit.size)stats.hits++;b.tr.done=true;b.st='recovery';b.t=0;b.k=b.k>=2?0:b.k+1;b.comboT=CHARS.bateador.bat.reset}
-function btSwingStrike(b,c){ // tajo: barre un arco ancho, 1 golpe por enemigo
- const h=c.arc/2,L=upMeleeReach(c.len),p=Math.min(1,b.t/c.strike),a0=c.rest*(h+0.45),pos=a0-c.rest*(c.arc+0.7)*swing(p),lo=Math.min(a0,pos),hi=Math.max(a0,pos);
- b.swPos=pos;b.tr.a1=pos;b.tr.px=player.x;b.tr.py=player.y;
- for(const e of enemies){
-  if(b.hit.has(e)||!e.health.alive||e.exploded)continue;
-  const dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy);if(d>player.r+L+e.r)continue;
-  const r=angDiff(Math.atan2(dy,dx)-b.center),tol=Math.asin(Math.min(1,e.r/Math.max(d,e.r)));
-  if(Math.abs(r)<=h+tol&&r>=lo-tol&&r<=hi+tol){b.hit.add(e);btHit(b,e,c.dmg,dx,dy,c.push,c.ult,!!c.big)}
- }
- if(p>=1)btEnd(b,c)}
-
-// ---- ULTI: HOME RUN ----
-function btPathPos(R,s){ // camino del corredor: home (abajo) → primera (derecha) → segunda (arriba) → tercera (izquierda) → home
- const side=Math.SQRT2*R,P=4*side,q=((s%P)+P)%P,i=Math.floor(q/side),f=(q-i*side)/side;
- const V=[[0,1],[1,0],[0,-1],[-1,0]],a=V[i],b=V[(i+1)%4];
- return{x:(a[0]+(b[0]-a[0])*f)*R,y:(a[1]+(b[1]-a[1])*f)*R,base:i,dir:Math.atan2(b[1]-a[1],b[0]-a[0])}}
-function btStartUlt(){const b=player.bt,u=CHARS.bateador.ult,U=b.ult;
- U.charge=0;U.ph='swing';U.t=0;U.run=null;U.ball=null;b.st='idle';b.t=0;b.k=0;b.comboT=0;b.ia=0.78;b.trails.length=0;stats.shots++;
- shake=Math.max(shake,5);
- rings.push({x:player.x,y:player.y,t:0,max:0.5,r0:player.r,r1:150,col:'255,176,112',w:6});
- sfxBbCast()}
-function btContact(b,u,U){ // ¡HOME RUN! el batazo conecta: golpea a lo que tiene delante y la pelota sale volando
- U.ph='run';U.t=0;const hx=player.x,hy=player.y,ang=player.ang,H=u.hr;
- for(const e of enemies){
-  if(!e.health.alive||e.exploded)continue;
-  const dx=e.x-hx,dy=e.y-hy,d=Math.hypot(dx,dy);if(d>player.r+H.reach+e.r)continue;
-  if(Math.abs(angDiff(Math.atan2(dy,dx)-ang))>H.arc/2+Math.asin(Math.min(1,e.r/Math.max(d,e.r))))continue;
-  btHit(b,e,H.dmg,dx,dy,H.push,0,true)}
- U.ball={x0:hx,y0:hy,a:ang,t:0};
- const cx=clamp(hx,u.R+60,WW-u.R-60),cy=clamp(hy-u.R,u.R+60,WH-u.R-60);
- U.run={cx,cy,fx:hx,fy:hy,walk:0,s:0,lap:0,base:0,dir:ang,lapHit:new Set()};
- shake=Math.max(shake,14);hitStop=Math.max(hitStop,0.08);
- rings.push({x:hx,y:hy,t:0,max:0.5,r0:player.r,r1:260,col:'255,176,112',w:10});
- rings.push({x:hx,y:hy,t:0,max:0.8,r0:player.r,r1:420,col:'255,241,220',w:4});
- burst(hx,hy,'#fff1dc',12);burst(hx,hy,'#ffb070',10);sfxBbWave()}
-function btRun(dt,u,U,b){
- const r=U.run,R=u.R,P=4*Math.SQRT2*R;
- if(r.walk<0.18){ // primero llega a home desde donde bateó
-  r.walk+=dt;const q=smooth(Math.min(1,r.walk/0.18));
-  player.x=r.fx+(r.cx-r.fx)*q;player.y=r.fy+(r.cy+R-r.fy)*q;player.vx=0;player.vy=0;
-  shake=Math.max(shake,2);return}
- r.s+=u.speed*dt;
- const lap=Math.floor(r.s/P),pos=btPathPos(R,r.s);
- player.x=r.cx+pos.x;player.y=r.cy+pos.y;player.vx=0;player.vy=0;pushOut(player);
- r.dir=pos.dir;
- if(lap!==r.lap){r.lap=lap;r.lapHit=new Set(); // vuelta completa: nuevo golpe para todos
-  rings.push({x:player.x,y:player.y,t:0,max:0.45,r0:player.r,r1:120,col:'255,176,112',w:5});shake=Math.max(shake,6);sfxBbSlash(2)}
- if(pos.base!==r.base){r.base=pos.base;burst(player.x,player.y,'#ffffff',5);sfxBbHit(false)}
- for(const e of enemies){ // golpea a todo lo que toca: 1 vez por vuelta
-  if(r.lapHit.has(e)||!e.health.alive||e.exploded)continue;
-  const dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy);
-  if(d>player.r+e.r+u.reach)continue;
-  r.lapHit.add(e);btHit(b,e,u.dmg,dx,dy,u.push,0,false)}
- if(parts.length<120*Q.p&&Math.random()<dt*40)parts.push({x:player.x+(Math.random()-0.5)*14,y:player.y+(Math.random()-0.5)*14,vx:(Math.random()-0.5)*40,vy:-20-Math.random()*40,t:0.35,max:0.35,color:Math.random()<0.5?'#d7b08a':'#fff1dc',s:3+Math.random()*2});
- if(r.s>=u.laps*P){ // 4 vueltas completas: termina en home
-  U.ph='rec';U.t=0;stats.hits++;
-  rings.push({x:player.x,y:player.y,t:0,max:0.7,r0:player.r,r1:240,col:'255,241,220',w:8});
-  burst(player.x,player.y,'#fff1dc',10);shake=Math.max(shake,10);sfxBbWave()}
-}
-function btUltUpdate(dt,C){
- const b=player.bt,u=C.ult,U=b.ult;U.t+=dt;
- if(U.ph==='swing'){ // el bateador carga el batazo: tiembla la pantalla
-  shake=Math.max(shake,1+2*Math.min(1,U.t/u.swing));
-  if(U.t>=u.swing)btContact(b,u,U);
- }else if(U.ph==='run'){btRun(dt,u,U,b)}
- else if(U.t>=u.rec){U.ph='';U.t=0;U.run=null}
-}
-function updateBateador(dt){
- const b=player&&player.bt;if(!b)return;
- const C=CHARS.bateador,H0=C.bat,u=C.ult,U=b.ult;
- if(U.ball){U.ball.t+=dt;if(U.ball.t>=u.ballT)U.ball=null}
- for(let i=b.trails.length-1;i>=0;i--){const tr=b.trails[i];if(tr.done&&(tr.f+=dt)>=tr.max)b.trails.splice(i,1)}
- if(!player.health.alive)return;
- if(U.ph!==''){btUltUpdate(dt,C);return}
- player.speed=C.speed*(b.st==='windup'||b.st==='strike'?0.72:1); // pesada: avanza más lento mientras golpea
- if((b.st==='idle'||b.st==='recovery')&&U.charge>=u.max&&(keys.Space||keys.KeyQ||keys.ShiftLeft||keys.ShiftRight)){btStartUlt();return} // ulti: barra llena + Espacio / Q / Shift
- dt*=upAtkSpeed();
- if(b.st==='idle'){
-  b.ia+=(btIdleOff(b)-b.ia)*Math.min(1,dt*14);
-  if(b.k>0&&(b.comboT-=dt)<=0)b.k=0; // pasó mucho tiempo sin atacar: el combo vuelve al primer golpe
-  if(mouse.down)btBegin(b);
- }else if(b.st==='windup'){
-  const c=H0.sw[b.kind];b.t+=dt;b.center=player.ang;if(b.t>=c.windup)btStrike(b,c);
- }else if(b.st==='strike'){
-  const c=H0.sw[b.kind];b.t+=dt;btSwingStrike(b,c);
- }else{ // recovery: si mantienes el clic, el siguiente golpe sale sin esperar a que termine del todo
-  const c=H0.sw[b.kind];b.t+=dt;b.center+=angDiff(player.ang-b.center)*Math.min(1,dt*10);
-  if(mouse.down&&b.t>=c.recovery*0.5){b.ia=angDiff(btPose(b).a-player.ang);btBegin(b)}
-  else if(b.t>=c.recovery){b.st='idle';b.t=0;b.ia=btIdleOff(b)}
- }
-}
-
-// ---- Dibujo ----
-function btPose(b){ // ángulo del bate, desplazamiento a lo largo de su eje, brillo y si está "caliente"
- const C=CHARS.bateador,H0=C.bat,U=b.ult,t=performance.now()/1000;
- let a=player.ang+b.ia+Math.sin(t*2.2)*0.04,off=0,glow=0.9,hot=false;
- if(U.ph==='swing'){const p=Math.min(1,U.t/C.ult.swing);a=player.ang+1.9*(1-smooth(p))-1.1*smooth(p);glow=1+1.8*p;hot=p>0.5}
- else if(U.ph==='run'){a=(U.run?U.run.dir:player.ang)+1.25;glow=1.3} // al hombro mientras corre
- else if(U.ph==='rec'){const q=Math.min(1,U.t/C.ult.rec);a=player.ang-1.1*(1-smooth(q))+b.ia*smooth(q);glow=1+1.2*(1-q)}
- else if(b.st==='windup'){const c=H0.sw[b.kind],p=Math.min(1,b.t/c.windup),tgt=c.rest*(c.arc/2+(c.big?0.9:0.45));a=player.ang+b.wa+(tgt-b.wa)*smooth(p);off=c.big?-14*smooth(p):0}
- else if(b.st==='strike'){const c=H0.sw[b.kind];a=b.center+b.swPos;glow=c.big?2:1.5;hot=!!c.big;off=c.big?-6:0}
- else if(b.st==='recovery'){const c=H0.sw[b.kind],q=Math.min(1,b.t/c.recovery),h=c.arc/2,S=b.center-c.rest*(h+0.25),T=player.ang+btIdleOff(b);a=S+angDiff(T-S)*smooth(q)}
- return{a,off,glow,hot}}
-function btDrawTrail(tr){const t=tr.done?Math.max(0,1-tr.f/tr.max):1;if(t<=0)return;
- const lo=Math.min(tr.a0,tr.a1),hi=Math.max(tr.a0,tr.a1);if(hi-lo<0.01)return;
- ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
- ctx.strokeStyle='rgba(255,176,112,'+(0.5*t)+')';ctx.lineWidth=tr.big?10:6;
- ctx.beginPath();ctx.arc(tr.px,tr.py,tr.R,tr.c+lo,tr.c+hi);ctx.stroke();
- ctx.strokeStyle='rgba(255,255,255,'+(0.6*t)+')';ctx.lineWidth=2.5;
- ctx.beginPath();ctx.arc(tr.px,tr.py,tr.R,tr.c+hi-0.12,tr.c+hi);ctx.stroke();
- ctx.restore()}
-const BAT_IMG=new Image();BAT_IMG.src='assets/img_04.png'; // sprite del bate (mango a la izquierda, barril a la derecha)
-const BAT_SCALE=0.5; // tamaño del bate (1 = tamaño original)
-function drawBatBody(px,py,a,off,glow,hot){ // bate de aluminio: el mango queda cerca del jugador y el barril apunta hacia afuera
- const r0=player.r*0.55+off,r1=player.r+168*BAT_SCALE+off,ux=Math.cos(a),uy=Math.sin(a),Lb=r1-r0;
- ctx.save();ctx.lineCap='round';
- if(glow>1){ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(255,170,90,'+(0.22*glow)+')';ctx.lineWidth=(18+4*glow)*BAT_SCALE*1.3;ctx.beginPath();ctx.moveTo(px+ux*(r0+Lb*0.4),py+uy*(r0+Lb*0.4));ctx.lineTo(px+ux*r1,py+uy*r1);ctx.stroke();ctx.globalCompositeOperation='source-over'}
- if(BAT_IMG.complete&&BAT_IMG.naturalWidth){const h=Lb*BAT_IMG.naturalHeight/BAT_IMG.naturalWidth;ctx.translate(px+ux*r0,py+uy*r0);ctx.rotate(a);ctx.drawImage(BAT_IMG,0,-h/2,Lb,h)}
- else{ctx.strokeStyle='#2b2b2b';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(px+ux*r0,py+uy*r0);ctx.lineTo(px+ux*(r0+Lb*0.35),py+uy*(r0+Lb*0.35));ctx.stroke();ctx.strokeStyle='#c8c8c8';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(px+ux*(r0+Lb*0.35),py+uy*(r0+Lb*0.35));ctx.lineTo(px+ux*r1,py+uy*r1);ctx.stroke()}
- ctx.restore()}
-function drawBt(){const b=player.bt;if(!b)return;
- for(const tr of b.trails)btDrawTrail(tr);
- const P=btPose(b);drawBatBody(player.x,player.y,P.a,P.off,P.glow,P.hot)}
-function btDrawDiamond(r,R){const P=[[0,1],[1,0],[0,-1],[-1,0]].map(p=>[r.cx+p[0]*R,r.cy+p[1]*R]);
- ctx.save();ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);for(let i=1;i<4;i++)ctx.lineTo(P[i][0],P[i][1]);ctx.closePath();
- ctx.fillStyle='rgba(150,96,50,0.3)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.6)';ctx.lineWidth=3;ctx.stroke();
- for(let i=0;i<4;i++){const x=P[i][0],y=P[i][1],on=i===r.base;ctx.fillStyle=on?'#ffffff':'rgba(255,255,255,0.55)';ctx.beginPath();ctx.moveTo(x,y-11);ctx.lineTo(x+11,y);ctx.lineTo(x,y+11);ctx.lineTo(x-11,y);ctx.closePath();ctx.fill()}
- ctx.restore()}
-function btDrawBall(B,u){const p=Math.min(1,B.t/u.ballT);
- const h=260*Math.sin(Math.PI*p),d=40+560*easeOut(p),gx=B.x0+Math.cos(B.a)*d,gy=B.y0+Math.sin(B.a)*d;
- ctx.save();
- ctx.globalAlpha=0.35;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(gx,gy,7+h*0.02,4+h*0.01,0,0,7);ctx.fill(); // sombra en el suelo
- for(let k=1;k<=5;k++){const q=Math.max(0,p-k*0.035),dd=40+560*easeOut(q),hh=260*Math.sin(Math.PI*q);ctx.globalAlpha=0.35*(1-k/6);ctx.fillStyle='#fff1dc';ctx.beginPath();ctx.arc(B.x0+Math.cos(B.a)*dd,B.y0+Math.sin(B.a)*dd-hh,4,0,7);ctx.fill()}
- ctx.globalAlpha=1;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(gx,gy-h,6+h*0.03,0,7);ctx.fill();
- ctx.strokeStyle='#d8452a';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(gx,gy-h,6+h*0.03,0.6,2.4);ctx.stroke();
- ctx.restore()}
-function drawBtOver(){ // en el mundo: aura al cargar, diamante mientras corre y la pelota
- const b=player&&player.bt;if(!b)return;const U=b.ult,u=CHARS.bateador.ult;
- if(U.ph==='swing'){const p=Math.min(1,U.t/u.swing),R2=player.r*(2+1.6*p),pl=0.5+0.5*Math.sin(performance.now()/80);
-  ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(player.x,player.y,player.r*0.5,player.x,player.y,R2);g.addColorStop(0,'rgba(255,190,120,'+(0.28+0.12*pl)+')');g.addColorStop(1,'rgba(255,120,40,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(player.x,player.y,R2,0,7);ctx.fill();ctx.restore()}
- if(U.run&&(U.ph==='run'||U.ph==='rec'))btDrawDiamond(U.run,u.R);
- if(U.ball)btDrawBall(U.ball,u)}
-function drawBtHud(){
- const b=player.bt,C=CHARS.bateador,u=C.ult,U=b.ult,cx=W/2,cy=H-80;
- ctx.save(); // combo: tajo · tajo · batazo (el siguiente golpe brilla)
- for(let i=0;i<3;i++){const x=cx+(i-1)*24,next=i===b.k&&U.ph==='',done=i<b.k;
-  ctx.globalAlpha=next?1:done?0.75:0.4;ctx.fillStyle=next?'#ffe2b8':done?'#ffb070':'#4a3a30';
-  const big=i===2,w=big?20:14,hh=big?8:5;ctx.fillRect(x-w/2,cy-hh/2,w,hh)}
- ctx.restore();
- if(U.ph===''){drawChargeBar(u,U.charge);return}
- const r=U.run,frac=U.ph==='swing'?Math.min(1,U.t/u.swing):(U.ph==='run'&&r)?Math.min(1,r.s/(u.laps*4*Math.SQRT2*u.R)):1-Math.min(1,U.t/u.rec);
- const lap=r?Math.min(u.laps,r.lap+1):0;
- const text=U.ph==='swing'?'¡PREPARANDO EL BATAZO…':U.ph==='run'?(r&&r.walk<0.18?'¡A CORRER!':'VUELTA '+lap+' / '+u.laps):'¡ANOTADO!';
- drawUltBar(u.name,u.theme,true,(bx,by,bw,bh)=>{ctx.fillStyle='#2a3142';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=u.theme.fill;ctx.fillRect(bx,by,bw*frac,bh)},text,'#fff');
- if(U.ball){const t=U.ball.t,al=Math.min(1,(u.ballT-t)*2.5,t*5);
-  if(al>0){ctx.save();ctx.globalAlpha=al;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 54px system-ui';ctx.lineWidth=6;ctx.strokeStyle='rgba(40,16,0,0.85)';ctx.strokeText('¡HOME RUN!',W/2,H*0.28);ctx.fillStyle='#ffd39a';ctx.fillText('¡HOME RUN!',W/2,H*0.28);ctx.restore()}}
-}
-
 // ---- BARBABLANCA: naginata pesada (tajo · tajo · estocada) y ulti MAREJADA GEMELA (dos olas gigantes, una por cada lado) ----
 // Ataque básico: combo de 3 golpes que se repite mientras mantienes el clic: [0] tajo, [1] tajo en sentido contrario, [2] estocada larga hacia el frente que atraviesa a todos.
 // Ulti: carga el mar (1 s) y lanza 2 olas que cruzan TODA la pantalla (una desde cada borde). Los enemigos del centro reciben las dos.

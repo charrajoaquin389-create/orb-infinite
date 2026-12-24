@@ -1,12 +1,13 @@
 // ================= LIBRETA MORTAL (reliquia 'notebook') =================
 // Reliquia ACTIVA de la tienda. Al usarla (tecla G, o clic / toque en su icono del HUD) el juego se congela y aparece una pantalla
 // con las especies de enemigos que hay vivas en la ronda (SIN jefes). Elegís una y se eliminan TODOS los de esa especie.
-// Enfriamiento: LBK.cd segundos (1 min). Si cancelás con Esc no se gasta. Se reinicia en cada partida (reset() en js/01 → lbReset).
+// Se puede usar una vez cada LBK.waves oleadas (en la zona de pruebas, que no tiene oleadas, cada LBK.cd segundos). Si cancelás con Esc no se gasta. Se reinicia en cada partida (reset() en js/01 → lbReset).
 // Los enemigos mueren por el camino normal (puntos, XP, bajas, aura…): solo se les pone la vida a 0. Mitosis no se divide (e.noSplit, ver js/03).
 // Hooks: js/01 reset · js/02 teclas/clic/toque · js/03 (lbTick) · js/07 (HUD) · js/10 (ítem y cofres) · js/11 (bucle: pausa y dibujo).
-const LBK={cd:60,hud:{y:148,w:190}};
-let lb={cd:0,open:null,sel:0,t:0,mx:-1,my:-1};
-const lbReset=()=>{lb={cd:0,open:null,sel:0,t:0,mx:-1,my:-1}};
+const LBK={waves:3,cd:60,hud:{y:148,w:190}};
+let lb={cd:0,next:0,open:null,sel:0,t:0,mx:-1,my:-1};
+const lbReset=()=>{lb={cd:0,next:0,open:null,sel:0,t:0,mx:-1,my:-1}};
+const lbWait=()=>mode==='test'?Math.ceil(lb.cd):Math.max(0,lb.next-wave); // segundos (pruebas) u oleadas que faltan
 const lbSp=e=>e.k==='mitosisMini'?'mitosis':e.k; // las divisiones de Mitosis cuentan como Mitosis
 const LB_NAMES={aggro:'Agresivo',dodger:'Esquivador',static:'Muñeco',brood:'Cría',mspider:'Cría de araña'};
 const lbName=k=>{const b=typeof BES!=='undefined'?BES.find(x=>x.k===k&&x.tab===0):null;return b?b.n:(LB_NAMES[k]||k)};
@@ -16,7 +17,7 @@ function lbList(){const m=new Map();for(const e of enemies){if(!lbElig(e))contin
 function lbTick(dt){if(lb.cd>0)lb.cd=Math.max(0,lb.cd-dt)}
 function lbTry(){
  if(!relicOn('notebook')||scene!=='play'||paused||over||upOffer||lb.open||!player||!player.health.alive||cdFrozen())return;
- if(lb.cd>0){if(sfxOk('shopno',150))sfxTone(150,90,0.14,0.08,'square');return}
+ if(lbWait()>0){if(sfxOk('shopno',150))sfxTone(150,90,0.14,0.08,'square');return}
  const L=lbList();
  if(!L.length){banner={t:1.6,max:1.6,text:'LA LIBRETA NO ENCUENTRA ENEMIGOS',col:'#9aa3b8'};return}
  lb.open=L;lb.sel=0;lb.t=0;lb.mx=-1;mouse.down=false;for(const k in keys)keys[k]=false;tjReset();
@@ -25,7 +26,7 @@ function lbPick(i){
  if(!lb.open||i<0||i>=lb.open.length)return;const s=lb.open[i];let n=0;
  for(const e of enemies){if(!lbElig(e)||lbSp(e)!==s.k)continue;n++;e.noSplit=true;e.health.hp=0;
   rings.push({x:e.x,y:e.y,t:0,max:0.55,r0:e.r,r1:e.r+70,col:'180,107,255',w:5});burst(e.x,e.y,'#b46bff',10);burst(e.x,e.y,'#14101c',8)}
- lb.open=null;lb.cd=LBK.cd;shake=Math.max(shake,10);hitStop=Math.max(hitStop,0.1);flashT=Math.max(flashT,0.2);
+ lb.open=null;if(mode==='test')lb.cd=LBK.cd;else lb.next=wave+LBK.waves;shake=Math.max(shake,10);hitStop=Math.max(hitStop,0.1);flashT=Math.max(flashT,0.2);
  banner={t:2.2,max:2.2,text:'LIBRETA MORTAL · '+s.n.toUpperCase()+' ×'+n,col:'#b46bff'};
  if(sfxOk('lbkill',100)){sfxTone(520,60,0.5,0.07,'sawtooth');sfxTone(1200,300,0.3,0.04,'triangle',0.05)}}
 // ---- pantalla de elección ----
@@ -68,13 +69,13 @@ const LB_HUD=()=>({x:cfg.touch?64:14,y:LBK.hud.y,w:LBK.hud.w,h:26});
 const lbHudHit=(x,y)=>{if(!relicOn('notebook')||scene!=='play'||!player)return false;const r=LB_HUD();return x>=r.x-8&&x<=r.x+r.w+8&&y>=r.y-6&&y<=r.y+r.h+6};
 function lbHudClick(){if(lbHudHit(mouse.x,mouse.y)){lbTry();return true}return false}
 function drawLbHud(){
- if(!relicOn('notebook')||!player||scene!=='play')return;const r=LB_HUD(),rdy=lb.cd<=0;
+ if(!relicOn('notebook')||!player||scene!=='play')return;const r=LB_HUD(),w=lbWait(),rdy=w<=0;
  ctx.save();ctx.fillStyle='rgba(10,12,18,.6)';ctx.beginPath();ctx.roundRect(r.x-6,r.y-3,r.w,r.h,8);ctx.fill();
  if(rdy){ctx.strokeStyle='rgba(180,107,255,'+(0.45+0.25*Math.sin(performance.now()/260))+')';ctx.lineWidth=1.5;ctx.stroke()}
  ctx.globalAlpha=rdy?1:0.55;drawLibretaIcon(r.x+14,r.y+10,22,0);ctx.globalAlpha=1;
  ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='bold 12px system-ui';
- ctx.fillStyle=rdy?'#d9b8ff':'#9aa3b8';ctx.fillText(rdy?(cfg.touch?'Libreta lista · tocá':'Libreta lista · [G]'):'Libreta · '+Math.ceil(lb.cd)+' s',r.x+34,r.y+11);
- if(!rdy){ctx.fillStyle='rgba(180,107,255,.75)';ctx.fillRect(r.x-2,r.y+20,(r.w-8)*(1-lb.cd/LBK.cd),2)}
+ ctx.fillStyle=rdy?'#d9b8ff':'#9aa3b8';ctx.fillText(rdy?(cfg.touch?'Libreta lista · tocá':'Libreta lista · [G]'):'Libreta · '+w+(mode==='test'?' s':w===1?' oleada':' oleadas'),r.x+34,r.y+11);
+ if(!rdy){ctx.fillStyle='rgba(180,107,255,.75)';ctx.fillRect(r.x-2,r.y+20,(r.w-8)*(1-w/(mode==='test'?LBK.cd:LBK.waves)),2)}
  ctx.restore()}
 // ---- icono (se dibuja con código, sin imagen) ----
 function drawLibretaIcon(cx,cy,s,t){

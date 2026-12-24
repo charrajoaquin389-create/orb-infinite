@@ -225,7 +225,7 @@ function colWin(){
 }
 function colTick(dt){
  if(colPortal){colPortal.t+=dt;
-  const busy=kiZone()||cabLock()||mzLock()||mzAir()||btLock()||sjLock(); // en medio de una ulti con movimiento no se cruza
+  const busy=kiZone()||cabLock()||mzLock()||mzAir()||sjLock(); // en medio de una ulti con movimiento no se cruza
   const d=Math.hypot(player.x-colPortal.x,player.y-colPortal.y);if(d>55)colPortal.armed=true; // si nace encima tuyo, primero hay que salir
   if(colPortal.armed&&colPortal.t>0.7&&!busy&&d<30){colPortal.kind==='in'?colEnter():colExit();return}
  }

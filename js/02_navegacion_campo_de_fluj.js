@@ -316,7 +316,7 @@ addEventListener('keydown',e=>{
  if(lb.open){lbKey(e);return}
  if(e.code==='KeyG'&&!e.repeat){lbTry();return}
  const swap=id=>{if(!heroOwned(id))return; /* personaje bloqueado (js/31): no se puede cambiar a él */ if(mode==='test'){const ens=enemies,px=player.x,py=player.y;reset(id);enemies=ens;player.x=px;player.y=py}else reset(id)};
- if(i>=0&&mode!=='test'&&!player.cb&&!player.sw&&!player.or&&!player.mz&&!player.ra&&!player.wr&&!player.sv&&!player.ch&&!player.rp&&!player.un&&!player.bt&&!player.su&&!player.sj&&!player.st&&!player.ki)swap(KEYS[i]); // (rp = Reaper: usa 1 y 2 como habilidades; si un personaje nuevo usa los dígitos, agrégalo a esta lista) en la zona de pruebas los dígitos ya no cambian de personaje (1 y 2 son habilidades; 5-8 crean enemigos): usa N
+ if(i>=0&&mode!=='test'&&!player.cb&&!player.sw&&!player.or&&!player.mz&&!player.ra&&!player.wr&&!player.sv&&!player.ch&&!player.rp&&!player.un&&!player.su&&!player.sj&&!player.st&&!player.ki)swap(KEYS[i]); // (rp = Reaper: usa 1 y 2 como habilidades; si un personaje nuevo usa los dígitos, agrégalo a esta lista) en la zona de pruebas los dígitos ya no cambian de personaje (1 y 2 son habilidades; 5-8 crean enemigos): usa N
  if(e.code==='KeyN')swap(heroNext(charId)); // siguiente héroe DESBLOQUEADO (js/31)
  if(e.code==='KeyR'||(over&&overT>0.8&&e.code==='Enter'))reset();
  if(e.code==='Escape'){if(over){selected=charId;setScene('menu')}else setPause(true)}
@@ -363,7 +363,7 @@ function updStick(isMove,x,y){const R=stickR(isMove);
  else{const s=stickMove(tj.abx,tj.aby,x,y,R);tj.am=s.m;if(s.m>0.12){tj.dx=s.nx;tj.dy=s.ny}tj.akx=s.kx;tj.aky=s.ky}}
  function ultFrac(){const p=player,c=CHARS[charId];if(c.noUlt)return 0;let ch=0,mx=100;
  if(p.sw){ch=p.sw.ult.charge;mx=c.melee.ult.max}else if(p.ul){ch=p.ul.charge;mx=c.ult.max}
- else{const o=p.fi||p.jo||p.st||p.sk||p.ki||p.cb||p.or||p.mz||p.ra||p.wr||p.sv||p.rp||p.bb||p.bt||p.su||p.sj||p.un||p.ext;if(o){ch=o.ult.charge;mx=c.ult.max}}
+ else{const o=p.fi||p.jo||p.st||p.sk||p.ki||p.cb||p.or||p.mz||p.ra||p.wr||p.sv||p.rp||p.bb||p.su||p.sj||p.un||p.ext;if(o){ch=o.ult.charge;mx=c.ult.max}}
  return Math.max(0,Math.min(1,ch/mx))}
 addEventListener('touchstart',e=>{
  e.preventDefault();
@@ -754,7 +754,7 @@ function drawMortarTube(e){const a=Math.atan2(player.y-e.y,player.x-e.x);ctx.sav
 // ---- ENEMIGOS NUEVOS (v80): ECO · PARÁSITO DE ULTI · BOTIQUÍN TRAMPA (Mímico) ----
 // =====================================================================================================================
 const spPct=(n,mx)=>Math.max(1,Math.round(n/mx*100));
-function ultRef(){const p=player;if(!p)return null;if(p.ul)return p.ul;for(const k of['fi','st','ki','or','cb','mz','ra','wr','sv','sk','jo','sw','rp','bb','bt','un'])if(p[k]&&p[k].ult)return p[k].ult;return null} // objeto {charge} de la ulti del héroe actual (cada héroe la guarda en un sitio distinto)
+function ultRef(){const p=player;if(!p)return null;if(p.ul)return p.ul;for(const k of['fi','st','ki','or','cb','mz','ra','wr','sv','sk','jo','sw','rp','bb','un'])if(p[k]&&p[k].ult)return p[k].ult;return null} // objeto {charge} de la ulti del héroe actual (cada héroe la guarda en un sitio distinto)
 function ultMax(){const c=CHARS[charId];return(c.ult&&c.ult.max)||(c.melee&&c.melee.ult&&c.melee.ult.max)||100}
 function sfxLeech(){if(!sfxOk('leech',120))return;sfxTone(620,160,0.16,0.09,'sawtooth');sfxHiss('bandpass',1800,600,0.1,0.08,2)}
 function sfxEcho(){if(!sfxOk('echo',200))return;sfxTone(330,330,0.28,0.06,'sine');sfxTone(334,334,0.28,0.05,'sine',0.02);sfxTone(660,990,0.3,0.04,'triangle',0.05)}

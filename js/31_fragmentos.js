@@ -35,7 +35,6 @@ const fragOut=x=>{x=Math.max(0,Math.min(1,x));return 1-(1-x)*(1-x)*(1-x)};      
 //  · Supervivencia: vida, velocidad y defensas propias.
 const FRAG_SC={
  pulse:[2,3,2,1],       // Emilia: 100 HP, picos de hielo + compañero; ulti sin daño pero congela
- bateador:[2,3,2,4],    // golpes lentos (~18 dps), 140 HP y el más rápido; Home Run empuja mucho
  storm:[3,3,3,2],       // 2 rayos autoapuntados que aturden; nube de tormenta; 110 HP
  osario:[2,4,3,2],      // dps bajo pero rayos anchos que atraviesan; Juicio Óseo (90 + 56 dps, rango 1100)
  maz:[2,4,2,5],         // Megaknight: 12 de daño/s, 160 HP; Salto Titán 90 en área + aturde

@@ -10,8 +10,8 @@ const CHARS={
  blast:{name:'Vendetta',color:'#e8213a',hp:150,speed:200,w:{dmg:15,rate:1.3,speed:0,range:114,pellets:1,spread:0,r:0},
   melee:{wave:{n:3,rech:4,dmg:25,speed:600,range:720,R:78,A:0.85,T:9},dmg:15,windup:0.36,strike:0.12,recovery:0.3,as:1.15,arc:Math.PI/2,len:136,fx:{max:5,perHit:0.5,grace:1,decay:1.2,spd:0.12},
   ult:{name:'HOJA DE LA RETRIBUCIÓN',max:100,perHit:5,arc:Math.PI*160/180,scale:[2,4,6],dmg:[41,63,104],back:1.0,inT:0.35,charge:1.2,auto:1.5,strike:0.2,rec:0.35,outT:0.3,theme:{fill:'#d11a2a',hot:['#ff2a3d','#ff9aa5'],name:'#ff6b7a',textFull:'#2a0008'}}}},
- itadori:{name:'Itadori',color:'#ff7eb6',hp:130,speed:240,w:{dmg:10,rate:3,speed:0,range:76,pellets:1,spread:0,r:0},
-  fist:{dmg:11,rate:3.5,dur:0.14,rest:{f:20,l:15},reach:42,hr:13,hitEnd:0.6,pop:{delay:0.15,dmg:6}},
+ itadori:{name:'Itadori',color:'#ff7eb6',hp:130,speed:240,w:{dmg:9,rate:3,speed:0,range:76,pellets:1,spread:0,r:0},
+  fist:{dmg:9,rate:3.5,dur:0.14,rest:{f:20,l:15},reach:42,hr:13,hitEnd:0.6,pop:{delay:0.15,dmg:4}},
   ult:{name:'DESTELLO NEGRO',max:100,perHit:4,prep:0.9,slow:0.08,beat:[1.1,0.9,0.7],win:[0.16,0.12,0.08],perfect:[60,150,375],miss:[18,30,45],lunge:130,strike:0.16,rec:0.3,hr:34,reachMul:1.9,ring:150,zoneT:6,zoneAtk:1.6,zoneCharge:0.5,
    theme:{fill:'#8c1030',hot:['#ff2d4d','#ff9aaa'],name:'#ff6b86',textFull:'#1a0008'}}},
  jotaro:{name:'Jotaro',color:'#7a5cff',hp:140,speed:225,w:{dmg:4,rate:8,speed:0,range:100,pellets:1,spread:0,r:0},
@@ -21,12 +21,12 @@ const CHARS={
  storm:{name:'Mago eléctrico',color:'#35d9f0',hp:110,speed:225,st:true,w:{dmg:8,rate:1.725,speed:0,range:380,pellets:2,spread:0,r:0},
   ray:{dmg:8,bonus:12.8,rate:1.450,range:380,cone:0.8,spread:0.14,grow:0.16,linger:0.14,stun:0.22,hand:15},
   ult:{name:'CLIMA TEMPESTUOSO',max:100,perHit:2.5,scale:8,dur:7,slow:0.2,throw:150,throwT:0.5,drift:40,tick:0.35,strikes:2,dmg:14,theme:{fill:'#2f8bff',hot:['#e0f2ff','#6fb8ff'],name:'#9fd4ff',textFull:'#031a33'}}},
- osario:{name:'Osario',color:'#7b8fb5',hp:120,speed:225,sk:true,w:{dmg:11,rate:1/1.5,speed:0,range:560,pellets:2,spread:0,r:0},
-  beam:{dmg:11,period:1.5,charge:0.5,range:560,w:31.5,sr:15.75,grow:0.1,hold:0.22,vanish:0.3},
+ osario:{name:'Osario',color:'#7b8fb5',hp:120,speed:225,sk:true,w:{dmg:11,rate:1/1.1,speed:0,range:560,pellets:2,spread:0,r:0},
+  beam:{dmg:11,period:1.1,charge:0.5,range:560,w:31.5,sr:15.75,grow:0.1,hold:0.22,vanish:0.3},
   ult:{name:'JUICIO ÓSEO',max:100,perHit:4,charge:3,lock:0.4,turn:5,R:60,w:120,range:1100,dmg:90,tickDmg:14,tick:0.25,grow:0.12,hold:0.9,vanish:0.45,back:170,
    theme:{fill:'#2f8bff',hot:['#e0f2ff','#6fb8ff'],name:'#9fd4ff',textFull:'#031a33'}}},
- orion:{name:'Orion',color:'#46e0b8',hp:125,speed:225,or:true,w:{dmg:3,rate:5,speed:0,range:270,pellets:1,spread:0,r:0},
-  drain:{dmg:3,boss:4.5,rate:5,range:270,cone:0.55,heal:0.01/1.5,ult:0.11725/1.5}, // daño +50% (3 / jefes 4.5); heal y carga de ulti se dividen por 1.5 porque escalan con el daño: curación y carga POR GOLPE quedan exactamente igual que antes
+ orion:{name:'Orion',color:'#46e0b8',hp:125,speed:225,or:true,w:{dmg:4,rate:5,speed:0,range:270,pellets:1,spread:0,r:0},
+  drain:{dmg:4,boss:6,rate:5,range:270,cone:0.55,heal:0.04,ult:0.11725/2}, // daño 4 / jefes 6 · heal: vida por punto de daño (4%) · la carga de ulti POR GOLPE queda igual que antes
   smoke:{dur:3,cd:11,speed:1.35},
   ult:{name:'AGUJERO NEGRO',max:100,dur:5,tick:0.25,dmg:8,pullR:400,pull:300,scale:2.6,heal:0,push:760,pushT:0.45,slow:0.55,
    theme:{fill:'#ff9a4d',hot:['#fff2e0','#ffb877'],name:'#ffd2a0',textFull:'#2a1200'}}},
@@ -37,11 +37,11 @@ const CHARS={
  cab:{name:'Caballerito',color:'#9a8fd6',hp:120,speed:228,cb:true,w:{dmg:7,rate:4.5,speed:0,range:84,pellets:1,spread:0,r:0},
   nail:{dmg:7,windup:0.03,strike:0.09,recovery:0.1,arc:Math.PI*0.5,len:64,soul:11,ult:4,push:16},
   heal:{cost:100,frac:0.25,dur:1.5,vuln:1.5},
-  shade:{cost:33,dmg:32,speed:620,range:640,r:22,cd:0.35,push:45,ult:2},
+  shade:{cost:55,dmg:32,speed:620,range:640,r:22,cd:0.35,push:45,ult:2},
   ult:{name:'ALMA SÚBITA',max:100,perHit:4,charge:0.6,dur:0.55,radius:340,dmg:45,push:260,
    theme:{fill:'#6a5acd',hot:['#efe9ff','#a99be8'],name:'#cfc4f5',textFull:'#100a24'}}},
- maz:{name:'MEGAKNIGHT',color:'#c98a3a',hp:160,speed:205,maz:true,w:{dmg:12,rate:1,speed:0,range:90,pellets:1,spread:0,r:0},
-  mace:{dmg:12,rate:1,reach:62,side:26,R:80,push:46,ult:2.5,wu:0.24,sl:0.08,hold:0.07,rec:0.2},
+ maz:{name:'MEGAKNIGHT',color:'#c98a3a',hp:160,speed:205,maz:true,w:{dmg:12,rate:1.25,speed:0,range:90,pellets:1,spread:0,r:0},
+  mace:{dmg:12,rate:1.25,reach:62,side:26,R:80,push:46,ult:2.5,wu:0.24,sl:0.08,hold:0.07,rec:0.2},
   fury:{name:'Furia',dur:5,cd:10,rate:1.3},
   ult:{name:'SALTO TITÁN',max:100,up:0.4,air:0.6,down:0.26,R:190,dmg:90,push:240,stun:0.9,rec:0.45,
    theme:{fill:'#d9892b',hot:['#fff0d0','#ffc266'],name:'#ffd9a0',textFull:'#2a1500'}}},
@@ -83,14 +83,6 @@ const CHARS={
    stab:{dmg:24,windup:0.17,strike:0.12,recovery:0.34,len:220,w:30,push:70,ult:5,lunge:240}}, // estocada hacia el frente: atraviesa a todos los enemigos en línea
   ult:{name:'MAREJADA GEMELA',max:100,cast:1,surge:1.75,rec:0.35,dmg:130,thick:380,knock:170,stun:0.7,slow:0.35, // cast: el mar se levanta · surge: las olas cruzan la pantalla · dmg: por ola (el centro recibe las dos) · thick: grosor de cada ola · slow: velocidad al cargar
    theme:{fill:'#2a9fd8',hot:['#e9f9ff','#6fd0ff'],name:'#a9e4ff',textFull:'#04202e'}}},
- bateador:{name:'Bateador',color:'#e8833a',hp:140,speed:275,bt:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:0,spread:0,r:0},
-  bat:{reset:0.7, // reset: segundos sin atacar tras los que el combo vuelve al primer golpe
-   sw:[{dmg:11,windup:0.14,strike:0.22,recovery:0.24,arc:2.3,len:66,push:22,ult:3,rest:1}, // [0] tajo (lento: ~0.6 s por golpe)
-       {dmg:11,windup:0.14,strike:0.22,recovery:0.24,arc:2.3,len:66,push:22,ult:3,rest:-1}, // [1] tajo en sentido contrario
-       {dmg:26,windup:0.45,strike:0.30,recovery:0.75,arc:3.1,len:86,push:160,ult:6,rest:1,big:true}]}, // [2] batazo fuerte: arco más ancho, más alcance y empuja fuerte (~1.2 s)
-  ult:{name:'HOME RUN',max:100,swing:0.32,rec:0.35,ballT:1.4,R:200,laps:4,speed:1000,reach:67,dmg:30,push:20,
-   hr:{dmg:60,push:200,reach:130,arc:1.7}, // batazo de contacto: frente del bateador
-   theme:{fill:'#e8833a',hot:['#fff1dc','#ffb070'],name:'#ffc38a',textFull:'#2a1200'}}},
  undyne:{name:'Undyne',color:'#227359',hp:125,speed:235,un:true,w:{dmg:11,rate:1.7,speed:980,range:620,pellets:1,spread:0,r:9},
   spear:{dmgMin:10,dmgMax:12,rate:1.7,speed:980,range:620,r:9,pierce:2,perHit:3.2, // Lanza acuática · dmg 10–12 · rate: lanzas por segundo · range: alcance medio-largo (px) · pierce: enemigos EXTRA que atraviesa tras el primero (golpea hasta 1+pierce) · perHit: carga de ulti por impacto
    ramp:{add:0.14,max:5,grace:2.2}}, // si aciertas varias veces seguidas al MISMO enemigo, la siguiente lanza vuela +14% más rápido por acierto (máx. 5 aciertos = +70%) · grace: segundos sin acertar tras los que se pierde la racha
@@ -99,8 +91,8 @@ const CHARS={
   cage:{cd:10,n:13,open:1.4,R0:200,R1:62,appear:0.5,close:2.6,hold:0.9,fade:0.3,dmg:14,push:70,tick:0.5,hitW:12,range:900}, // [2] Jaula de Tridentes · n: tridentes · open: hueco del círculo (rad) · R0/R1: radio inicial/final · appear: s que tardan en aparecer (sin daño) · close: s que tardan en cerrarse · hold/fade: s que se quedan y se desvanecen · dmg/push: daño y empujón al cruzarlas · tick: s entre golpes al mismo enemigo
   ult:{name:'DETERMINACIÓN ABSOLUTA · JUICIO DE LAS LANZAS',max:100,inv:3,cast:0.8,R:340,slowCast:0,dur:4,slow:0.8,every:0.12,dmg:16,speed:680,turn:4.5,hitR:14,lagMin:0.4,lagMax:0.7,appear:0.28,life:1.5, // inv: segundos de INVULNERABILIDAD al activar la ulti · cast: preparación (marca) · R: radio del círculo · dur: duración del Juicio · slow: velocidad de Undyne en el Juicio · every: s entre lanzas · dmg: por lanza · speed/turn: velocidad y giro máx. (rad/s) de las lanzas · lagMin/lagMax: antigüedad (s) de lo que saben del enemigo: apuntan a donde estaría si hubiera seguido igual desde entonces, así que cambiar de dirección las esquiva · appear: s que flotan antes de salir · life: s de vuelo máx.
    theme:{fill:'#2ea36f',hot:['#d8ffe9','#6dffb0'],name:'#9dffc9',textFull:'#04221a'}}},
- sukuna:{name:'Sukuna',color:'#c0283c',hp:130,speed:255,su:true,w:{dmg:14,rate:0,speed:0,range:0,pellets:0,spread:0,r:0},
-  cut:{dmg:14,rate:3.4,range:620,len:170,w:16,warn:0.09,fade:0.22,push:0,ult:0.3}, // Desmantelar · dmg: por corte · rate: cortes por segundo (mantén el clic) · range: alcance máx. desde Sukuna (px) · len/w: largo y grosor del corte · warn: s de aviso antes de cortar · fade: s que se queda el destello · push: empujón · ult: carga de ulti por enemigo cortado
+ sukuna:{name:'Sukuna',color:'#c0283c',hp:130,speed:255,su:true,w:{dmg:11,rate:0,speed:0,range:0,pellets:0,spread:0,r:0},
+  cut:{dmg:11,rate:3.4,range:620,len:170,w:16,warn:0.09,fade:0.22,push:0,ult:0.3}, // Desmantelar · dmg: por corte · rate: cortes por segundo (mantén el clic) · range: alcance máx. desde Sukuna (px) · len/w: largo y grosor del corte · warn: s de aviso antes de cortar · fade: s que se queda el destello · push: empujón · ult: carga de ulti por enemigo cortado
   passive:{name:'Santuario de la masacre',every:5,max:3,dmgMul:1.3,heal:0.15}, // every: impactos por marca · max: marcas · dmgMul: daño de la siguiente habilidad ofensiva ([1] o ulti) con las marcas llenas (se gastan) · heal: fracción de vida máx. al matar a un enemigo marcado (marcado = golpeado por una habilidad potenciada)
   big:{name:'Corte Mayor',cd:6,dmg:70,len:420,w:46,range:620,warn:0.4,fade:0.45,push:0,ult:0}, // [1] Corte Mayor · cd: enfriamiento (s) · dmg/len/w: daño, largo y grosor · warn: s de aviso (más lento que el básico) · ult: carga de ulti por enemigo
   ult:{name:'FUGA',max:100,cast:2.4,worldSlow:1,lock:0.35,turn:6,slow:0.3,len:1120,w:160,headLen:300,headW:460,speed:1050,maxDist:2600,dmg:450,push:260,rec:0.5, // worldSlow: velocidad del tiempo del mundo mientras se carga la flecha (1 = normal, 0.25 = cámara lenta) · cast: s que tarda en formarse (la ulti ya no usa video) · lock: s finales con la dirección ya fija · slow: velocidad al cargar · len/w: largo y grosor de la flecha · headLen/headW: punta · speed: px/s · maxDist: recorrido máx. · dmg: daño único a cada enemigo que arrasa · push: empuje
@@ -123,7 +115,7 @@ const CHARS={
  CHARS.tahur={name:'Gambito',color:'#1fb574',hp:110,speed:240,th:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
   card:{every:0.18,reload:1.1,speed:850,range:900,r:9,dmg:14,boom:12,R:60},
   ult:{name:'ESCALERA REAL',max:180,perHit:8,n:24,deal:1.8,hold:0.4,ring:75,every:0.045,theme:{fill:'#1fb574',hot:['#e9fff4','#7dffc0'],name:'#a8f5d0',textFull:'#032016'}}};
- const KEYS=['pulse','blast','itadori','jotaro','storm','osario','killua','cab','orion','maz','ramattra','ram','steve','maki','choso','reaper','barbablanca','undyne','bateador','sukuna','sanji','prisma','tahur'];
+ const KEYS=['pulse','blast','itadori','jotaro','storm','osario','killua','cab','orion','maz','ramattra','ram','steve','maki','choso','reaper','barbablanca','undyne','sukuna','sanji','prisma','tahur'];
 // ---- Maki: DESPERTAR. Tras la animación de su ulti recibe un buff permanente (hasta que acabe la partida) y cambia de arma ----
 const MAKI_AW={hp:1.6,dmg:1.5,red:0.8,spd:1.25,regen:0.01}; // vida máx. x1.6 (y se cura por completo), daño x1.5, daño recibido -20%, movimiento +25%, regenera 1% de la vida máx. por segundo
 const MAKI_AW_MELEE=Object.assign({},CHARS.maki.melee,{dmg:16,as:1.45,arc:1.7,len:162}); // arma nueva: tajo 12→16 (x1.5 con el buff = x2 en total), +34% de velocidad de ataque, arco más ancho y más alcance
@@ -208,22 +200,22 @@ const keys={},mouse={x:W/2,y:H/2,down:false},cam={x:0,y:0};
 // Cartas de golpe (valores de ajuste): Combo letal, Fragmentación, Ejecución, Impacto expansivo, Cazador de élites y Sobrecarga
 const UPC_HITS=5,UPC_STEP=0.03,UPC_MAX=5; // Combo letal: +3% cada 5 golpes al mismo enemigo, hasta +15% (5 escalones)
 const UPF_KILLS=5,UPF_DMG=0.4,UP_PROJ=['pulse','ramattra','ram','steve']; // Fragmentación: cada 5 bajas, el próximo proyectil se parte en 3 (40% del daño); solo la ofrecen los personajes con proyectiles
-const UPE_MUL=1.2; // Ejecución: +20% a enemigos normales con <20% de vida
+const UP_REACH=['blast','itadori','jotaro','cab','maz','steve','maki','barbablanca','sukuna','sanji']; // Alcance sobrenatural: solo los que usan upMeleeReach
+const UPE_MUL=1.2; // Ejecución: +20% a enemigos normales con <35% de vida
 const UPS_EVERY=8,UPS_R=95,UPS_DMG=0.5; // Impacto expansivo: cada 8.º golpe, onda de 95 px con el 50% del daño
 const UPH_MUL=1.12,UPH_NRM=0.95; // Cazador de élites: +12% a especiales y jefes, -5% a normales
 const OVC_CD=10,OVC_MUL=2.5; // Sobrecarga: cada 10 s el siguiente ataque hace x2.5 (+150%)
-const UPT_PCT=0.2; // Reliquia «Anillo de espinas» (tienda): el enemigo que te toca recibe el 20% de tu daño base (sin cartas ni buffs)
+const UPT_PCT=1,UPT_MIN=10; // Reliquia «Anillo de espinas» (tienda): el enemigo que te toca recibe el 100% de tu daño base, mínimo 10 (sin cartas ni buffs)
 function upBaseDmg(){ // daño base = el golpe del ataque principal del personaje (algunos guardan su daño fuera de w.dmg)
  const c=CHARS[charId];if(!c)return 0;
  if(c.wind)return c.wind.smallDmg; // Ram
  if(c.hal)return c.hal.slash.dmg; // Barbablanca
- if(c.bat)return c.bat.sw[0].dmg; // Bateador
  if(charId==='ramattra')return c.titan.dmg; // el bastón hace 0.7 por proyectil (cadencia altísima): se usa el golpe de la Forma Titán
  return c.w?c.w.dmg:0;
 }
 function upThorns(src){ // llamada desde hurtPlayer cuando un enemigo cuerpo a cuerpo te hace daño
  if(!relicOn('thorns')||!src||!src.health||!src.health.alive||src.exploded)return;
- const v=upBaseDmg()*UPT_PCT;if(v<=0)return;
+ const v=Math.max(UPT_MIN,upBaseDmg()*UPT_PCT);
  UP.nc++;let d=0;try{d=src.health.damage(v)}finally{UP.nc--} // no activa Combo letal, Sobrecarga, etc.
  rings.push({x:player.x,y:player.y,t:0,max:0.22,r0:player.r+4,r1:player.r+24,col:'170,205,190',w:3});
  if(d>0){addDmg(src.x,src.y,d,'#a8e0c4');burst(src.x,src.y,'#b7d6c8',4)}
@@ -240,19 +232,19 @@ const UPDEF=[
  {id:'red',rar:'c',ico:'🛡️',name:'Piel de hierro',desc:'Recibes un 12% menos de daño.',col:'#7cc4ff',mx:4,fx(){UP.red*=0.88}},
  {id:'medic',rar:'c',ico:'💊',name:'Botiquín',desc:'Curas el 50% de tu vida máxima ahora mismo.',col:'#ffd166',mx:99,fx(){const h=player.health;h.heal(h.max*0.5)}},
  {id:'regen',rar:'r',ico:'🌿',name:'Regeneración',desc:'Recuperas un 1% de tu vida máxima cada 3 segundos.',col:'#8be36b',mx:5,fx(){UP.regen+=0.01/3}},
- {id:'vamp',rar:'r',ico:'🩸',name:'Sed de sangre',desc:'Recuperas un 3% del daño que infliges.',col:'#e0457b',mx:5,fx(){UP.vamp+=0.03}},
+ {id:'vamp',rar:'r',ico:'🩸',name:'Sed de sangre',desc:'Recuperas un 1,5% del daño que infliges.',col:'#e0457b',mx:5,fx(){UP.vamp+=0.015}},
  {id:'weak',rar:'e',ico:'🎯',name:'Punto débil',desc:'Infliges un 25% más de daño a enemigos con más del 80% de su vida.',col:'#ff9f45',mx:1,fx(){UP.weak=1.25}},
  {id:'rev',rar:'e',ico:'✨',name:'Segundo aliento',desc:'Si recibes un golpe mortal, sobrevives con el 40% de vida (un solo uso).',col:'#ffe27a',mx:1,ok(){return UP.rev===0},fx(){UP.rev=1}},
  {id:'orb',rar:'l',ico:'🌀',name:'Núcleo voraz',desc:'Los enemigos derrotados tienen un 15% de probabilidad de generar una esfera que atrae a los enemigos cercanos antes de desaparecer.',col:'#b46bff',mx:3,fx(){UP.orb+=0.15}},
  {id:'combo',rar:'r',ico:'⛓️',name:'Combo letal',desc:'Cada 5 golpes consecutivos al mismo enemigo aumenta un 3% el daño contra él, hasta un 15%. Se reinicia al cambiar de objetivo.',col:'#ff7b54',mx:1,fx(){UP.hm=1;UP.cl={h:null,n:0}}},
  {id:'frag',rar:'e',ico:'💥',name:'Fragmentación',desc:'Cada 5 enemigos eliminados, el próximo proyectil se divide en 3 al impactar. Los fragmentos hacen un 40% del daño.',col:'#ffc14d',mx:1,ok(){return !UP.n.frag&&UP_PROJ.includes(charId)},fx(){UP.fk=0;UP.fg=false}},
- {id:'exec',rar:'c',ico:'☠️',name:'Ejecución',desc:'Infliges un 20% más de daño a enemigos normales con menos del 20% de vida. No afecta a jefes.',col:'#e04a5a',mx:1,fx(){UP.hm=1}},
+ {id:'exec',rar:'c',ico:'☠️',name:'Ejecución',desc:'Infliges un 20% más de daño a enemigos normales con menos del 35% de vida. No afecta a jefes.',col:'#e04a5a',mx:1,fx(){UP.hm=1}},
  {id:'shock',rar:'e',ico:'🌊',name:'Impacto expansivo',desc:'Cada 8.º golpe genera una pequeña onda de choque alrededor del objetivo.',col:'#4dd0e1',mx:1,fx(){UP.hm=1;UP.bc=0}},
  {id:'hunt',rar:'r',ico:'🏹',name:'Cazador de élites',desc:'Infliges un 12% más de daño a enemigos especiales y jefes, pero un 5% menos a enemigos normales.',col:'#9ccc65',mx:1,fx(){UP.hm=1}},
  {id:'over',rar:'r',ico:'⚡',name:'Sobrecarga',desc:'Cada 10 segundos, tu siguiente ataque inflige daño adicional (+150%). Si no golpea a nadie, se pierde la carga.',col:'#ffe45c',mx:1,fx(){UP.hm=1;const o=UP.oc;o.st='cd';o.t=OVC_CD;o.kind='';o.pend=0;o.hit=false}},
  {id:'sat',rar:'r',ico:'🪐',name:'Satélites',desc:'Dos pequeñas esferas orbitan a tu alrededor e infligen daño al tocar enemigos.',col:'#9deaff',mx:1,fx(){UP.hm=1;UP.satA=0;UP.satellites=[{a:0,hit:new Map()},{a:Math.PI,hit:new Map()}]}},
  {id:'fight',rar:'r',ico:'🥊',name:'Sed de combate',desc:'Golpear repetidamente al mismo jefe aumenta el daño contra él un 3% por golpe, hasta 18%. Se reinicia tras 3 s sin atacarlo.',col:'#ff8c69',mx:1,fx(){UP.hm=1;UP.fight={target:null,stacks:0,t:0}}},
- {id:'reach',rar:'r',ico:'🗡️',name:'Alcance sobrenatural',desc:'Tus ataques cuerpo a cuerpo tienen un 16% más de alcance.',col:'#d6a8ff',mx:1,fx(){}},
+ {id:'reach',rar:'r',ico:'🗡️',name:'Alcance sobrenatural',desc:'Tus ataques cuerpo a cuerpo tienen un 16% más de alcance.',col:'#d6a8ff',mx:1,ok(){return !UP.n.reach&&UP_REACH.includes(charId)},fx(){}},
  {id:'adapt',rar:'r',ico:'🛡️',name:'Adaptación',desc:'Cada 10 s sin recibir daño, reduces un 30% el siguiente golpe. La protección se recarga al activarse.',col:'#7ce8c4',mx:1,fx(){UP.adapt={t:10,ready:false}}},
  {id:'adrenaline',rar:'e',ico:'💉',name:'Adrenalina',desc:'Cuanta menos vida tienes, más rápido atacas: hasta un 35% más de velocidad.',col:'#ff6088',mx:1,fx(){}},
  {id:'risk',rar:'e',ico:'🎲',name:'Apuesta mortal',desc:'Infliges un 37% más de daño, pero recibes un 25% más de daño.',col:'#ffbd59',mx:1,fx(){UP.dmg*=1.37;UP.red*=1.25}}
@@ -270,7 +262,7 @@ function upTick(dt){
    for(const[e,t]of o.hit){if(!e.health.alive||t<=dt)o.hit.delete(e);else o.hit.set(e,t-dt)}
    const a=UP.satA+o.a,R=player.r+22;o.x=player.x+Math.cos(a)*R;o.y=player.y+Math.sin(a)*R;
    for(const e of enemies){if(!e.health.alive||e.exploded||o.hit.has(e)||Math.hypot(e.x-o.x,e.y-o.y)>e.r+8)continue;
-    o.hit.set(e,0.5);let d;UP.nc++;try{d=e.health.damage(5)}finally{UP.nc--}
+    o.hit.set(e,0.5);let d;UP.nc++;try{d=e.health.damage(12)}finally{UP.nc--}
     if(d>0){addDmg(e.x,e.y,d,'#9deaff');burst(o.x,o.y,'#9deaff',4);stats.hits++}
    }
   }
@@ -297,7 +289,7 @@ function drawUpOrbs(){
 const upSp=h=>{const t=h.own&&h.own.t;return !!t&&!!(t.boxer||t.thrower||t.healer||t.exploder||t.mitosis||t.phantom||t.mortar||t.echo||t.leech||t.mimic)}; // enemigo "especial": tiene mecánica propia (los normales solo persiguen o disparan)
 function upHitMul(h){
  const n=UP.n;let m=1;UP.oo=false;const sp=upSp(h);
- if(n.exec&&!h.boss&&!sp&&h.hp<h.max*0.2)m*=UPE_MUL; // Ejecución
+ if(n.exec&&!h.boss&&!sp&&h.hp<h.max*0.35)m*=UPE_MUL; // Ejecución
  if(n.hunt)m*=(h.boss||sp)?UPH_MUL:UPH_NRM; // Cazador de élites
  if(!UP.nc){ // los fragmentos y las ondas de choque no cuentan como golpes
   if(n.fight&&h.boss&&UP.fight.target===h&&UP.fight.t>0)m*=1+Math.min(6,UP.fight.stacks)*0.03; // Sed de combate
@@ -441,7 +433,7 @@ function reset(id){makiSongStop();
   if(c.melee)player.sw={state:'idle',t:0,center:0,rest:-1,fx:0,fxT:0,hit:new Set(),trails:[],tr:null,wv:{n:CHARS[charId].melee.wave.n,t:0,list:[],p1:false,flash:0,msg:0},wave:false,ult:{charge:0,n:0,ph:'in',t:0,a:0,aFrom:0,m:1,mFrom:1}};
   if(c.mk)player.mk={cd:0,t:0,a:0,moved:0,hit:new Set(),aw:false,awT:0,fl:1,sx:0,sy:0,ex:0,ey:0,fade:0,rt:0}; // aw: Despertar activo; fl: giro del arma (1 / -1) para que el filo vaya siempre por delante
  if(c.rp)player.rp={hand:0,cd:0,kick:[0,0],flash:[0,0],fx:[],ult:{charge:0,ph:'',t:0,tk:0,n:0,spin:0},wf:{t:0,cd:0},sh:{ph:'',t:0,cd:0,x:0,y:0},p1:false,p2:false}; // hand: escopeta que dispara a continuación (0 izq / 1 der)
- if(c.bt)player.bt=btInit();if(c.su)player.su=suInit();if(c.sj)player.sj=sjInit();if(c.bb)player.bb={st:'idle',k:0,t:0,kind:'slash',center:0,rest:1,wa:0,ia:0.78,comboT:0,hit:new Set(),trails:[],tr:null,ult:{charge:0,ph:'',t:0,sp:0,hits:0,waves:[]}}; // k: golpe del combo (0 tajo · 1 tajo · 2 estocada) · ia: postura de espera del arma
+ if(c.su)player.su=suInit();if(c.sj)player.sj=sjInit();if(c.bb)player.bb={st:'idle',k:0,t:0,kind:'slash',center:0,rest:1,wa:0,ia:0.78,comboT:0,hit:new Set(),trails:[],tr:null,ult:{charge:0,ph:'',t:0,sp:0,hits:0,waves:[]}}; // k: golpe del combo (0 tajo · 1 tajo · 2 estocada) · ia: postura de espera del arma
   if(c.un)player.un={cd:0,kick:0,n:0,tgt:null,tt:0,sp:[],iv:0,dmgAcc:0,det:0,hp0:-1,p1:false,p2:false,rain:{cd:0,v:[]},cage:{cd:0,c:[]},ult:{charge:0,ph:'',t:0,clk:0,tk:0,x:0,y:0,sx:0,sy:0,flash:0,out:0}}; // iv: s de invulnerabilidad restantes (ulti) · rain/cage: habilidades 1 y 2 · n: aciertos seguidos al mismo objetivo (tgt) · tt: tiempo restante de la racha · sp: lanzas del Juicio en el aire
  xhReset();cam.x=player.x-W/2;cam.y=player.y-H/2;
  placeMedkits();botsInit();mortars=[];echoPend.length=0;ECHO.rec.length=0;coins.length=0;runCoins=0;coinWaveGot=0;coinsRun=coinsOn();dreamShieldCd=0;dreamShieldFlash=0;
