@@ -314,7 +314,7 @@ function drawFragOp(){
 
 // ---------- BLOQUEO DE PERSONAJES EN LA SELECCIÓN ----------
 // Se puede navegar y mirar la ficha de un héroe bloqueado, pero ELEGIR MAPA / Enter no avanzan hasta conseguirlo en el cofre.
-// Otros sitios donde se cambia de héroe: js/02 (teclas 1-9 y N durante la partida) usan heroOwned / heroNext de este archivo.
+// Otros sitios donde se cambia de héroe: js/02 (tecla N durante la partida) usan heroOwned / heroNext de este archivo.
 let heroLockAt=-9; // ms del último intento de jugar con un héroe bloqueado (muestra el cartel)
 const _fragGoNext=goNext;
 goNext=function(){
