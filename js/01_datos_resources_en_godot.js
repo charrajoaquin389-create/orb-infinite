@@ -29,7 +29,7 @@ const CHARS={
   ult:{name:'JUICIO ÓSEO',max:100,perHit:4,charge:3,lock:0.4,turn:5,R:60,w:120,range:1100,dmg:90,tickDmg:14,tick:0.25,grow:0.12,hold:0.9,vanish:0.45,back:170,
    theme:{fill:'#2f8bff',hot:['#e0f2ff','#6fb8ff'],name:'#9fd4ff',textFull:'#031a33'}}},
  orion:{name:'Orion',color:'#46e0b8',hp:125,speed:225,or:true,w:{dmg:4,rate:5,speed:0,range:270,pellets:1,spread:0,r:0},
-  drain:{dmg:4,boss:6,rate:5,range:270,cone:0.55,heal:0.04,ult:0.11725/2}, // daño 4 / jefes 6 · heal: vida por punto de daño (4%) · la carga de ulti POR GOLPE queda igual que antes
+  drain:{dmg:4,boss:6,rate:5,range:270,cone:0.55,heal:0.02,ult:0.11725/2}, // daño 4 / jefes 6 · heal: vida por punto de daño (4%) · la carga de ulti POR GOLPE queda igual que antes
   smoke:{dur:3,cd:11,speed:1.35},
   ult:{name:'AGUJERO NEGRO',max:100,dur:5,tick:0.25,dmg:8,pullR:400,pull:300,scale:2.6,heal:0,push:760,pushT:0.45,slow:0.55,
    theme:{fill:'#ff9a4d',hot:['#fff2e0','#ffb877'],name:'#ffd2a0',textFull:'#2a1200'}}},
