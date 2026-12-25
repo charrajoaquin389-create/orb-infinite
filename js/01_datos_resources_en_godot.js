@@ -1,5 +1,8 @@
 
-const W=960,H=600,TS=32,MW=128,MH=96,WW=MW*TS,WH=MH*TS,cv=document.getElementById('c');let ctx=cv.getContext('2d'); // ctx es 'let' para poder dibujar los edificios una sola vez en un canvas aparte
+// En celular/tablet la vista se ensancha hasta la proporción de la pantalla (máx. 2.2:1) sin deformar; en PC queda 960x600.
+const H=600,W=(()=>{try{if(!matchMedia('(pointer:coarse)').matches)return 960;const a=Math.max(screen.width,screen.height)/Math.min(screen.width,screen.height);return Math.max(960,Math.min(1320,Math.round(H*a/2)*2))}catch(e){return 960}})();
+const TS=32,MW=128,MH=96,WW=MW*TS,WH=MH*TS,cv=document.getElementById('c');let ctx=cv.getContext('2d'); // ctx es 'let' para poder dibujar los edificios una sola vez en un canvas aparte
+if(W>960){cv.width=W;cv.style.aspectRatio=W+'/'+H;for(const u of['vh','dvh'])cv.style.width='min(100%,'+(100*W/H)+u+')'}
 
 // ---- Datos (Resources en Godot) ----
 const CHARS={

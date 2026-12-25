@@ -338,13 +338,15 @@ const SET_KEY='orbArena.settings.v1';
 const IS_TOUCH=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return 'ontouchstart' in window}})();
 const LAYR={mv:64,aim:64,ult:36,b1:28,b2:28},LAY_IDS=['mv','aim','ult','b1','b2'],LAY_NAMES={mv:'MOVER',aim:'APUNTAR / ATACAR',ult:'ULTI',b1:'HAB. 1',b2:'HAB. 2'};
 function cleanLay(o){const r={};if(o&&typeof o==='object')for(const k of LAY_IDS){const v=o[k];if(v&&isFinite(v.x)&&isFinite(v.y)&&isFinite(v.s))r[k]={x:+v.x,y:+v.y,s:Math.max(0.5,Math.min(2,+v.s))}}return r}
+// los controles que se movieron a mano en la mitad derecha siguen pegados al borde si cambia el ancho
+function fitLay(l,w){for(const k in l)if(l[k].x>w/2)l[k].x+=W-w;return l}
 const TS_LV={small:{n:'PEQUEÑOS',k:0.8},normal:{n:'NORMAL',k:1},large:{n:'GRANDES',k:1.3}};
 const GFX_LV={low:{n:'BAJOS',res:1,p:0.5,d:0.5,st:70,fx:0,sh:0},normal:{n:'NORMAL',res:1.5,p:1,d:1,st:150,fx:1,sh:1},high:{n:'ALTOS',res:2,p:1.4,d:1.5,st:150,fx:1,sh:1}};
 let Q=GFX_LV.normal;
 function applyGfx(){Q=GFX_LV[cfg.gfx]||GFX_LV.normal;try{if(!Q.sh)Object.defineProperty(ctx,'shadowBlur',{configurable:true,get(){return 0},set(v){}});else delete ctx.shadowBlur}catch(e){}if(typeof fitRes==='function')fitRes()}
-function loadCfg(){try{const r=JSON.parse(localStorage.getItem(SET_KEY));if(r&&typeof r==='object')return{touch:!!r.touch,lefty:!!r.lefty,auto:false,gfx:GFX_LV[r.gfx]?r.gfx:'normal',ts:TS_LV[r.ts]?r.ts:'normal',lay:cleanLay(r.lay)}}catch(e){}return{touch:IS_TOUCH,lefty:false,auto:true,gfx:'normal',ts:'normal',lay:{}}}
+function loadCfg(){try{const r=JSON.parse(localStorage.getItem(SET_KEY));if(r&&typeof r==='object')return{touch:!!r.touch,lefty:!!r.lefty,auto:false,gfx:GFX_LV[r.gfx]?r.gfx:'normal',ts:TS_LV[r.ts]?r.ts:'normal',lay:fitLay(cleanLay(r.lay),r.lw||960)}}catch(e){}return{touch:IS_TOUCH,lefty:false,auto:true,gfx:'normal',ts:'normal',lay:{}}}
 let cfg=loadCfg(),setOpen=false,fsReq=false,layEdit=false;
-function saveCfg(){cfg.auto=false;try{localStorage.setItem(SET_KEY,JSON.stringify({touch:cfg.touch,lefty:cfg.lefty,gfx:cfg.gfx,ts:cfg.ts,lay:cfg.lay}))}catch(e){}}
+function saveCfg(){cfg.auto=false;try{localStorage.setItem(SET_KEY,JSON.stringify({touch:cfg.touch,lefty:cfg.lefty,gfx:cfg.gfx,ts:cfg.ts,lay:cfg.lay,lw:W}))}catch(e){}}
 let ST_R=64,KN_R=27,TSK=1;const PAUSE_BTN={x:12,y:36,w:44,h:44};
 function applyTS(){TSK=(TS_LV[cfg.ts]||TS_LV.normal).k;ST_R=Math.round(64*TSK);KN_R=Math.round(27*TSK)}applyTS();
 const mvLeft=()=>!cfg.lefty; // el stick de mover va a la izquierda salvo en modo zurdo
