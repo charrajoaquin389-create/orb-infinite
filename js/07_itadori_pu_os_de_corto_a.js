@@ -286,30 +286,12 @@ function drawFrostUlt(){
  drawUltBar(u.name,u.theme,true,(bx,by,bw,bh)=>{ctx.fillStyle='#2a3142';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=u.theme.fill;ctx.fillRect(bx,by,bw*left/z.dur,bh)},'ACTIVA · '+left.toFixed(1)+'s','#fff');
 }
 function visible(e,m){return e.x>cam.x-m&&e.x<cam.x+W+m&&e.y>cam.y-m&&e.y<cam.y+H+m}
-function drawDefenseCore(){
- const c=defenseCore;if(!c)return;
- const p=Math.max(0,c.hp/c.max),tm=performance.now()/1000,hit=c.hitAt&&performance.now()-c.hitAt<180;
- ctx.save();
- ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(c.x+3,c.y+42,64,25,0,0,7);ctx.fill();
- const glow=ctx.createRadialGradient(c.x,c.y,8,c.x,c.y,92);glow.addColorStop(0,'rgba(80,240,255,.3)');glow.addColorStop(1,'rgba(80,240,255,0)');
- ctx.fillStyle=glow;ctx.beginPath();ctx.arc(c.x,c.y,92,0,7);ctx.fill();
- ctx.strokeStyle=p>0.35?'rgba(112,245,255,.8)':'rgba(255,100,100,.85)';ctx.lineWidth=4;ctx.setLineDash([12,8]);ctx.lineDashOffset=-tm*24;ctx.beginPath();ctx.arc(c.x,c.y,c.r+15,0,7);ctx.stroke();ctx.setLineDash([]);
- ctx.fillStyle=hit?'rgba(255,115,100,.5)':'rgba(53,174,190,.36)';ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,7);ctx.fill();
- ctx.save();ctx.translate(c.x,c.y);ctx.rotate(tm*0.35);
- const cg=ctx.createLinearGradient(-32,-32,32,32);cg.addColorStop(0,hit?'#fff1e8':'#ddffff');cg.addColorStop(1,hit?'#ff554b':'#16afc5');
- ctx.fillStyle=cg;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=3;ctx.beginPath();
- for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3,r=i%2?29:39;ctx[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
- ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.fill();ctx.restore();
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 12px system-ui';ctx.fillStyle='#e4ffff';ctx.fillText('PUNTO',c.x,c.y-c.r-39);
- bar(c.x-58,c.y-c.r-31,116,7,p,p>0.35?'#42e5d9':'#ff5d62');
- ctx.restore();
-}
 function draw(){
  ctx.clearRect(0,0,W,H);
  const shx=shake>0?(Math.random()-0.5)*shake:0,shy=shake>0?(Math.random()-0.5)*shake:0;
  breathV=1;if(zkT>0)breathV*=1+0.07*Math.pow(zkT/0.32,2);if(player.fi&&player.health.alive&&player.fi.ult.ph==='time'){const Fu=player.fi.ult,uu=CHARS[charId].ult,ph=Fu.bt/uu.beat[Fu.lvl-1];breathV*=1+(0.012+0.006*Fu.lvl)*Math.pow(Math.max(0,Math.sin(ph*Math.PI*2*(2+ph*3+Fu.lvl))),2)}
  ctx.save();if(zoomV*breathV!==1){ctx.translate(W/2,H/2);ctx.scale(zoomV*breathV,zoomV*breathV);ctx.translate(-W/2,-H/2)}ctx.translate(-Math.round(cam.x)+shx,-Math.round(cam.y)+shy);
- drawMap();drawMedkits();drawCoins();if(defenseCore)drawDefenseCore();
+ drawMap();drawMedkits();drawCoins();
  for(const z of zones)drawZone(z);
  drawRamUnder();
  drawMortars();drawMeteorsUnder();drawEchoPend();drawStormBody();drawMeteoUnder();drawSpiderUnder();
@@ -390,7 +372,6 @@ function draw(){
  if(player.sv&&player.health.alive)drawSvHud();
  if(player.st&&player.health.alive)drawStormHud();
  if(player.sk&&player.health.alive)drawSkullHud();
- if(stats.combo>=3&&player.health.alive){const k=Math.min(1,stats.comboT/2.5);ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.globalAlpha=0.35+0.65*k;ctx.font='bold 22px system-ui';ctx.fillStyle='#ffd54a';ctx.fillText('COMBO x'+stats.combo,W/2,30);ctx.fillRect(W/2-40,36,80*k,3);ctx.globalAlpha=1}
  drawBossBar();drawLvHud();drawCoinHud();drawMeteorTag();drawTotemHud();drawDiceHud();drawLbHud();
  drawCbScreen();
  drawScreenFx();

@@ -72,7 +72,7 @@ function genTestMap(){
  return{g,pt};
 }
 function useMap(m){
- if(!['survival','dusk','forest','town','castle','test'].includes(m))m='survival';
+ if(!['survival','forest','town','castle','test'].includes(m))m='survival';
  if(!MAPS[m]){const r=genTestMap();MAPS[m]={g:r.g,pt:r.pt,mm:buildMM(r.g,r.pt),ws:null,wl:null}}
  const M=MAPS[m];activeMap=m;MAP=M.g;PATCH=M.pt;MM=M.mm;BL=M.bl||[];
  if(!M.ws){M.ws=buildWalk(18);M.wl=buildWalk(30)}
@@ -86,7 +86,6 @@ function mirrorMap(source){
  const bl=source.bl.map(b=>Object.assign({},b,{x:MW-b.x-b.w}));
  return{g,pt,bl,mm:buildMM(g,pt,MM_PALETTES.violet),ws:null,wl:null};
 }
-MAPS.dusk=mirrorMap(MAPS.survival);
 function genForestMap(){ // mapa original de bosque (semilla 1337): bosque exterior, pasto alto, claros, cornisas y carteles
  let seed=1337;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const g=new Uint8Array(MW*MH),pt=new Uint8Array(MW*MH),inb=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH;
@@ -166,7 +165,7 @@ const edgeRect=(k,x,y,w)=>{const X=x*TS,Y=y*TS;if(k===0)ctx.fillRect(X,Y,TS,w);e
 function drawMap(){
  const wtm=performance.now()/1000,I=terrainInfo(),cs=activeMap==='castle',TH=cs?CSP:SP; // TH: sprites del terreno según el mapa
   const cx=Math.round(cam.x),cy=Math.round(cam.y),x0=Math.max(0,Math.floor((cx-70)/TS)),y0=Math.max(0,Math.floor((cy-70)/TS)),x1=Math.min(MW-1,Math.floor((cx+W+70)/TS)),y1=Math.min(MH-1,Math.floor((cy+H+70)/TS));
-  ctx.fillStyle=activeMap==='dusk'?'#40345f':cs?CS_BG:'#5aa889';ctx.fillRect(cx-71,cy-71,W+142,H+142);
+  ctx.fillStyle=cs?CS_BG:'#5aa889';ctx.fillRect(cx-71,cy-71,W+142,H+142);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){ // manchas suaves de luz y sombra en el pasto (circulos difusos grandes que se mezclan; agua, arena y adoquines se pintan despues y las tapan)
   const i=y*MW+x;if(PATCH[i]!==0||MAP[i]===T_WATER)continue;const g=I.gn[i];
   if(g===0){ctx.globalAlpha=0.15;ctx.drawImage(TH.blobD,x*TS-20,y*TS-20,72,72)}else if(g===3){ctx.globalAlpha=0.13;ctx.drawImage(TH.blobL,x*TS-20,y*TS-20,72,72)}}
@@ -223,7 +222,6 @@ function drawMap(){
  if(activeMap!=='test'){ctx.globalAlpha=0.11;for(let k=0;k<5;k++){ // sombras de nubes que pasan despacio
   const sx=560+k*130,sy=330+k*60,px=((k*2111+wtm*(13+k*3))%(WW+sx*2))-sx,py=((k*1373)%WH)+Math.sin(wtm*0.05+k*2)*70;
   if(px+sx/2<cx-71||px-sx/2>cx+W+71||py+sy/2<cy-71||py-sy/2>cy+H+71)continue;ctx.drawImage(SP.cloud,px-sx/2,py-sy/2,sx,sy)}ctx.globalAlpha=1}
- if(activeMap==='dusk'){ctx.save();ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(106,64,174,.36)';ctx.fillRect(cx-71,cy-71,W+142,H+142);ctx.restore()}
  if(wtc[3]>0.01){ctx.fillStyle='rgba('+Math.round(wtc[0])+','+Math.round(wtc[1])+','+Math.round(wtc[2])+','+wtc[3].toFixed(3)+')';ctx.fillRect(cx-71,cy-71,W+142,H+142)}
 }
 
@@ -298,7 +296,7 @@ addEventListener('keydown',e=>{
  }
  const i0=e.code==='Digit0'?9:/^Digit[1-9]$/.test(e.code)?+e.code[5]-1:-1,i=i0<KEYS.length?i0:-1;
  if(scene!=='play'){
-  if(scene==='menu'){if(e.code==='ArrowUp'||e.code==='KeyW')mnSel=(mnSel+MN_ITEMS.length-1)%MN_ITEMS.length;if(e.code==='ArrowDown'||e.code==='KeyS')mnSel=(mnSel+1)%MN_ITEMS.length;if(e.code==='Enter'||e.code==='Space'){e.preventDefault();mnAct(mnSel)}if(e.code==='KeyP'){mode='survival';plus=true;setScene('select')}if(e.code==='KeyD'){mode='defense';plus=false;setScene('select')}if(e.code==='KeyT'){mode='test';plus=false;setScene('select')}if(e.code==='KeyO')setOpen=true;if(e.code==='KeyL')achOpen=true;if(e.code==='KeyB')shopOpen=true;if(e.code==='KeyE')openBes();if(e.code==='KeyR')openRec();return}
+  if(scene==='menu'){if(e.code==='ArrowUp'||e.code==='KeyW')mnSel=(mnSel+MN_ITEMS.length-1)%MN_ITEMS.length;if(e.code==='ArrowDown'||e.code==='KeyS')mnSel=(mnSel+1)%MN_ITEMS.length;if(e.code==='Enter'||e.code==='Space'){e.preventDefault();mnAct(mnSel)}if(e.code==='KeyP'){mode='survival';plus=true;setScene('select')}if(e.code==='KeyT'){mode='test';plus=false;setScene('select')}if(e.code==='KeyO')setOpen=true;if(e.code==='KeyL')achOpen=true;if(e.code==='KeyB')shopOpen=true;if(e.code==='KeyE')openBes();if(e.code==='KeyR')openRec();return}
   const n=KEYS.indexOf(selected),before=selected;
   if(i>=0)selected=KEYS[i];
   if(e.code==='ArrowRight'||e.code==='KeyD')selected=KEYS[(n+1)%KEYS.length];
@@ -681,21 +679,7 @@ function explodeEnemy(e){
  shake=Math.max(shake,12);hitStop=Math.max(hitStop,0.045);
  if(player.health.alive&&Math.hypot(player.x-e.x,player.y-e.y)<=EXPL_RADIUS+player.r)hurtPlayer(e.t.dmg,e);
  for(const q of bots)if(q.health.alive&&Math.hypot(q.x-e.x,q.y-e.y)<=EXPL_RADIUS+q.r)botHurt(q,e.t.dmg);
- if(defenseCore&&Math.hypot(defenseCore.x-e.x,defenseCore.y-e.y)<=EXPL_RADIUS+defenseCore.r)damageCore(e.t.dmg);
-}
-function damageCore(n){
- const c=defenseCore;if(!c||c.hp<=0)return;
- const d=Math.min(n,c.hp);c.hp-=d;if(d>0)achNH=false;c.hitAt=performance.now();shake=Math.max(shake,Math.min(10,2+d*0.2));
- if(dmgNums.length<60)dmgNums.push({x:c.x,y:c.y-c.r-14,n:'-'+Math.round(d),t:0.9,color:'#ff8c68'});
- if(c.hp<=0){c.hp=0;over=true;overT=0;player.health.hp=0;finishRun();banner={t:2.2,max:2.2,text:'¡EL PUNTO HA CAÍDO!',col:'#ff5d62'}}
-}
-function updateDefenseEnemy(e,dt){
- const c=defenseCore,t=e.t,dx=c.x-e.x,dy=c.y-e.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
- let vx=0,vy=0;e.atk-=dt;if(t.devo)devTick(e,dt);
- if(t.exploder){const q=exploderAI(e,dt,d,ux,uy);vx=q[0];vy=q[1]}
- else if(d>c.r+e.r+4){const q=pathDir(e,ux,uy);vx=q[0]*t.speed;vy=q[1]*t.speed;if(!t.boss&&!(e.xpl&&e.xpl.ph!=='hunt')){const w=sepVec(e,t,Math.min(1,Math.max(0.25,(d-c.r-e.r)/120)));vx+=w[0];vy+=w[1]}}
- else if(e.atk<=0){e.atk=t.boss?0.85:0.8;damageCore(t.dmg)}
- e.x=clamp(e.x+vx*dt,e.r,WW-e.r);e.y=clamp(e.y+vy*dt,e.r,WH-e.r);pushOut(e);
+ 
 }
 // ---- Estrategias estilo fantasmas de Pac-Man (cuerpo a cuerpo): cada enemigo recibe un rol por turnos y solo lo usa con línea de visión y a más de ~170 px; cerca de ti todos van a por ti ----
 // 0 BLINKY: directo (abanico a izq./der.) · 1 PINKY: emboscada, va al punto por delante de tu rumbo · 2 INKY: tenaza, usa la posición de un Blinky para cortarte por el otro lado · 3 CLYDE: se acerca, pero a <220 px huye un momento y vuelve

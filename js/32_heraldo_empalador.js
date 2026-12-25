@@ -68,7 +68,6 @@ function hrAllies(src){let n=0;for(const o of enemies)if(o!==src&&o.health.alive
 function hrContact(e,T,d,mul){ // golpe por contacto (débil) de estos dos enemigos
  const t=e.t;if(e.atk>0)return;
  if(T===player){if(d<=e.r+player.r){e.atk=0.9;hurtPlayer(Math.max(1,Math.round(t.dmg*mul)),e)}}
- else if(d<=T.r+e.r+4){e.atk=0.9;damageCore(Math.max(1,Math.round(t.dmg*mul)))}
 }
 function hrMove(e,dt,vx,vy){
  const t=e.t;{const f=tacFlee(e);if(f){vx=f[0]*t.speed*TAC.dodgeSpeed;vy=f[1]*t.speed*TAC.dodgeSpeed}} // se aparta de las explosiones
@@ -184,7 +183,6 @@ function spikeHit(s){
  const R=s.r;
  if(player.health.alive&&!s.did.has(player)&&Math.hypot(player.x-s.x,player.y-s.y)<=R+player.r*0.6){s.did.add(player);hurtPlayer(s.dmg,null)}
  for(const q of bots)if(q.health.alive&&!s.did.has(q)&&Math.hypot(q.x-s.x,q.y-s.y)<=R+q.r){s.did.add(q);botHurt(q,s.dmg)}
- if(defenseCore&&defenseCore.hp>0&&!s.did.has(defenseCore)&&Math.hypot(defenseCore.x-s.x,defenseCore.y-s.y)<=R+defenseCore.r){s.did.add(defenseCore);damageCore(s.dmg)}
 }
 function updateImpSpikes(dt){
  for(let i=impSpikes.length-1;i>=0;i--){

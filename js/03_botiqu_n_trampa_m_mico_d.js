@@ -200,7 +200,6 @@ function sepVec(e,t,w){let sx=(e.spx||0)*1.3,sy=(e.spy||0)*1.3;const l=Math.hypo
 function updateEnemy(e,dt){
  if(!e.health.alive||e.exploded)return;
  if(wModT>0)return; // cuenta atrás de modificador: los enemigos esperan
- if(mode==='defense'&&defenseCore){updateDefenseEnemy(e,dt);return}
  const t=e.t,dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
  if(t.still)return;
  if(t.devo)devTick(e,dt);

@@ -433,8 +433,8 @@ const makiUltPreload=document.createElement('video');makiUltPreload.src='assets/
 
 function reset(id){makiSongStop();
  charId=id||charId;const c=CHARS[charId];
- defenseCore=mode==='defense'?{x:WW/2,y:WH/2,r:52,hp:1200,max:1200,hitAt:0}:null;
- const px=WW/2-(defenseCore?125:0),py=WH/2;
+ defenseCore=null;
+ const px=WW/2,py=WH/2;
  player={vx:0,vy:0,x:px,y:py,r:22,color:c.color,speed:c.speed,health:new Health(charHp(charId)),ang:0};
  upReset();diceReset();if(typeof lbReset==='function')lbReset();{const h=player.health,od=h.damage.bind(h);h.damage=v=>{if(UP.iv>0)return 0;v*=UP.red*diceRed();if(UP.rev>0&&h.alive&&!h.invulnerable&&v>0&&v>=h.hp){UP.rev--;UP.iv=1.5;h.hp=Math.max(1,h.max*0.4);flashT=0.3;flashLv=1;banner={t:1.6,max:1.6,text:'¡SEGUNDO ALIENTO!',col:'#ffe27a'};return 0}const d=od(v);if(d>0){stats.dmgTaken+=d;stats.noHitT=0}return d}}
  DMG_MUL=1;PBUF=1;LVD=1;runXp=0;runLv0=lvOf(charId).lv;enemies=[];bullets=[];ebullets=[];spReset();booms=[];dmgNums=[];cdT=mode==='test'?0:CD_TOTAL;cdLast=-1;cooldown=0;barrel=0;spawnT=1;time=0;score=0;kills=0;over=false;stats=newStats();paused=false;hitStop=0;wave=1;runRec=null;bullets=mkBullets();
@@ -460,7 +460,7 @@ function reset(id){makiSongStop();
   if(c.un)player.un={cd:0,kick:0,n:0,tgt:null,tt:0,sp:[],iv:0,dmgAcc:0,det:0,hp0:-1,p1:false,p2:false,rain:{cd:0,v:[]},cage:{cd:0,c:[]},ult:{charge:0,ph:'',t:0,clk:0,tk:0,x:0,y:0,sx:0,sy:0,flash:0,out:0}}; // iv: s de invulnerabilidad restantes (ulti) · rain/cage: habilidades 1 y 2 · n: aciertos seguidos al mismo objetivo (tgt) · tt: tiempo restante de la racha · sp: lanzas del Juicio en el aire
  xhReset();cam.x=player.x-W/2;cam.y=player.y-H/2;
  placeMedkits();botsInit();mortars=[];echoPend.length=0;ECHO.rec.length=0;coins.length=0;runCoins=0;coinWaveGot=0;coinsRun=coinsOn();dreamShieldCd=0;dreamShieldFlash=0;
- wq=[];wst='none';wHunt=false;wMod=null;visK=0;wModT=0;wPk=0;wMn=0;wGs=0;wWarn.length=0;achReset();achMk=0;achBb={i:-1,n:0};if(mode==='survival'||mode==='defense')startWave(1);
+ wq=[];wst='none';wHunt=false;wMod=null;visK=0;wModT=0;wPk=0;wMn=0;wGs=0;wWarn.length=0;achReset();achMk=0;achBb={i:-1,n:0};if(mode==='survival')startWave(1);
 }
 
 // ---- Mapa por tiles (inspirado en una ruta de bosque): arboles, cornisas y carteles = paredes; pasto alto = sin hitbox ----
