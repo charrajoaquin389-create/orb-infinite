@@ -1,10 +1,11 @@
 // ---- CONTROLES TÁCTILES estilo «mover + apuntar y soltar» ----
-// Mover: joystick flotante que sigue al dedo. Atacar: arrastrar apunta, soltar ataca; toque corto = al enemigo más cercano; volver al centro = cancelar.
+// Mover: joystick estático (la base no se mueve; solo responde si el toque empieza sobre él o cerca). Atacar: arrastrar apunta, soltar ataca; toque corto = al enemigo más cercano; volver al centro = cancelar.
 // Ulti: igual que atacar, desde su botón. Solo cambia el celular/tablet; en PC no se toca nada.
 const BS={tap:0.28,key:'orbArena.bs.v1',
  hold:['lin','orion','prisma'],          // estos atacan mientras mantenés (combo / succión / carga)
  burst:{ramattra:0.7,jotaro:0.55},       // cadencia rápida: al soltar dispara una ráfaga de estos segundos
- wait:0.7};                              // máximo que espera un ataque que todavía está recargando
+ wait:0.7,                               // máximo que espera un ataque que todavía está recargando
+ grab:2};                                // zona para agarrar el stick de mover, en radios desde su centro
 let bsRelease=(()=>{try{return localStorage.getItem(BS.key)!=='hold'}catch(e){return true}})(); // false = como antes (mientras apuntás)
 const bs={fire:null,aim:null,drag:false,udrag:false,uam:0,ux:1,uy:0,ut:0,ubx:0,uby:0};
 const bsHold=()=>!bsRelease||BS.hold.includes(charId);
@@ -23,7 +24,7 @@ function bsStart(t,x,y){
  if(!CHARS[charId].noUlt&&tj.uid<0&&Math.hypot(x-U.x,y-U.y)<U.r+14){
   if(ultFrac()<1&&!bsUltOn())return;tj.uid=t.identifier;bs.ubx=U.x;bs.uby=U.y;bs.udrag=false;bs.uam=0;return}
  const isMove=mvLeft()?x<W/2:x>=W/2,R=stickR(isMove),h=stickHome(isMove),near=Math.hypot(x-h.x,y-h.y)<R;
- if(isMove){if(tj.mid>=0)return;tj.mid=t.identifier;tj.mbx=clamp(x,R+10,W-R-10);tj.mby=clamp(y,R+40,H-R-10);updStick(true,x,y)}
+ if(isMove){if(tj.mid>=0||Math.hypot(x-h.x,y-h.y)>R*BS.grab)return;tj.mid=t.identifier;tj.mbx=h.x;tj.mby=h.y;updStick(true,x,y)}
  else{if(tj.aid>=0)return;tj.aid=t.identifier;const bx=near?h.x:x,by=near?h.y:y;tj.abx=bx;tj.aby=by;tj.akx=bx;tj.aky=by;tj.am=0;bs.drag=false;bs.t0=performance.now();bs.s0=stats.shots;bs.fire=null}
 }
 function bsUlt(x,y){const s=stickMove(bs.ubx,bs.uby,x,y,stickR(false));bs.uam=s.m;if(s.m>BS.tap){bs.udrag=true;bs.ux=s.nx;bs.uy=s.ny}}
@@ -41,10 +42,9 @@ function bsEnd(id,cancel){
   bs.aim=bs.uam>BS.tap?bsDrag(bs.ux,bs.uy,bs.uam):bsNear();bs.ut=0.35;bsCursor(bs.aim);
   if(player.mk&&player.sw.ult.charge>=CHARS.maki.melee.ult.max)startMakiUltimate();else tj.ultT=0.22}
 }
-// el joystick de mover sigue al dedo si se aleja del borde
+// arrastrar el stick de apuntar marca que no fue un toque corto
 const bsUpd=updStick;
 updStick=function(isMove,x,y){
- if(isMove){const R=stickR(true),dx=x-tj.mbx,dy=y-tj.mby,d=Math.hypot(dx,dy);if(d>R){tj.mbx+=dx*(1-R/d);tj.mby+=dy*(1-R/d)}}
  bsUpd(isMove,x,y);if(!isMove&&tj.am>BS.tap)bs.drag=true;
 };
 const bsTjReset=tjReset;
