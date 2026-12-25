@@ -39,7 +39,9 @@ function updateRam(dt){
  const r=player.ra;if(!r)return;const c=CHARS[charId],S=c.staff,u=c.ult;
  if(r.kick>0)r.kick=Math.max(0,r.kick-dt*9);
  for(const e of enemies)if(e.ramP>0)e.ramP-=dt;
- for(let i=r.zones.length-1;i>=0;i--){ramZoneTick(r.zones[i],dt);if(r.zones[i].t>=u.dur)r.zones.splice(i,1)}
+ for(let i=r.zones.length-1;i>=0;i--){ramZoneTick(r.zones[i],dt);if(r.zones[i].t>=u.dur){ // implosión final
+  const z=r.zones[i];for(const[k,w,col]of[[1,12,'168,85,247'],[0.7,6,'243,232,255'],[0.45,4,'240,200,110']])rings.push({x:z.x,y:z.y,t:0,max:0.45,r0:u.R*k,r1:8,col,w});
+  burst(z.x,z.y,'#e9d5ff',18);burst(z.x,z.y,'#ffffff',8);shake=Math.max(shake,12);r.zones.splice(i,1)}}
  if(!player.health.alive)return;
  ramTitan(dt);
  if(!r.zones.length&&r.ult.charge>=u.max&&(keys.Space||keys.KeyQ||keys.ShiftLeft||keys.ShiftRight)){r.ult.charge=0;ramCast()} // ulti: barra llena + Espacio / Q / Shift
@@ -48,36 +50,57 @@ function updateRam(dt){
  if(!mouse.down)r.cd=Math.max(r.cd,0);
  else{let n=0;while(r.cd<=0&&n<4){r.cd+=1/S.rate;n++;ramFire()}r.cd=Math.max(r.cd,-0.02)}
 }
-const RAM_ARC=[[4,'168,85,247',0.6],[1.8,'233,213,255',1],[0.8,'255,255,255',1]]; // trazo fino y nítido
+const RAM_ARC=[[5,'147,51,234',0.55],[2,'233,213,255',1],[0.9,'255,255,255',1]]; // trazo fino y nítido
 const ramZA=z=>Math.max(0,Math.min(1,z.t/0.25,(CHARS.ramattra.ult.dur-z.t)/0.6)),ramZR=z=>z.r*easeOut(Math.min(1,z.t/0.35));
-function drawRamUnder(){ // aura morada con estelas que caen hacia Ramattra (debajo de los enemigos)
+const ramCirc=(x,y,r,col,w)=>{ctx.beginPath();ctx.arc(x,y,r,0,7);if(w){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}else{ctx.fillStyle=col;ctx.fill()}};
+function ramPoly(r,n,a,step){ctx.beginPath();for(let i=0;i<=n;i++){const q=a+i*step*6.283185/n;ctx[i?'lineTo':'moveTo'](Math.cos(q)*r,Math.sin(q)*r)}ctx.stroke()}
+function drawRamUnder(){ // el mundo se oscurece y gira un vórtice morado hacia Ramattra
  const r=player.ra;if(!r)return;const t=performance.now()/1000;
  for(const z of r.zones){
-  const a=ramZA(z),R=ramZR(z);if(a<=0||!visible(z,R+40))continue;
+  const a=ramZA(z),R=ramZR(z);if(a<=0)continue;
   ctx.save();ctx.translate(z.x,z.y);ctx.globalAlpha=a;ctx.lineCap='round';
-  const g=ctx.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,'rgba(192,132,252,.5)');g.addColorStop(0.25,'rgba(88,28,135,.34)');g.addColorStop(0.75,'rgba(76,29,149,.16)');g.addColorStop(1,'rgba(168,85,247,.45)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();
-  ctx.lineWidth=2;
-  for(let i=0;i<30;i++){const ph=(t*0.85+i*0.618)%1,d=R*(1-ph*0.88),an=i*2.4+ph*2.3;
-   ctx.strokeStyle='rgba(216,180,254,'+0.8*Math.sin(ph*Math.PI)+')';ctx.beginPath();ctx.arc(0,0,d,an-0.32,an);ctx.stroke()}
-  ctx.strokeStyle='rgba(168,85,247,.35)';ctx.lineWidth=9;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.stroke();
-  ctx.strokeStyle='#e9d5ff';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='rgba(12,2,30,.38)';ctx.beginPath();ctx.rect(-2200,-2200,4400,4400);ctx.moveTo(R,0);ctx.arc(0,0,R,6.2832,0,true);ctx.fill(); // afuera, en penumbra
+  const g=ctx.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,'rgba(233,213,255,.75)');g.addColorStop(0.13,'rgba(147,51,234,.6)');g.addColorStop(0.4,'rgba(46,10,82,.62)');g.addColorStop(0.82,'rgba(59,18,110,.38)');g.addColorStop(1,'rgba(192,132,252,.6)');
+  ramCirc(0,0,R,g);
+  for(let k=0;k<5;k++){ // brazos en espiral
+   for(const[w,col]of[[16,'rgba(126,34,206,.28)'],[3,'rgba(216,180,254,.55)']]){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();
+    for(let i=0;i<=22;i++){const p=i/22,d=R*(0.08+p*0.9),q=k*1.2566+t*1.9-p*3.6;ctx[i?'lineTo':'moveTo'](Math.cos(q)*d,Math.sin(q)*d)}ctx.stroke()}}
+  for(let k=0;k<3;k++){const p=(t*0.8+k/3)%1;ramCirc(0,0,R*(1-p*0.85),'rgba(196,160,255,'+0.55*Math.sin(p*Math.PI)+')',2.5)} // ondas que se cierran
+  // sello omnic que gira
+  ctx.strokeStyle='rgba(240,200,110,.6)';ctx.lineWidth=1.6;ramPoly(R*0.5,6,t*0.5,1);ramPoly(R*0.5,3,t*0.5,1);ramPoly(R*0.5,3,t*0.5+1.0472,1);
+  ramCirc(0,0,R*0.54,'rgba(240,200,110,.45)',1.2);
+  ctx.strokeStyle='rgba(216,180,254,.7)';ctx.lineWidth=5;ctx.setLineDash([3,11,22,11]);ramCirc(0,0,R*0.66,'rgba(216,180,254,.5)',4);
+  ctx.lineDashOffset=t*60;ramCirc(0,0,R*0.3,'rgba(233,213,255,.65)',3);ctx.setLineDash([]);
+  ramCirc(0,0,R,'rgba(147,51,234,.4)',14);ramCirc(0,0,R,'#f3e8ff',2.5);ramCirc(0,0,R*0.95,'rgba(192,132,252,.7)',1.5);
   ctx.restore();
  }
 }
-function drawRamOver(){ // electricidad morada sobre el aura y enemigos atrapados
- const r=player.ra;if(!r)return;const t=performance.now(),u=CHARS[charId].ult;
- for(const e of enemies){if(!(e.ramP>0)||!visible(e,60))continue;
-  ctx.strokeStyle='rgba(216,180,254,'+0.85*Math.min(1,e.ramP/0.3)+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.r+3,0,7);ctx.stroke()}
+function drawRamOver(){ // jaula eléctrica, orbes, ataduras a los atrapados y chispas que caen al centro
+ const r=player.ra;if(!r)return;const ms=performance.now(),t=ms/1000,u=CHARS[charId].ult,fl=Math.floor(ms/65);
  for(const z of r.zones){
-  const a=ramZA(z),R=ramZR(z);if(a<=0||!visible(z,R+40))continue;
-  const fl=Math.floor(t/65),rnd=mkRng(fl*131+z.sd%9973);
-  const arc=(a0,d0,a1,d1,jit,al)=>jag(z.x+Math.cos(a0)*d0,z.y+Math.sin(a0)*d0,z.x+Math.cos(a1)*d1,z.y+Math.sin(a1)*d1,rnd,jit,RAM_ARC,al);
-  for(let i=0;i<5;i++){const an=i*1.2566+t/900+(rnd()-0.5)*0.8;arc(an,player.r,an+(rnd()-0.5)*0.7,R*(0.55+rnd()*0.45),14,a)} // del cuerpo al borde
-  for(let i=0;i<5;i++){const an=rnd()*6.283;arc(an,R,an+0.35+rnd()*0.25,R,9,a*0.9)} // por el borde
-  for(let i=0;i<3;i++){const an=rnd()*6.283;arc(an,player.r+2,an+0.9,player.r+12,5,a)} // pegadas a Ramattra
-  for(const b of z.bolts){const e=b.e;jag(z.x,z.y,e.x,e.y,mkRng(b.seed+fl),12,RAM_ARC,1-b.t/b.max)}
+  const a=ramZA(z),R=ramZR(z);if(a<=0)continue;
+  const rnd=mkRng(fl*131+z.sd%9973),px=(q,d)=>z.x+Math.cos(q)*d,py=(q,d)=>z.y+Math.sin(q)*d;
+  const bolt=(x0,y0,x1,y1,jit,al)=>jag(x0,y0,x1,y1,rnd,jit,RAM_ARC,al);
+  ctx.save();ctx.lineCap='round';
+  for(let i=0,n=Math.round(46*Q.p);i<n;i++){const p=(t*0.9+i*0.618)%1,q=i*2.4+p*2.6,d=R*(1-p*0.9),al=a*Math.sin(p*Math.PI); // motas succionadas
+   ctx.strokeStyle='rgba(243,232,255,'+al+')';ctx.lineWidth=1+2.4*p;ctx.beginPath();ctx.moveTo(px(q-0.09,d+12),py(q-0.09,d+12));ctx.lineTo(px(q,d),py(q,d));ctx.stroke()}
+  for(const e of enemies){if(!(e.ramP>0)||!e.health.alive)continue; // ataduras
+   jag(z.x,z.y,e.x,e.y,rnd,7,[[3,'147,51,234',0.4],[1,'233,213,255',0.9]],a*(rnd()<0.75?0.8:0.2));ctx.globalAlpha=a;ramCirc(e.x,e.y,e.r+4,'#d8b4fe',2);ctx.globalAlpha=1}
+  for(let i=0;i<6;i++){const q=t*0.7+i*1.0472,x=px(q,R),y=py(q,R),q2=q+1.0472; // nodos del borde unidos por rayos
+   bolt(x,y,px(q2,R),py(q2,R),15,a*0.9);
+   if(rnd()<0.45)bolt(x,y,px(q+rnd()-0.5,R*0.5),py(q+rnd()-0.5,R*0.5),13,a*0.8);
+   ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.rotate(q);ramCirc(0,0,11,'rgba(147,51,234,.55)');ctx.fillStyle='#2e1065';ctx.strokeStyle='#f0c86e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(0,6);ctx.lineTo(-8,0);ctx.lineTo(0,-6);ctx.closePath();ctx.fill();ctx.stroke();ramCirc(0,0,2.5,'#fff');ctx.restore()}
+  for(let i=0;i<3;i++){const q=-t*3+i*2.0944,d=player.r*2.3+4*Math.sin(t*6+i),x=px(q,d),y=py(q,d); // orbes en órbita
+   ctx.globalAlpha=a;for(let k=3;k>0;k--)ramCirc(px(q+k*0.17,d),py(q+k*0.17,d),7-k*1.6,'rgba(192,132,252,'+(0.7-k*0.18)+')');
+   ramCirc(x,y,11,'rgba(147,51,234,.45)');ramCirc(x,y,6,'#3b0764');ramCirc(x,y,6,'#e9d5ff',1.5);ramCirc(x,y,2,'#fff');ctx.globalAlpha=1;
+   bolt(z.x,z.y,x,y,6,a)}
+  ctx.globalAlpha=a*(0.6+0.4*Math.sin(t*14));ramCirc(z.x,z.y,player.r+9,'#f3e8ff',2);ctx.globalAlpha=a*0.5;ramCirc(z.x,z.y,player.r+15,'#a855f7',5);ctx.globalAlpha=1;
+  if(z.t<0.45){const k=z.t/0.45;for(let i=0;i<12;i++){const q=i*0.5236+rnd()*0.3;bolt(z.x,z.y,px(q,z.r*(0.4+k*0.8)),py(q,z.r*(0.4+k*0.8)),18,1-k)}} // estallido inicial
+  for(const b of z.bolts){const e=b.e,k=1-b.t/b.max;jag(z.x,z.y,e.x,e.y,mkRng(b.seed+fl),16,[[9,'147,51,234',0.5],[4,'233,213,255',1],[1.8,'255,255,255',1]],k);
+   ctx.globalAlpha=k;ramCirc(e.x,e.y,8+18*b.t/b.max,'#fff',3);ramCirc(e.x,e.y,9*k,'#f3e8ff');ctx.globalAlpha=1}
+  ctx.restore();
  }
+ // ulti lista
  if(player.health.alive&&r.ult.charge>=u.max&&!r.zones.length){ // ulti lista: chispas moradas alrededor
   const rnd=mkRng(Math.floor(t/80)+5);
   for(let i=0;i<3;i++){const an=rnd()*6.283;jag(player.x+Math.cos(an)*(player.r+2),player.y+Math.sin(an)*(player.r+2),player.x+Math.cos(an+0.5)*(player.r+16),player.y+Math.sin(an+0.5)*(player.r+16),rnd,6,[[4,'160,60,255',0.45],[1.4,'235,215,255',1]],1)}}
