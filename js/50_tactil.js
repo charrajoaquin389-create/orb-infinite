@@ -1,10 +1,11 @@
 // ---- CONTROLES TÁCTILES estilo «mover + apuntar y soltar» ----
-// Mover: joystick estático (la base no se mueve; solo responde si el toque empieza sobre él o cerca). Atacar: arrastrar apunta, soltar ataca; toque corto = al enemigo más cercano; volver al centro = cancelar.
+// Mover: joystick estático (la base no se mueve; solo responde si el toque empieza sobre él o cerca). Atacar: arrastrar apunta, soltar ataca; toque corto = al enemigo más cercano; mantener sin arrastrar = sin auto apuntado; volver al centro = cancelar.
 // Ulti: igual que atacar, desde su botón. Solo cambia el celular/tablet; en PC no se toca nada.
 const BS={tap:0.28,key:'orbArena.bs.v1',
  hold:['lin','orion','prisma'],          // estos atacan mientras mantenés (combo / succión / carga)
  burst:{ramattra:0.7,jotaro:0.55},       // cadencia rápida: al soltar dispara una ráfaga de estos segundos
  wait:0.7,                               // máximo que espera un ataque que todavía está recargando
+ tapMs:200,                              // menos que esto es toque corto (auto apunta); más es mantener
  grab:2};                                // zona para agarrar el stick de mover, en radios desde su centro
 let bsRelease=(()=>{try{return localStorage.getItem(BS.key)!=='hold'}catch(e){return true}})(); // false = como antes (mientras apuntás)
 const bs={fire:null,aim:null,drag:false,udrag:false,uam:0,ux:1,uy:0,ut:0,ubx:0,uby:0};
@@ -12,9 +13,11 @@ const bsHold=()=>!bsRelease||BS.hold.includes(charId);
 function bsUltOn(){ // hay una ulti en curso: se controla directo (algunas piden clics o apuntar mientras duran)
  if(!player)return false;if(player.sw&&player.sw.state==='ult')return true;if(player.ext&&player.ext.u)return true;
  return['fi','jo','st','sk','ki','cb','or','mz','ra','wr','sv','rp','bb','su','sj','un','ext','ch','ul'].some(k=>{const p=player[k]&&player[k].ult&&player[k].ult.ph;return!!p&&p!=='idle'})}
+// sin auto apuntado: hacia donde caminás o, quieto, hacia donde ya mirabas
+function bsFree(){const mv=Math.hypot(tj.mx,tj.my);return mv>0.2?{ux:tj.mx/mv,uy:tj.my/mv,dist:240}:{ux:Math.cos(player.ang),uy:Math.sin(player.ang),dist:240}}
 function bsNear(){let near=null,nd=720;for(const e of enemies){if(!e.health.alive||e.pz)continue;const d=Math.hypot(e.x-player.x,e.y-player.y);if(d<nd){nd=d;near=e}}
  if(near){const d=Math.max(nd,1);return{ux:(near.x-player.x)/d,uy:(near.y-player.y)/d,dist:Math.max(40,nd)}}
- const mv=Math.hypot(tj.mx,tj.my);return mv>0.2?{ux:tj.mx/mv,uy:tj.my/mv,dist:240}:{ux:Math.cos(player.ang),uy:Math.sin(player.ang),dist:240}}
+ return bsFree()}
 const bsScreen=(wx,wy)=>[W/2+(wx-cam.x-W/2)*zoomV,H/2+(wy-cam.y-H/2)*zoomV];
 function bsCursor(a){const[x,y]=bsScreen(player.x+a.ux*a.dist,player.y+a.uy*a.dist);mraw.x=x;mraw.y=y;syncMouse();tj.rx=x;tj.ry=y}
 const bsDrag=(ux,uy,am)=>({ux,uy,dist:22+318*Math.min(1,am)});
@@ -31,11 +34,11 @@ function bsUlt(x,y){const s=stickMove(bs.ubx,bs.uby,x,y,stickR(false));bs.uam=s.
 function bsEnd(id,cancel){
  if(!player||scene!=='play')return;
  // los de «mantener» ya atacaron mientras estaba el dedo; solo falta cubrir el toque muy corto
- const quick=!bs.drag&&stats.shots===bs.s0&&performance.now()-bs.t0<200;
+ const quick=!bs.drag&&stats.shots===bs.s0&&performance.now()-bs.t0<BS.tapMs;
  if(id===tj.aid&&!cancel&&!paused&&!over&&(!bsHold()||quick)&&!bsUltOn()){
   const aimed=tj.am>BS.tap;
   if(aimed||!bs.drag){ // arrastró y volvió al centro = cancelado
-   const a=aimed?bsDrag(tj.dx,tj.dy,tj.am):bsNear(),burst=BS.burst[charId];
+   const a=aimed?bsDrag(tj.dx,tj.dy,tj.am):performance.now()-bs.t0<BS.tapMs?bsNear():bsFree(),burst=BS.burst[charId];
    bs.fire={a,t:0,shots:stats.shots,min:burst||0.05,max:burst||BS.wait,burst:!!burst};bsCursor(a)}
  }
  if(id===tj.uid&&!cancel&&!paused&&!over&&(bs.uam>BS.tap||!bs.udrag)){
@@ -57,8 +60,8 @@ touchTick=function(dt){
  const ulting=bsUltOn();
  if(bs.ut>0){bs.ut-=dt;if(bs.aim)bsCursor(bs.aim)}
  if(tj.aid>=0&&(bsHold()||ulting)){ // mantener: ataca mientras el dedo está apoyado
-  const a=tj.am>BS.tap?bsDrag(tj.dx,tj.dy,tj.am):bsNear();if(bs.ut<=0)bsCursor(a);
-  mouse.down=ulting||tj.am>BS.tap||performance.now()-bs.t0>90;tj.fire=true;return}
+  const a=tj.am>BS.tap?bsDrag(tj.dx,tj.dy,tj.am):bsFree();if(bs.ut<=0)bsCursor(a);
+  mouse.down=ulting||tj.am>BS.tap||performance.now()-bs.t0>=BS.tapMs;tj.fire=true;return}
  if(bs.fire){const f=bs.fire;f.t+=dt;bsCursor(f.a);mouse.down=true;tj.fire=true;
   if(f.t>=f.max||(!f.burst&&f.t>=f.min&&stats.shots>f.shots))bs.fire=null;return}
  if(tj.fire){mouse.down=false;tj.fire=false;return} // un cuadro suelto antes de reacomodar el cursor
