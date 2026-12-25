@@ -24,7 +24,7 @@ function qkeImpact(x,y){
 function qkeUpdate(dt){
  if(charId!=='barbablanca'||!player.bb)return;
  const b=player.bb;qke.t+=dt;
- if(qke.cd>0)qke.cd=Math.max(0,qke.cd-dt);if(qke.weapon>0)qke.weapon-=dt;
+ if(qke.cd>0)qke.cd=Math.max(0,qke.cd-dt*upCdr());if(qke.weapon>0)qke.weapon-=dt;
  const k=!!keys.Digit1,e1=k&&!qke.p1;qke.p1=k;
  if(e1&&qke.cd<=0&&!qke.wind&&player.health.alive&&b.ult.ph===''&&(b.st==='idle'||b.st==='recovery'))qkeCast();
  if(qke.wind){

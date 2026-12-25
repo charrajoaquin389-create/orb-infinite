@@ -32,7 +32,7 @@ function grbThrow(){
 }
 function grbUpdate(dt){
  if(charId!=='itadori'||!player.fi)return;
- grb.t+=dt;if(grb.cd>0)grb.cd=Math.max(0,grb.cd-dt);
+ grb.t+=dt;if(grb.cd>0)grb.cd=Math.max(0,grb.cd-dt*upCdr());
  const k=!!keys.Digit1,e1=k&&!grb.p1;grb.p1=k;
  if(e1&&!player.fi.ult.ph&&player.health.alive)grbPress();
  if(grb.mode==='hold'){

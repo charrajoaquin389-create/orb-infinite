@@ -306,7 +306,7 @@ function updateWaves(dt){
  }else{
   if(wft>25)wHunt=true; // si quedan rezagados, todos van a por ti
   if(!enemies.length){ // oleada limpiada
-   wst='break';wbt=5;wHunt=false;wMod=null;wModT=0;giveXp(20*wave);achWaveEnd();if(plus&&mode==='survival'&&wave%2===0)upPend=0.9;
+   wst='break';wbt=5;wHunt=false;wMod=null;wModT=0;giveXp(20*wave);achWaveEnd();upWaveEnd();if(plus&&mode==='survival'&&wave%2===0)upPend=0.9;
    if(wave%BOSS_EVERY!==0)banner={t:2,max:2,text:mode==='defense'?'PUNTO DEFENDIDO · OLEADA '+wave:'OLEADA '+wave+' SUPERADA',col:mode==='defense'?'#67e8f9':'#6dff9c'};
   }
  }

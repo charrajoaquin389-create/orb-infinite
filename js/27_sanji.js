@@ -149,7 +149,7 @@ function updateSanji(dt,rdt){
  for(let i=U.kicks.length-1;i>=0;i--)if((U.kicks[i].t+=rdt)>=U.kicks[i].max)U.kicks.splice(i,1)
  if(U.boom>0)U.boom-=rdt;
  sjBurnTick(s,dt);
- if(s.dj.cd>0)s.dj.cd-=dt;
+ if(s.dj.cd>0)s.dj.cd-=dt*upCdr();
  if(!player.health.alive)return;
  if(U.ph!==''){sjUlt(rdt,C,s);return}
  if(s.dj.t>0)s.dj.t-=dt; // la duración no corre durante la ulti

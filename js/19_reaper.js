@@ -175,7 +175,7 @@ function sfxWraith(){if(!sfxOk('rpwr',200))return;sfxHiss('bandpass',500,2200,0.
 function sfxStep(){if(!sfxOk('rpst',150))return;sfxTone(420,90,0.35,0.14,'sawtooth');sfxHiss('bandpass',900,3000,0.3,0.12,1.0)}
 function rpSkills(dt,c){ // devuelve true mientras alguna habilidad impide disparar / lanzar la ulti
  const r=player.rp,V=c.wraith,S=c.step,wf=r.wf,sh=r.sh;rpFx(r);
- wf.cd=Math.max(0,wf.cd-dt);sh.cd=Math.max(0,sh.cd-dt);
+ wf.cd=Math.max(0,wf.cd-dt*upCdr());sh.cd=Math.max(0,sh.cd-dt*upCdr());
  const k1=!!keys.Digit1,k2=!!keys.Digit2,e1=k1&&!r.p1,e2=k2&&!r.p2;r.p1=k1;r.p2=k2;
  if(wf.t>0){ // forma espectral activa: humo constante y un latido de anillo oscuro
   wf.t-=dt;if(Math.random()<dt*30)rpSmoke(player.x,player.y,1);

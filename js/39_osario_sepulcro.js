@@ -14,7 +14,7 @@ function spsCast(){
 }
 function spsUpdate(dt){
  if(charId!=='osario'||!player.sk)return;
- sps.t+=dt;if(sps.cd>0)sps.cd=Math.max(0,sps.cd-dt);
+ sps.t+=dt;if(sps.cd>0)sps.cd=Math.max(0,sps.cd-dt*upCdr());
  const k=!!keys.Digit1,e1=k&&!sps.p1;sps.p1=k;
  if(e1&&sps.cd<=0&&player.health.alive)spsCast();
  const total=SPS.tele+SPS.up+SPS.hold+SPS.down;

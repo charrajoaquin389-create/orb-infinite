@@ -156,8 +156,8 @@ function updateSukuna(dt,rdt){
  player.speed=C.speed;
  if(U.charge>=u.max&&(keys.Space||keys.KeyQ||keys.ShiftLeft||keys.ShiftRight)){suStartUlt(s,u);return}
  dt*=upAtkSpeed();
- if(s.cd>0)s.cd-=dt;
- if(s.sk.cd>0)s.sk.cd-=dt;
+ if(s.cd>0)s.cd-=dt*upCdr();
+ if(s.sk.cd>0)s.sk.cd-=dt*upCdr();
  {const k1=!!keys.Digit1;if(k1&&!s.p1&&s.sk.cd<=0){suCast(s,C,C.big,true);s.sk.cd=C.big.cd}s.p1=k1} // [1] Corte Mayor (flanco de subida)
  if(mouse.down&&s.cd<=0){suCast(s,C);s.cd=1/c.rate}
 }

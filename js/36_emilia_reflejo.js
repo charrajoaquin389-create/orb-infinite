@@ -27,7 +27,7 @@ function rflShatter(m){
 function rflUpdate(dt){
  if(charId!=='pulse')return;
  const k=!!keys.Digit1,e1=k&&!rfl.p1;rfl.p1=k;rfl.t+=dt;
- if(rfl.cd>0)rfl.cd=Math.max(0,rfl.cd-dt);
+ if(rfl.cd>0)rfl.cd=Math.max(0,rfl.cd-dt*upCdr());
  if(e1&&rfl.cd<=0&&player.health.alive)rflCast();
  const m=rfl.m;
  if(m){

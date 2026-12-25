@@ -19,7 +19,7 @@ function rayoCast(){
 function rayoUpdate(dt){
  if(!player||!player.ki||!player.health.alive)return;
  const k=!!keys.Digit1,press=k&&!rayo.p1;rayo.p1=k;
- rayo.cd=Math.max(0,rayo.cd-dt);
+ rayo.cd=Math.max(0,rayo.cd-dt*upCdr());
  for(const e of enemies)if(e.elecT>0)e.elecT-=dt;
  for(const f of rayo.fx)f.t+=dt;rayo.fx=rayo.fx.filter(f=>f.t<0.25);
  if(press&&rayo.cd<=0&&!player.ki.ult.ph)rayoCast();

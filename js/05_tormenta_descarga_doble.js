@@ -328,7 +328,7 @@ function updateOrion(dt){
  for(let i=U.rip.length-1;i>=0;i--){U.rip[i]+=dt/0.9;if(U.rip[i]>=1)U.rip.splice(i,1)}
  if(!player.health.alive)return;
  const S=o.sm,k1=!!keys.Digit1,e1=k1&&!S.p1;S.p1=k1; // habilidad 1 (tecla 1): bola de humo
- if(S.cd>0)S.cd-=dt;
+ if(S.cd>0)S.cd-=dt*upCdr();
  if(S.t>0){S.t-=dt;
   if(o.puffs.length<240)for(let n=0;n<2;n++){const a=Math.random()*6.283,d=player.r*(0.2+Math.random()*0.9),m=0.5+Math.random()*0.35;
    o.puffs.push({x:player.x+Math.cos(a)*d,y:player.y+Math.sin(a)*d,vx:(Math.random()-0.5)*40-player.vx*0.15,vy:-8-Math.random()*26-player.vy*0.15,t:m,max:m,r:6+Math.random()*7,g:Math.random()<0.25,wm:false})}
@@ -627,7 +627,7 @@ function updateMz(dt){
  const c=CHARS[charId],m=c.mace,u=c.ult,U=z.ult,D=m.wu+m.sl+m.hold+m.rec;
  // habilidad 1 (tecla 1): FURIA, 5 s de +30% de cadencia
  {const F=c.fury,fu=z.fu,k1=!!keys.Digit1,e1=k1&&!fu.p1;fu.p1=k1;
-  if(fu.cd>0)fu.cd-=dt;
+  if(fu.cd>0)fu.cd-=dt*upCdr();
   if(fu.t>0){fu.t=Math.max(0,fu.t-dt);if(parts.length<120*Q.p&&Math.random()<dt*28)burst(player.x+(Math.random()-0.5)*player.r*1.6,player.y+(Math.random()-0.5)*player.r*1.6,Math.random()<0.5?'#d94cff':'#ff5ec8',1)}
   if(e1&&fu.t<=0&&fu.cd<=0&&U.ph===''){fu.t=F.dur;fu.cd=F.cd;shake=Math.max(shake,5);
    rings.push({x:player.x,y:player.y,t:0,max:0.45,r0:16,r1:110,col:'217,76,255',w:7});rings.push({x:player.x,y:player.y,t:0,max:0.65,r0:16,r1:150,col:'255,94,200',w:4});
@@ -807,7 +807,7 @@ function updateCab(rdt){
   if(cb.heal.t>=H.dur){cb.heal.ph='';player.health.invulnerable=mode==='test'&&god;cabEndHeal()}
  }
  // ---- habilidad 2: Sombra ----
- cb.cd2-=rdt;
+ cb.cd2-=rdt*upCdr();
  if(e2&&!busy()&&cb.cd2<=0){
   if(cb.soul<S.cost)cabMsg('Alma insuficiente');
   else{cb.soul-=S.cost;cb.cd2=S.cd;const a=player.ang;stats.shots++;

@@ -20,7 +20,7 @@ function hbFire(s){
 }
 XH.upd.push(dt=>{
  const C=HB[charId];if(!C||!player.health.alive)return;
- const s=hbSt(),k=!!keys.Digit1,press=k&&!s.p;s.p=k;s.cd-=dt;
+ const s=hbSt(),k=!!keys.Digit1,press=k&&!s.p;s.p=k;s.cd-=dt*upCdr();
  if(press&&s.cd<=0&&s.carga<0&&!(player.ext&&player.ext.ult.ph==='on')){
   s.cd=C.cd;
   if(charId==='tahur'){const hit=new Map();

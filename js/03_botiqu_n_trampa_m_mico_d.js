@@ -306,7 +306,7 @@ function update(rdt){
   if(wMod==='invert'&&wModT<=0){dx=-dx;dy=-dy} // controles invertidos: arriba=abajo, izquierda=derecha (tras la cuenta atrás)
   const ramDashing=player.wr?updateWindRam(dt,dx,dy):false;
   if(!kiZone()&&!cabLock()&&!mzLock()&&!sjLock()&&!ramDashing){ // en la zona de Killua el movimiento lo lleva el camino de la ulti; Caballerito no se mueve al concentrar ni al rugir
-    const sf=1-Math.exp(-((dx||dy)?ACC:DEC)*dt),relicSpeed=(relicOn('hermes')?1.2:1)*diceSpd();player.vx+=(dx*player.speed*UP.spd*SPW.slow*relicSpeed-player.vx)*sf;player.vy+=(dy*player.speed*UP.spd*SPW.slow*relicSpeed-player.vy)*sf;
+    const sf=1-Math.exp(-((dx||dy)?ACC:DEC)*dt),relicSpeed=(relicOn('hermes')?1.2:1)*diceSpd();player.vx+=(dx*player.speed*UP.spd*upFrenzy()*SPW.slow*relicSpeed-player.vx)*sf;player.vy+=(dy*player.speed*UP.spd*upFrenzy()*SPW.slow*relicSpeed-player.vy)*sf;
    if(!dx&&!dy&&Math.hypot(player.vx,player.vy)<4){player.vx=0;player.vy=0}
    player.x=clamp(player.x+player.vx*dt,player.r,WW-player.r);
    player.y=clamp(player.y+player.vy*dt,player.r,WH-player.r);
@@ -329,7 +329,7 @@ function update(rdt){
  updateFlow(dt);
  updateZones(dt);updatePops(dt);updateMedkits(dt);updateCoins(dt);updateMeteo(dt);updateSpider(dt);
  for(const e of enemies)if(e.kt>0&&!tsActive()){ // empuje (golpe final / contraataque de Star Platinum), en pasos cortos para no atravesar paredes
-  e.kt-=dt;const sx=e.kvx*dt,sy=e.kvy*dt,n=Math.max(1,Math.ceil(Math.hypot(sx,sy)/10));
+  e.kt-=dt;const sx=e.kvx*dt*upKnock(),sy=e.kvy*dt*upKnock(),n=Math.max(1,Math.ceil(Math.hypot(sx,sy)/10));
   for(let i=0;i<n;i++){e.x=clamp(e.x+sx/n,e.r,WW-e.r);e.y=clamp(e.y+sy/n,e.r,WH-e.r);pushOut(e)}}
  {const sp=Math.hypot(player.vx,player.vy);if(sp>40){const k=Math.min(1,dt*6);GH.hx+=(player.vx/sp-GH.hx)*k;GH.hy+=(player.vy/sp-GH.hy)*k;const l=Math.hypot(GH.hx,GH.hy)||1;GH.hx/=l;GH.hy/=l}} // rumbo del jugador (lo usan las emboscadas)
  if(!tsActive()){for(const e of enemies){e.spx=0;e.spy=0} // separación blanda: se reparten en vez de apilarse (así los ataques en área rinden menos)
@@ -366,7 +366,7 @@ function update(rdt){
   const q=enemies[i];
   if(q.exploded){enemies.splice(i,1);continue}
   if(q.health.alive)continue;
-  score+=q.t.score;kills++;giveXp(q.t.score);
+  score+=q.t.score;kills++;giveXp(q.t.score);upOnKill();
   if(UP.n.frag&&!UP.fg&&++UP.fk>=UPF_KILLS)UP.fg=true; // Fragmentación: cada 5 bajas, el próximo proyectil se parte
   const cut=q.cutAng!==undefined&&performance.now()-q.cutAt<200;
   if(killFxOn())killAura(q.x,q.y,q.r,q.color);

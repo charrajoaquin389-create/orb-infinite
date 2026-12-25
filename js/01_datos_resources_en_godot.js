@@ -29,7 +29,7 @@ const CHARS={
   ult:{name:'JUICIO ÓSEO',max:100,perHit:4,charge:3,lock:0.4,turn:5,R:60,w:120,range:1100,dmg:90,tickDmg:14,tick:0.25,grow:0.12,hold:0.9,vanish:0.45,back:170,
    theme:{fill:'#2f8bff',hot:['#e0f2ff','#6fb8ff'],name:'#9fd4ff',textFull:'#031a33'}}},
  orion:{name:'Orion',color:'#46e0b8',hp:125,speed:225,or:true,w:{dmg:4,rate:5,speed:0,range:270,pellets:1,spread:0,r:0},
-  drain:{dmg:4,boss:6,rate:5,range:270,cone:0.55,heal:0.02,ult:0.11725/2}, // daño 4 / jefes 6 · heal: vida por punto de daño (4%) · la carga de ulti POR GOLPE queda igual que antes
+  drain:{dmg:4,boss:6,rate:5,range:270,cone:0.55,heal:0.04,ult:0.11725/2}, // daño 4 / jefes 6 · heal: vida por punto de daño (4%) · la carga de ulti POR GOLPE queda igual que antes
   smoke:{dur:3,cd:11,speed:1.35},
   ult:{name:'AGUJERO NEGRO',max:100,dur:5,tick:0.25,dmg:8,pullR:400,pull:300,scale:2.6,heal:0,push:760,pushT:0.45,slow:0.55,
    theme:{fill:'#ff9a4d',hot:['#fff2e0','#ffb877'],name:'#ffd2a0',textFull:'#2a1200'}}},
@@ -223,10 +223,21 @@ function upThorns(src){ // llamada desde hurtPlayer cuando un enemigo cuerpo a c
  rings.push({x:player.x,y:player.y,t:0,max:0.22,r0:player.r+4,r1:player.r+24,col:'170,205,190',w:3});
  if(d>0){addDmg(src.x,src.y,d,'#a8e0c4');burst(src.x,src.y,'#b7d6c8',4)}
 }
-const UP0=()=>({dmg:1,red:1,spd:1,regen:0,vamp:0,rev:0,iv:0,orb:0,weak:1,n:{},hm:0,cl:{h:null,n:0},fight:{target:null,stacks:0,t:0},satA:0,satellites:[],adapt:{t:10,ready:false},bc:0,fk:0,fg:false,nc:0,bz:false,oo:false,fc:0,oc:{t:OVC_CD,st:'cd',sh:0,f:0,kind:'',pend:0,hit:false,win:0,to:0}}),UPO_R=280;
+const UP0=()=>({fz:0,fzT:0,sk:0,cr:false,dmg:1,red:1,spd:1,regen:0,vamp:0,rev:0,iv:0,orb:0,weak:1,n:{},hm:0,cl:{h:null,n:0},fight:{target:null,stacks:0,t:0},satA:0,satellites:[],adapt:{t:10,ready:false},bc:0,fk:0,fg:false,nc:0,bz:false,oo:false,fc:0,oc:{t:OVC_CD,st:'cd',sh:0,f:0,kind:'',pend:0,hit:false,win:0,to:0}}),UPO_R=280;
 let team=false,bots=[];let plus=false,UP=UP0(),upOffer=null,upSel=1,upT=0,upPend=0,upMx=-1,upMy=-1,upOrbs=[];
 const RAR={c:{n:'COMÚN',col:'#9fb0d6',w:10},r:{n:'RARA',col:'#5aa9ff',w:5},e:{n:'ÉPICA',col:'#c77dff',w:2.5},l:{n:'LEGENDARIA',col:'#ffb020',w:1}}; // w = peso de aparición de cada carta
-function upAtkSpeed(){if(!UP.n.adrenaline||!player||!player.health)return 1;return 1+0.35*(1-clamp(player.health.hp/player.health.max,0,1))}
+// Cartas nuevas: ajustes por nivel
+const UPN={as:0.1,cdr:0.12,heal:0.1,crit:0.1,critMul:2,kb:0.3,sip:2,sipKills:4,fz:0.08,fzT:3,fzMax:3};
+const UP_KB=['jotaro','orion','killua','cab','maz','ramattra','steve','barbablanca','undyne','sukuna','sanji','lin']; // Golpe pesado: solo quienes empujan
+const upCdr=()=>1/(1-UPN.cdr*(UP.n.cdr||0)); // los enfriamientos corren más rápido
+const upKnock=()=>1+UPN.kb*(UP.n.heavy||0);
+const upFrenzy=()=>1+UPN.fz*UP.fz;
+function upOnKill(){
+ if(UP.n.frenzy){UP.fz=Math.min(UPN.fzMax,UP.fz+1);UP.fzT=UPN.fzT}
+ if(UP.n.sip&&++UP.sk>=UPN.sipKills){UP.sk=0;player.health.heal(UPN.sip*UP.n.sip)}
+}
+function upWaveEnd(){const h=player.health;if(UP.n.ration&&h.alive)h.heal(h.max*UPN.heal*UP.n.ration)}
+function upAtkSpeed(){const q=1+UPN.as*(UP.n.as||0);if(!UP.n.adrenaline||!player||!player.health)return q;return q* 1+0.35*(1-clamp(player.health.hp/player.health.max,0,1))}
 function upMeleeReach(n){return n*(UP.n.reach?1.16:1)}
 const UPDEF=[
  {id:'dmg',rar:'c',ico:'⚔️',name:'Filo afilado',desc:'+15% de daño a los enemigos.',col:'#ff6b6b',mx:8,fx(){UP.dmg*=1.15}},
@@ -234,6 +245,13 @@ const UPDEF=[
  {id:'spd',rar:'c',ico:'👟',name:'Pies ligeros',desc:'+10% de velocidad de movimiento.',col:'#6ee7b7',mx:5,fx(){UP.spd*=1.1}},
  {id:'red',rar:'c',ico:'🛡️',name:'Piel de hierro',desc:'Recibes un 12% menos de daño.',col:'#7cc4ff',mx:4,fx(){UP.red*=0.88}},
  {id:'medic',rar:'c',ico:'💊',name:'Botiquín',desc:'Curas el 50% de tu vida máxima ahora mismo.',col:'#ffd166',mx:99,fx(){const h=player.health;h.heal(h.max*0.5)}},
+ {id:'as',rar:'c',ico:'🔁',name:'Recarga rápida',desc:'+10% de velocidad de ataque.',col:'#ffd27a',mx:4,fx(){}},
+ {id:'cdr',rar:'c',ico:'⏱️',name:'Recarga de guardia',desc:'-12% de enfriamiento en tu habilidad o dash.',col:'#8fb4ff',mx:3,fx(){}},
+ {id:'ration',rar:'c',ico:'🍞',name:'Ración rápida',desc:'Curas un 10% de vida al terminar cada oleada.',col:'#e8c38a',mx:2,fx(){}},
+ {id:'crit',rar:'c',ico:'👁️',name:'Reflejo afilado',desc:'+10% de probabilidad de golpe crítico (daño doble).',col:'#ff8f5a',mx:4,fx(){UP.hm=1}},
+ {id:'heavy',rar:'c',ico:'🔨',name:'Golpe pesado',desc:'+30% de empuje en tus ataques.',col:'#c9b29b',mx:3,ok(){return (UP.n.heavy||0)<3&&UP_KB.includes(charId)},fx(){}},
+ {id:'sip',rar:'c',ico:'🧃',name:'Sorbido corto',desc:'Curas 2 puntos de vida cada 4 bajas.',col:'#7ee0a1',mx:2,fx(){}},
+ {id:'frenzy',rar:'r',ico:'🔥',name:'Frenesí de baja',desc:'Cada baja: +8% de velocidad por 3 s, acumulable hasta 3 veces.',col:'#ff7a45',mx:1,fx(){}},
  {id:'regen',rar:'r',ico:'🌿',name:'Regeneración',desc:'Recuperas un 1% de tu vida máxima cada 3 segundos.',col:'#8be36b',mx:5,fx(){UP.regen+=0.01/3}},
  {id:'vamp',rar:'r',ico:'🩸',name:'Sed de sangre',desc:'Recuperas un 1,5% del daño que infliges.',col:'#e0457b',mx:5,fx(){UP.vamp+=0.015}},
  {id:'weak',rar:'e',ico:'🎯',name:'Punto débil',desc:'Infliges un 25% más de daño a enemigos con más del 80% de su vida.',col:'#ff9f45',mx:1,fx(){UP.weak=1.25}},
@@ -256,7 +274,7 @@ const UPR=i=>({x:W/2-399+i*274,y:150,w:250,h:320});
 function upReset(){UP=UP0();upOffer=null;upPend=0;upOrbs=[]}
 function upTick(dt){
  if(UP.regen>0)player.health.heal(player.health.max*UP.regen*dt);if(UP.iv>0)UP.iv-=dt;
- UP.fc++;if(UP.n.over)ocTick(dt);
+ UP.fc++;if(UP.n.over)ocTick(dt);if(UP.fzT>0&&(UP.fzT-=dt)<=0)UP.fz=0;
  if(UP.n.fight&&UP.fight.t>0){UP.fight.t-=dt;if(UP.fight.t<=0){UP.fight.t=0;UP.fight.stacks=0;UP.fight.target=null}}
  if(UP.n.adapt&&!UP.adapt.ready){UP.adapt.t-=dt;if(UP.adapt.t<=0){UP.adapt.t=0;UP.adapt.ready=true}}
  if(UP.n.sat){
@@ -291,10 +309,11 @@ function drawUpOrbs(){
 // ---- Cartas de golpe: todo el daño del jugador a enemigos pasa por mkHealth -> upHitMul (antes del golpe) y upHitPost (después) ----
 const upSp=h=>{const t=h.own&&h.own.t;return !!t&&!!(t.boxer||t.thrower||t.healer||t.exploder||t.mitosis||t.phantom||t.mortar||t.echo||t.leech||t.mimic)}; // enemigo "especial": tiene mecánica propia (los normales solo persiguen o disparan)
 function upHitMul(h){
- const n=UP.n;let m=1;UP.oo=false;const sp=upSp(h);
+ const n=UP.n;let m=1;UP.oo=false;UP.cr=false;const sp=upSp(h);
  if(n.exec&&!h.boss&&!sp&&h.hp<h.max*0.35)m*=UPE_MUL; // Ejecución
  if(n.hunt)m*=(h.boss||sp)?UPH_MUL:UPH_NRM; // Cazador de élites
  if(!UP.nc){ // los fragmentos y las ondas de choque no cuentan como golpes
+   if(n.crit&&Math.random()<UPN.crit*n.crit){UP.cr=true;m*=UPN.critMul} // Reflejo afilado
   if(n.fight&&h.boss&&UP.fight.target===h&&UP.fight.t>0)m*=1+Math.min(6,UP.fight.stacks)*0.03; // Sed de combate
   if(n.combo){const c=UP.cl;if(c.h!==h){c.h=h;c.n=0}m*=1+Math.min(UPC_MAX,Math.floor(c.n/UPC_HITS))*UPC_STEP} // Combo letal
   if(n.over){ocSync();const o=UP.oc;if(o.st==='armed'&&(o.kind==='m'?o.win>0:UP.bz)){UP.oo=true;m*=OVC_MUL}} // Sobrecarga
@@ -305,6 +324,7 @@ function upHitPost(h,v,oo){ // el golpe sí hizo daño
  if(UP.nc)return;const n=UP.n,q=h.own;
  if(n.fight&&h.boss){const f=UP.fight;if(f.target!==h||f.t<=0){f.target=h;f.stacks=0}f.stacks=Math.min(6,f.stacks+1);f.t=3}
  if(n.combo)UP.cl.n++;
+  if(UP.cr&&q){UP.cr=false;burst(q.x,q.y,'#ff8f5a',6);if(dmgNums.length<55)dmgNums.push({x:q.x,y:q.y-q.r-14,n:'¡CRÍTICO!',t:0.6,color:'#ff8f5a',sz:16})}
  if(oo&&!UP.oc.hit){UP.oc.hit=true;if(q){rings.push({x:q.x,y:q.y,t:0,max:0.3,r0:q.r*0.6,r1:q.r+46,col:'255,228,92',w:5});burst(q.x,q.y,'#ffe45c',10)}shake=Math.max(shake,4)}
  if(n.shock&&++UP.bc>=UPS_EVERY){UP.bc=0;upShock(q,v)}
 }

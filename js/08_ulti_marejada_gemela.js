@@ -549,7 +549,7 @@ function unDetTick(){ // Determinación: cada 50 de daño recibido = 1 carga
  un.hp0=hp}
 function unSkillTick(dt){
  const un=player.un,c=CHARS.undyne,KR=c.rain,KC=c.cage;unDetTick();
- un.rain.cd=Math.max(0,un.rain.cd-dt);un.cage.cd=Math.max(0,un.cage.cd-dt);
+ un.rain.cd=Math.max(0,un.rain.cd-dt*upCdr());un.cage.cd=Math.max(0,un.cage.cd-dt*upCdr());
  // ---- Lluvia ----
  for(let i=un.rain.v.length-1;i>=0;i--){
   const v=un.rain.v[i];v.t+=dt;let busy=false;

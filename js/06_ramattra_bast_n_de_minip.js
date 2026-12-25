@@ -139,7 +139,7 @@ function fireWindCut(big){
 }
 function updateWindRam(dt,dx,dy){
  const r=player.wr;if(!r)return false;const V=CHARS.ram.wind,U=CHARS.ram.ult;
- r.dash.cd=Math.max(0,r.dash.cd-dt);r.shield.cd=Math.max(0,r.shield.cd-dt);
+ r.dash.cd=Math.max(0,r.dash.cd-dt*upCdr());r.shield.cd=Math.max(0,r.shield.cd-dt*upCdr());
  if(r.shield.t>0){r.shield.t=Math.max(0,r.shield.t-dt);if(!r.shield.t){r.shield.hp=0;burst(player.x,player.y,'#9fffc7',5)}}
  const k1=!!keys.Digit1,k2=!!keys.Digit2,dashPress=k1&&!r.p1,shieldPress=k2&&!r.p2;r.p1=k1;r.p2=k2;
  if(dashPress&&r.dash.cd<=0){
@@ -284,7 +284,7 @@ function ramStartTitan(fromUlt){ // inicia la Forma Titán (tecla 1 o al lanzar 
 function ramTitan(dt){
  const r=player.ra,T=CHARS[charId].titan,ti=r.ti;
  const k1=!!keys.Digit1,e1=k1&&!ti.p1;ti.p1=k1;
- if(ti.cd>0)ti.cd-=dt;
+ if(ti.cd>0)ti.cd-=dt*upCdr();
  if(e1&&ti.t<=0&&ti.cd<=0&&player.health.alive)ramStartTitan(false);
  const on=ti.t>0;if(on)ti.t=Math.max(0,ti.t-dt);
  // tamaño: crece rápido, vuelve a la normalidad al terminar (solo crece si hay hueco)
@@ -395,7 +395,7 @@ function svPotDrink(){ // tecla 2: poción al azar
 }
 function svPotion(dt){
  const s=player.sv,pt=s.pt,k2=!!keys.Digit2,e2=k2&&!pt.p2;pt.p2=k2;
- if(pt.cd>0)pt.cd-=dt;if(pt.fl>0)pt.fl-=dt;
+ if(pt.cd>0)pt.cd-=dt*upCdr();if(pt.fl>0)pt.fl-=dt;
  if(pt.t>0){pt.t-=dt;if(Math.random()<dt*14)burst(player.x+(Math.random()-0.5)*30,player.y+(Math.random()-0.5)*30,SV_POT[pt.k].col,1);if(pt.t<=0)svPotEnd()}
  if(e2&&pt.cd<=0&&player.health.alive)svPotDrink();
 }
@@ -704,7 +704,7 @@ function hitOra(e,q,p,stop){
 }
 function updateJotaro(dt){
  const j=player.jo;if(!j)return;const c=CHARS[charId].ora,u=CHARS[charId].ult,U=j.ult;
- if(j.pcd>0)j.pcd-=dt;
+ if(j.pcd>0)j.pcd-=dt*upCdr();
  if(U.ph==='stop'){U.t+=dt;if(U.t>=u.stop)releaseWorld()}
  else if(U.charge>=u.max&&(keys.Space||keys.KeyQ||keys.ShiftLeft||keys.ShiftRight))startWorld(); // ulti: barra llena + Espacio / Q / Shift
  const stop=U.ph==='stop';

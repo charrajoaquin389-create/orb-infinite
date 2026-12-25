@@ -5,7 +5,7 @@ function teslaReset(){tesla={t:0,cd:0,shot:0,p1:false,x:0,y:0,bolt:null,age:0}}
 function teslaUpdate(dt){
  if(!player||!player.st||!player.health.alive)return;
  const T=tesla,R=CHARS.storm.ray,k=!!keys.Digit1,press=k&&!T.p1;T.p1=k;
- T.cd=Math.max(0,T.cd-dt);
+ T.cd=Math.max(0,T.cd-dt*upCdr());
  if(press&&T.cd<=0){T.t=TESLA.dur;T.cd=TESLA.cd;T.x=player.x;T.y=player.y;T.shot=0.35;T.age=0;T.bolt=null;sfxTone(200,900,0.3,0.15,'sawtooth');rings.push({x:T.x,y:T.y,t:0,max:0.4,r0:8,r1:60,col:'80,200,255',w:5})}
  if(T.bolt&&(T.bolt.t+=dt)>0.18)T.bolt=null;
  if(T.t<=0)return;
