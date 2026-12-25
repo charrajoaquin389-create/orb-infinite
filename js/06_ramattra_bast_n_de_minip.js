@@ -7,27 +7,16 @@ function ramFire(){
  bullets.push({x:q[0],y:q[1],vx:Math.cos(a)*S.speed,vy:Math.sin(a)*S.speed,life:S.range/S.speed,dmg:S.dmg,r:S.r,color:'#b312ff',ram:true,mini:false});
 }
 function ramCast(){
- const u=CHARS[charId].ult,r=player.ra,z={x:player.x,y:player.y,r:u.R,t:0,tk:0.15,zk:0.6,zf:0,sd:Math.random()*1e6|0,cr:[],bolts:[]},rn=mkRng(z.sd);
- for(let i=0;i<u.cracks;i++){ // grietas que salen del centro, irregulares
-  let a=i*6.283185/u.cracks+(rn()-0.5)*0.5,x=z.x,y=z.y;const pts=[[x,y]],n=5;
-  for(let j=0;j<n;j++){a+=(rn()-0.5)*0.8;const L=u.R*(0.17+rn()*0.08);x+=Math.cos(a)*L;y+=Math.sin(a)*L;pts.push([x,y])}
-  z.cr.push(pts)}
+ const u=CHARS[charId].ult,r=player.ra,z={x:player.x,y:player.y,r:u.R,t:0,tk:0.15,zk:0.6,zf:0,sd:Math.random()*1e6|0,bolts:[]};
  r.zones.push(z);
  banner={t:1.6,max:1.6,text:'¡'+u.name+'!',col:'#dcb8ff'};shake=Math.max(shake,12);hitStop=Math.max(hitStop,0.05);
- rings.push({x:z.x,y:z.y,t:0,max:0.6,r0:20,r1:u.R*1.1,col:'168,85,247',w:10});rings.push({x:z.x,y:z.y,t:0,max:0.4,r0:10,r1:u.R*0.7,col:'140,255,120',w:5});
- burst(z.x,z.y,'#c58bff',10);burst(z.x,z.y,'#8cff78',8);
+ rings.push({x:z.x,y:z.y,t:0,max:0.6,r0:20,r1:u.R*1.1,col:'168,85,247',w:10});rings.push({x:z.x,y:z.y,t:0,max:0.4,r0:10,r1:u.R*0.7,col:'233,213,255',w:5});
+ burst(z.x,z.y,'#c58bff',10);burst(z.x,z.y,'#f3e0ff',8);
  ramStartTitan(true); // la ulti también activa la Forma Titán
-}
-function ramCrackDist(z,x,y){ // distancia mínima de un punto a las grietas
- let best=1e9,bx=x,by=y;
- for(const pts of z.cr)for(let i=1;i<pts.length;i++){
-  const ax=pts[i-1][0],ay=pts[i-1][1],dx=pts[i][0]-ax,dy=pts[i][1]-ay,L2=dx*dx+dy*dy||1,k=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/L2)),px=ax+dx*k,py=ay+dy*k,d=Math.hypot(x-px,y-py);
-  if(d<best){best=d;bx=px;by=py}}
- return[best,bx,by];
 }
 function ramZoneTick(z,dt){
  const u=CHARS[charId].ult;
- {const fx=player.x-z.x,fy=player.y-z.y;if(fx||fy){z.x=player.x;z.y=player.y;for(const pts of z.cr)for(const q of pts){q[0]+=fx;q[1]+=fy}}} // el área va pegada al jugador: centro y grietas se mueven con él
+ z.x=player.x;z.y=player.y; // el aura va con Ramattra
  z.t+=dt;z.tk-=dt;z.zk-=dt;if(z.zf>0)z.zf-=dt;
  const R=z.r*easeOut(Math.min(1,z.t/0.35)),tick=z.tk<=0,zap=z.zk<=0&&z.t<u.dur-0.2;
  if(tick)z.tk+=u.tick;if(zap){z.zk+=u.zap;z.zf=0.18;skyF=Math.max(skyF,0.2)}
@@ -35,17 +24,16 @@ function ramZoneTick(z,dt){
   if(!e.health.alive)continue;
   if(Math.hypot(e.x-z.x,e.y-z.y)>=R+e.r*0.3)continue;
   e.ramP=0.3;
-  if(tick){const dm=e.health.damage(u.dmg);if(dm>0){if(Math.random()<0.5)addDmg(e.x,e.y,dm,'#c58bff');if(Math.random()<0.5)burst(e.x,e.y,Math.random()<0.5?'#8cff78':'#b06bff',1)}}
-  if(zap){const c=ramCrackDist(z,e.x,e.y);
-   if(c[0]<e.r+18){const dm=e.health.damage(u.zapDmg);
-    if(dm>0){addDmg(e.x,e.y-8,dm,'#efd9ff');burst(e.x,e.y,'#e3c4ff',5);burst(e.x,e.y,'#fff',2);rings.push({x:e.x,y:e.y,t:0,max:0.25,r0:e.r*0.5,r1:e.r+26,col:'200,140,255',w:4});
-     if(!e.bo)e.stun=Math.max(e.stun||0,u.zapStun);
-     z.bolts.push({x0:c[1],y0:c[2],x1:e.x,y1:e.y,t:0,max:0.25,seed:Math.random()*1e6|0})}}}
+  {const dx=z.x-e.x,dy=z.y-e.y,d=Math.hypot(dx,dy),core=player.r+e.r+6; // succión como la de Orion
+   if(d>core){e.kt=0;const st=Math.min(u.pull*(0.6+0.4*Math.max(0,1-d/R))*dt,d-core),n=Math.max(1,Math.ceil(st/10));
+    for(let i=0;i<n;i++){e.x=clamp(e.x+dx/d*st/n,e.r,WW-e.r);e.y=clamp(e.y+dy/d*st/n,e.r,WH-e.r);pushOut(e)}}}
+  if(tick){const dm=e.health.damage(u.dmg);if(dm>0){if(Math.random()<0.5)addDmg(e.x,e.y,dm,'#c58bff');if(Math.random()<0.5)burst(e.x,e.y,Math.random()<0.5?'#f3e0ff':'#b06bff',1)}}
+  if(zap){const dm=e.health.damage(u.zapDmg);
+   if(dm>0){addDmg(e.x,e.y-8,dm,'#efd9ff');burst(e.x,e.y,'#e3c4ff',4);burst(e.x,e.y,'#fff',2);
+    if(!e.bo)e.stun=Math.max(e.stun||0,u.zapStun);
+    z.bolts.push({e,t:0,max:0.2,seed:Math.random()*1e6|0})}}
  }
  for(let i=z.bolts.length-1;i>=0;i--){z.bolts[i].t+=dt;if(z.bolts[i].t>=z.bolts[i].max)z.bolts.splice(i,1)}
- if(Math.random()<dt*34&&parts.length<150*Q.p){ // burbujas de veneno que suben
-  const a=Math.random()*6.283,d=Math.sqrt(Math.random())*R*0.95,m=0.6+Math.random()*0.5;
-  parts.push({x:z.x+Math.cos(a)*d,y:z.y+Math.sin(a)*d,vx:(Math.random()-0.5)*14,vy:-26-Math.random()*26,t:m,max:m,color:Math.random()<0.55?'#8cff78':'#c58bff',s:2+Math.random()*3})}
 }
 function updateRam(dt){
  const r=player.ra;if(!r)return;const c=CHARS[charId],S=c.staff,u=c.ult;
@@ -60,41 +48,35 @@ function updateRam(dt){
  if(!mouse.down)r.cd=Math.max(r.cd,0);
  else{let n=0;while(r.cd<=0&&n<4){r.cd+=1/S.rate;n++;ramFire()}r.cd=Math.max(r.cd,-0.02)}
 }
-function drawRamUnder(){ // veneno: debajo de los enemigos
- const r=player.ra;if(!r)return;const u=CHARS[charId].ult,t=performance.now()/1000;
+const RAM_ARC=[[4,'168,85,247',0.6],[1.8,'233,213,255',1],[0.8,'255,255,255',1]]; // trazo fino y nítido
+const ramZA=z=>Math.max(0,Math.min(1,z.t/0.25,(CHARS.ramattra.ult.dur-z.t)/0.6)),ramZR=z=>z.r*easeOut(Math.min(1,z.t/0.35));
+function drawRamUnder(){ // aura morada con estelas que caen hacia Ramattra (debajo de los enemigos)
+ const r=player.ra;if(!r)return;const t=performance.now()/1000;
  for(const z of r.zones){
-  const a=Math.max(0,Math.min(1,z.t/0.3,(u.dur-z.t)/0.8)),R=z.r*easeOut(Math.min(1,z.t/0.35));if(a<=0||!visible(z,R+40))continue;
-  ctx.save();
-  let g=ctx.createRadialGradient(z.x,z.y,R*0.1,z.x,z.y,R);g.addColorStop(0,'rgba(90,25,150,'+0.22*a+')');g.addColorStop(0.7,'rgba(130,55,210,'+0.3*a+')');g.addColorStop(1,'rgba(160,90,255,'+0.42*a+')');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(z.x,z.y,R,0,7);ctx.fill();
-  g=ctx.createRadialGradient(z.x,z.y,R*0.2,z.x,z.y,R*0.95);g.addColorStop(0,'rgba(120,255,110,0)');g.addColorStop(1,'rgba(120,255,110,'+(0.1+0.04*Math.sin(t*2))*a+')');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(z.x,z.y,R*0.95,0,7);ctx.fill();
-  for(let i=0;i<7;i++){ // remolinos de niebla tóxica
-   const an=t*(0.25+i*0.04)+i*0.9,d=R*(0.35+0.4*((i*37)%10)/10),rr=R*(0.2+0.05*Math.sin(t*1.5+i)),bx=z.x+Math.cos(an)*d,by=z.y+Math.sin(an)*d;
-   ctx.fillStyle=i%2?'rgba(70,20,120,'+0.18*a+')':'rgba(110,230,100,'+0.07*a+')';ctx.beginPath();ctx.arc(bx,by,rr,0,7);ctx.fill()}
-  for(let i=0;i<16;i++){ // burbujas
-   const h=(((i*7919)^z.sd)%1000)/1000,ph=(t*0.45+h)%1,aa=h*37.7,d=R*0.9*(((i*53)%10)/10+0.05),bx=z.x+Math.cos(aa)*d,by=z.y+Math.sin(aa)*d-ph*16,rr=3+5*Math.sin(ph*Math.PI);
-   ctx.strokeStyle='rgba(170,255,150,'+0.7*Math.sin(ph*Math.PI)*a+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(bx,by,rr,0,7);ctx.stroke()}
-  ctx.strokeStyle='rgba(190,120,255,'+0.9*a+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(z.x,z.y,R,0,7);ctx.stroke();
-  ctx.strokeStyle='rgba(140,255,120,'+0.35*a+')';ctx.lineWidth=2;ctx.setLineDash([8,10]);ctx.lineDashOffset=-t*26;ctx.beginPath();ctx.arc(z.x,z.y,R*0.93,0,7);ctx.stroke();ctx.setLineDash([]);
+  const a=ramZA(z),R=ramZR(z);if(a<=0||!visible(z,R+40))continue;
+  ctx.save();ctx.translate(z.x,z.y);ctx.globalAlpha=a;ctx.lineCap='round';
+  const g=ctx.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,'rgba(192,132,252,.5)');g.addColorStop(0.25,'rgba(88,28,135,.34)');g.addColorStop(0.75,'rgba(76,29,149,.16)');g.addColorStop(1,'rgba(168,85,247,.45)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();
+  ctx.lineWidth=2;
+  for(let i=0;i<30;i++){const ph=(t*0.85+i*0.618)%1,d=R*(1-ph*0.88),an=i*2.4+ph*2.3;
+   ctx.strokeStyle='rgba(216,180,254,'+0.8*Math.sin(ph*Math.PI)+')';ctx.beginPath();ctx.arc(0,0,d,an-0.32,an);ctx.stroke()}
+  ctx.strokeStyle='rgba(168,85,247,.35)';ctx.lineWidth=9;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.stroke();
+  ctx.strokeStyle='#e9d5ff';ctx.lineWidth=2;ctx.stroke();
   ctx.restore();
  }
 }
-function drawRamOver(){ // grietas eléctricas y rayos (sobre los enemigos) + enemigos envenenados
+function drawRamOver(){ // electricidad morada sobre el aura y enemigos atrapados
  const r=player.ra;if(!r)return;const t=performance.now(),u=CHARS[charId].ult;
  for(const e of enemies){if(!(e.ramP>0)||!visible(e,60))continue;
-  const k=Math.min(1,e.ramP/0.3);ctx.fillStyle='rgba(150,255,110,'+0.22*k+')';ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,7);ctx.fill();
-  ctx.strokeStyle='rgba(190,120,255,'+0.6*k+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.r+3,0,7);ctx.stroke()}
+  ctx.strokeStyle='rgba(216,180,254,'+0.85*Math.min(1,e.ramP/0.3)+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.r+3,0,7);ctx.stroke()}
  for(const z of r.zones){
-  const a=Math.max(0,Math.min(1,z.t/0.3,(u.dur-z.t)/0.8));if(a<=0||!visible(z,z.r+40))continue;
-  const fl=Math.floor(t/70),boost=z.zf>0?1:0,al=a*(fl%3?0.75:1);
-  ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='rgba(16,6,30,'+0.8*a+')';ctx.lineWidth=5; // fisura oscura
-  for(const pts of z.cr){ctx.beginPath();pts.forEach((q,i)=>ctx[i?'lineTo':'moveTo'](q[0],q[1]));ctx.stroke()}
-  ctx.lineCap='butt';ctx.lineJoin='miter';
-  z.cr.forEach((pts,ci)=>{for(let j=1;j<pts.length;j++){
-   if(!boost&&((fl+ci+j)%4))continue; // en reposo solo algunos tramos chispean; en la descarga, todos
-   jag(pts[j-1][0],pts[j-1][1],pts[j][0],pts[j][1],mkRng(fl*131+ci*17+j+z.sd%97),6,[[8+6*boost,'160,60,255',0.3],[3,'215,160,255',0.85],[1.2,'255,255,255',1]],al)}});
-  for(const b of z.bolts)jag(b.x0,b.y0,b.x1,b.y1,mkRng(b.seed),Math.hypot(b.x1-b.x0,b.y1-b.y0)*0.2,[[10,'160,60,255',0.35],[4,'215,160,255',0.9],[1.6,'255,255,255',1]],1-b.t/b.max);
+  const a=ramZA(z),R=ramZR(z);if(a<=0||!visible(z,R+40))continue;
+  const fl=Math.floor(t/65),rnd=mkRng(fl*131+z.sd%9973);
+  const arc=(a0,d0,a1,d1,jit,al)=>jag(z.x+Math.cos(a0)*d0,z.y+Math.sin(a0)*d0,z.x+Math.cos(a1)*d1,z.y+Math.sin(a1)*d1,rnd,jit,RAM_ARC,al);
+  for(let i=0;i<5;i++){const an=i*1.2566+t/900+(rnd()-0.5)*0.8;arc(an,player.r,an+(rnd()-0.5)*0.7,R*(0.55+rnd()*0.45),14,a)} // del cuerpo al borde
+  for(let i=0;i<5;i++){const an=rnd()*6.283;arc(an,R,an+0.35+rnd()*0.25,R,9,a*0.9)} // por el borde
+  for(let i=0;i<3;i++){const an=rnd()*6.283;arc(an,player.r+2,an+0.9,player.r+12,5,a)} // pegadas a Ramattra
+  for(const b of z.bolts){const e=b.e;jag(z.x,z.y,e.x,e.y,mkRng(b.seed+fl),12,RAM_ARC,1-b.t/b.max)}
  }
  if(player.health.alive&&r.ult.charge>=u.max&&!r.zones.length){ // ulti lista: chispas moradas alrededor
   const rnd=mkRng(Math.floor(t/80)+5);

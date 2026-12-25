@@ -51,7 +51,7 @@ const CHARS={
  ramattra:{name:'Ramattra',color:'#a855f7',hp:130,speed:215,ra:true,w:{dmg:0.7,rate:26,speed:0,range:430,pellets:1,spread:0,r:0},
   staff:{dmg:0.9,rate:26,speed:760,range:430,r:4.6,spread:0.07,perHit:0.3,len:36},
   titan:{name:'FORMA TITÁN',dur:9,cd:16,scale:1.6,dmg:14,rate:3.6,reach:62,kb:70,eco:{dmg:9,dist:250,speed:560,r:17,delay:0.07}},
-  ult:{name:'PLAGA CORRUPTA',max:100,R:290,dur:9,tick:0.35,dmg:3,slow:0.25,zap:0.9,zapDmg:12,zapStun:0.3,cracks:9,
+  ult:{name:'PLAGA CORRUPTA',max:100,R:290,dur:9,tick:0.35,dmg:2,slow:0.25,zap:0.9,zapDmg:8,zapStun:0.3,pull:220,
    theme:{fill:'#a855f7',hot:['#f3e0ff','#c58bff'],name:'#dcb8ff',textFull:'#1c0833'}}},
  ram:{name:'Ram',color:'#58dc9a',hp:120,speed:245,wr:true,w:{dmg:0,rate:0,speed:0,range:0,pellets:0,spread:0,r:0},
   wind:{smallDmg:10,bigDmg:22,smallSpeed:710,bigSpeed:590,smallR:13,bigR:23,range:520,interval:0.22,reset:0.55,dash:165,dashT:0.16,dashCd:4.2,shieldHp:70,shieldDur:3,shieldCd:12},
