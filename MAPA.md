@@ -210,7 +210,7 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 
 ### js/34_feedback.js
 
-- PULIDO DE FEEDBACK: sonidos de golpe, baja, daño recibido, curación, nivel, ulti lista, oleadas, jefe, derrota y menús; bordes de color (daño, vida baja, curación, alarma de jefe), arco que señala de dónde vino el golpe, marca de acierto en la mira, rachas (triple/masacre/imparable), cámara lenta al caer un jefe, monedas que vuelan al contador y confeti al ganar el coliseo. Números en FB (arriba del archivo): FB.on apaga todo, FB.vol el volumen de estos sonidos. También reemplaza la separación rojo/cian de js/11 al recibir golpes fuertes (la anterior dejaba la pantalla casi blanca y recortaba en alta resolución); eso no depende de FB.on. En js/07 los carteles largos se achican solos.
+- PULIDO DE FEEDBACK: sonidos de golpe, baja, daño recibido, curación, nivel, ulti lista, oleadas, jefe, derrota y menús; bordes de color (daño, vida baja, curación, alarma de jefe), arco que señala de dónde vino el golpe, marca de acierto en la mira, COMBO siempre visible (bajas seguidas, barra que se vacía, XP extra; números FB.combo*), cámara lenta al caer un jefe, monedas que vuelan al contador y confeti al ganar el coliseo. Números en FB (arriba del archivo): FB.on apaga todo, FB.vol el volumen de estos sonidos. También reemplaza la separación rojo/cian de js/11 al recibir golpes fuertes (la anterior dejaba la pantalla casi blanca y recortaba en alta resolución); eso no depende de FB.on. En js/07 los carteles largos se achican solos.
 
 ### js/35_ext_hooks.js (se carga SEGUNDO, tras js/00)
 
@@ -230,4 +230,4 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 
 ### js/50_tactil.js
 
-- CONTROLES TÁCTILES (celular): mover con joystick flotante, atacar y ulti «arrastrar y soltar», toque corto = enemigo más cercano. Héroes que atacan manteniendo en BS.hold, ráfagas en BS.burst. Editor de controles con modo de ataque y botón PROBAR. Se engancha en js/02 (bsStart / bsUlt / bsEnd en los eventos táctiles).
+- CONTROLES TÁCTILES (celular): mover con joystick estático (zona de agarre BS.grab), atacar y ulti «arrastrar y soltar», toque corto = enemigo más cercano. Héroes que atacan manteniendo en BS.hold, ráfagas en BS.burst. Editor de controles con modo de ataque y botón PROBAR. Se engancha en js/02 (bsStart / bsUlt / bsEnd en los eventos táctiles).

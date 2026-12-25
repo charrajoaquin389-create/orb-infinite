@@ -11,12 +11,16 @@ const FB={
  vol:1,            // volumen de los sonidos de este archivo (0 = sin sonido)
  low:0.3,          // fracción de vida desde la que suena el latido y late el borde rojo
  slowT:0.7,slow:0.35, // cámara lenta al caer un jefe: duración (s reales) y velocidad del mundo
- multiGap:0.45     // s máximos entre bajas para contar una racha (triple, masacre...)
+ // COMBO: contador de bajas seguidas, siempre visible
+ comboGap:3,       // s sin matar para que se corte
+ comboStep:5,      // cada cuántas bajas sube el bonus de XP
+ comboXp:0.1,      // XP extra por escalón (0.1 = +10%)
+ comboXpMax:1      // tope del XP extra (1 = +100%, o sea XP doble en x50)
 };
 
 // estado (todo visual; se borra en reset)
 let fbHurt=0,fbHeal=0,fbAlarm=0,fbFlash=0,fbSlow=0,fbBeat=0,fbMark=0,fbMarkKill=false,fbUltFull=false,
- fbHp=0,fbChain=0,fbChainT=0,fbDead=false,fbLv=0,fbLast=performance.now();
+ fbHp=0,fbChain=0,fbChainT=0,fbPop=0,fbDead=false,fbLv=0,fbLast=performance.now();
 const fbArcs=[],fbFly=[],fbConf=[],fbRipples=[];
 
 // ---- sonidos ----
@@ -62,10 +66,12 @@ const _achKillFb=achKill;
 achKill=function(q){
  _achKillFb(q);
  if(!FB.on||scene!=='play')return;
- fbChain=fbChainT>0?fbChain+1:1;fbChainT=FB.multiGap;fbMark=0.2;fbMarkKill=true;
+ fbChain=fbChainT>0?fbChain+1:1;fbChainT=FB.comboGap;fbPop=1;
+ {const x=comboBonus(fbChain);if(x>0)giveXp(Math.round(q.t.score*x))} // la XP normal ya se dio en js/03; esto es el extra del combo
+fbMark=0.2;fbMarkKill=true;
  rings.push({x:q.x,y:q.y,t:0,max:0.22,r0:q.r*0.5,r1:q.r+30,col:'255,255,255',w:4});
  FBS.kill(fbChain);
- const call=fbChain===3?['¡TRIPLE!','#ffe066',24]:fbChain===5?['¡MASACRE!','#ff9a3c',28]:fbChain===8?['¡IMPARABLE!','#ff4d8d',32]:null;
+ const call=fbChain===5?['¡EN RACHA!','#ffe066',24]:fbChain===10?['¡MASACRE!','#ff9a3c',28]:fbChain===25?['¡IMPARABLE!','#ff4d8d',32]:fbChain===50?['¡LEYENDA!','#c77dff',36]:null;
  if(call&&dmgNums.length<55)dmgNums.push({x:player.x,y:player.y-58,n:call[0],t:1.1,color:call[1],sz:call[2]});
  if(q.bo&&!twinLeft(q)){fbSlow=FB.slowT;fbFlash=1;FBS.boss();fbBuzz([60,40,120]);
   for(let i=0;i<3;i++)rings.push({x:q.x,y:q.y,t:0,max:0.5+i*0.18,r0:q.r*0.3,r1:q.r+130+i*60,col:i===1?'255,255,255':'255,210,90',w:6-i})}
@@ -102,6 +108,7 @@ drawChargeBar=function(u,charge){
 const _startWaveFb=startWave;
 startWave=function(n){
  _startWaveFb(n);
+ if(fbChain>0)fbChainT=FB.comboGap; // barra llena para llegar a los enemigos nuevos
  if(!FB.on||scene!=='play')return;
  if(n%BOSS_EVERY===0){FBS.alarm();fbAlarm=1.6}else if(n>1)FBS.wave();
 };
@@ -131,7 +138,9 @@ collectCoin=function(c){
 // ---- reloj propio (tiempo real): corre aunque el juego esté en hit-stop ----
 function fbStep(dt){
  fbHurt=Math.max(0,fbHurt-dt*2.2);fbHeal=Math.max(0,fbHeal-dt*2);fbAlarm=Math.max(0,fbAlarm-dt);fbFlash=Math.max(0,fbFlash-dt*3.5);
- fbSlow=Math.max(0,fbSlow-dt);fbMark=Math.max(0,fbMark-dt);if(fbChainT>0)fbChainT-=dt;
+ fbSlow=Math.max(0,fbSlow-dt);fbMark=Math.max(0,fbMark-dt);fbPop=Math.max(0,fbPop-dt*5);
+ // el combo no se vacía en menús, al elegir carta ni en el descanso entre oleadas
+ if(fbChainT>0&&fbInPlay()&&!(mode!=='test'&&wst==='break')&&(fbChainT-=dt)<=0)fbChain=0;
  for(let i=fbArcs.length-1;i>=0;i--)if((fbArcs[i].t+=dt)>=0.6)fbArcs.splice(i,1);
  for(let i=fbFly.length-1;i>=0;i--)if((fbFly[i].t+=dt)>=0.55)fbFly.splice(i,1);
  for(let i=fbConf.length-1;i>=0;i--){const p=fbConf[i];p.t+=dt;p.x+=(p.vx+Math.sin(p.t*3+p.a)*40)*dt;p.y+=p.vy*dt;p.a+=p.va*dt;if(p.y>H+20||p.t>4)fbConf.splice(i,1)}
@@ -172,6 +181,18 @@ drawScreenFx=function(){
  }
  _drawScreenFxFb(); // los carteles quedan por encima de los bordes de color
 };
+const comboBonus=n=>Math.min(FB.comboXpMax,Math.floor(n/FB.comboStep)*FB.comboXp);
+function drawCombo(){ // arriba a la derecha, debajo del minimapa
+ const n=fbChain,x=W-16,y=162,w=120,f=n?Math.max(0,fbChainT/FB.comboGap):0,
+  col=n>=50?'#c77dff':n>=25?'#ff4d8d':n>=10?'#ff9a3c':n>=5?'#ffe066':'#ffffff';
+ ctx.save();ctx.globalAlpha=n?1:0.45;ctx.textAlign='right';ctx.textBaseline='alphabetic';ctx.lineJoin='round';ctx.strokeStyle='rgba(8,10,18,.85)';
+ const txt=(s,px,py)=>{ctx.strokeText(s,px,py);ctx.fillStyle=col;ctx.fillText(s,px,py)};
+ ctx.lineWidth=3;ctx.font='bold 11px system-ui';txt('COMBO',x,y);
+ ctx.lineWidth=5;ctx.font='italic 900 '+Math.round(30+Math.min(10,n/5)+12*fbPop)+'px system-ui';txt('x'+n,x,y+38);
+ ctx.fillStyle='rgba(8,10,18,.7)';ctx.fillRect(x-w,y+46,w,7);ctx.fillStyle=col;ctx.fillRect(x-w*f,y+46,w*f,7);
+ const b=comboBonus(n);if(b>0&&mode==='survival'&&!team){ctx.lineWidth=3;ctx.font='bold 12px system-ui';txt('+'+Math.round(b*100)+'% XP',x,y+70)}
+ ctx.restore();
+}
 const _drawFb=draw;
 draw=function(){
  _drawFb();
@@ -188,6 +209,7 @@ draw=function(){
     for(const[dx,dy]of[[1,1],[1,-1],[-1,1],[-1,-1]]){ctx.moveTo(mouse.x+dx*a*0.7,mouse.y+dy*a*0.7);ctx.lineTo(mouse.x+dx*b*0.7,mouse.y+dy*b*0.7)}ctx.stroke()}}
  }
  ctx.restore();
+ if(fbInPlay()&&player.health.alive)drawCombo();
 };
 
 // ---- separación rojo/cian al recibir golpes fuertes, sin fogonazo ----

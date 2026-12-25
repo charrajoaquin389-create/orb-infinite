@@ -441,6 +441,7 @@ let menuPrev=0;
 let playOpen=false,playSel=0,recOpen=false,recSort=0,recPage=0,mnSel=0;
 const MN_ITEMS=['play','rec','ach','bes','shop','set'];
 const MN_R=[{x:640,y:150,w:360,h:56},{x:630,y:222,w:360,h:46},{x:618,y:280,w:360,h:46},{x:606,y:338,w:360,h:46},{x:594,y:396,w:360,h:46},{x:582,y:454,w:360,h:46}];
+for(const b of MN_R)b.x+=W-960; // pegados al borde derecho también con la pantalla ancha del celular
 function mnLabel(id){return id==='play'?'JUGAR':id==='rec'?'RÉCORDS':id==='ach'?'LOGROS':id==='bes'?'BESTIARIO':id==='shop'?'TIENDA':'AJUSTES'}
 function mnAct(i){const id=MN_ITEMS[i];if(id==='play'){playOpen=true;playSel=0}else if(id==='rec')openRec();else if(id==='ach')achOpen=true;else if(id==='bes')openBes();else if(id==='shop')shopOpen=true;else setOpen=true}
 // ---- TIENDA (v87): pantalla del menú principal con categorías (Reliquias · Cosméticos). Aquí se gastan las monedas de Supervivencia. ----

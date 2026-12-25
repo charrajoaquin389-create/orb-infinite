@@ -252,7 +252,7 @@ const UPDEF=[
  {id:'adrenaline',rar:'e',ico:'💉',name:'Adrenalina',desc:'Cuanta menos vida tienes, más rápido atacas: hasta un 35% más de velocidad.',col:'#ff6088',mx:1,fx(){}},
  {id:'risk',rar:'e',ico:'🎲',name:'Apuesta mortal',desc:'Infliges un 37% más de daño, pero recibes un 25% más de daño.',col:'#ffbd59',mx:1,fx(){UP.dmg*=1.37;UP.red*=1.25}}
 ];
-const UPR=i=>({x:81+i*274,y:150,w:250,h:320});
+const UPR=i=>({x:W/2-399+i*274,y:150,w:250,h:320});
 function upReset(){UP=UP0();upOffer=null;upPend=0;upOrbs=[]}
 function upTick(dt){
  if(UP.regen>0)player.health.heal(player.health.max*UP.regen*dt);if(UP.iv>0)UP.iv-=dt;
