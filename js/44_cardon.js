@@ -117,7 +117,7 @@ function cdDraw(){
  for(const s of z.spines){ // púas: agujas finas color hueso con estela ámbar
   const c=Math.cos(s.a),n=Math.sin(s.a),tail=Math.min(34,CHARS.cardon.spine.range-s.left);
   ctx.strokeStyle='rgba(255,170,60,.55)';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(s.x-c*tail,s.y-n*tail);ctx.lineTo(s.x,s.y);ctx.stroke();
-  cdTri(s.x-c*9,s.y-n*9,s.a,27,7,'#8a5a2b');cdTri(s.x-c*7,s.y-n*7,s.a,23,4.6,'#fff0cf');
+  cdTri(s.x-c*9,s.y-n*9,s.a,27,12,'#8a5a2b');cdTri(s.x-c*7,s.y-n*7,s.a,23,4.6,'#fff0cf');
  }
  for(const l of z.lobs){ // granada de la ulti en el aire: sombra, punto de caída y arco
   const k=Math.min(1,l.t/l.dur),x=l.x0+(l.x1-l.x0)*k,y=l.y0+(l.y1-l.y0)*k,h=Math.sin(k*Math.PI)*110;
