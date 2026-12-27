@@ -16,6 +16,9 @@ const NEW_ITEMS=[ // [id, pestaña, hueco, nombre, tipo, rareza, precio base, re
  ['hp_gold','cosm','frame','Marco dorado','Marco de vida','leg',40,'Oro labrado con rubíes.','Decora tu barra de vida.']];
 {const at=SHOP_ITEMS.findIndex(i=>i.tab==='chest');
  SHOP_ITEMS.splice(at<0?SHOP_ITEMS.length:at,0,...NEW_ITEMS.map(([id,tab,slot,name,kind,rar,price,short,...desc])=>({id,tab,slot,name,kind,rar,price:Math.round(price*INFLATION),short,desc,neu:true})))}
+// PRECIOS POR RAREZA: esta tabla manda sobre el precio escrito en cada ítem (también los de js/10). Las reliquias dan ventaja, por eso valen más que los cosméticos.
+const PRECIOS={relic:{comun:350,rara:450,epica:650,leg:850},cosm:{comun:200,rara:250,epica:350,leg:500}};
+for(const it of SHOP_ITEMS)if(PRECIOS[it.tab])it.price=PRECIOS[it.tab][it.rar]; // el casino y el cofre de fragmentos quedan igual
 
 // ---------- equipar estelas y marcos (se guardan aparte) ----------
 const COS_KEY='orb_arena_cosmeticos';
