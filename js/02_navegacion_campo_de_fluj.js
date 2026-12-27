@@ -228,7 +228,7 @@ function drawMap(){
 
 // ---- Botiquines: curan 25 de vida al tocarlos (32 si juegas con un personaje cuerpo a cuerpo, ver MELEE_CHARS) y reaparecen tras un tiempo ----
 const MK_HEAL=25,MK_HEAL_MELEE=32,MK_CD=90,MK_R=15;
-const mkHeal=()=>MELEE_CHARS.includes(charId)?MK_HEAL_MELEE:MK_HEAL;
+const mkHeal=()=>Math.round((MELEE_CHARS.includes(charId)?MK_HEAL_MELEE:MK_HEAL)*(relicOn('bandage')?1.5:1)); // Venda vieja: +50%
 let medkits=[];
 const MK_SPOTS={ // posiciones en tiles (centro del tile); se ajustan al hueco libre más cercano
  survival:[[58,38],[102,47],[24,64],[58,87]], town:[[56,31],[112,60],[44,78],[96,66]], castle:[[64,57],[14,60],[108,20],[103,77]], test:[[86,36],[42,62],[88,62]]

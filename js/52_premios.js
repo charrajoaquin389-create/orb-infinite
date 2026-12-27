@@ -2,6 +2,7 @@
 // Se compran en la tienda o salen en el Cofre de fragmentos. Se carga DESPUÉS de todos los demás módulos.
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp01=v=>Math.max(0,Math.min(1,v));
 const NEW_ITEMS=[ // [id, pestaña, hueco, nombre, tipo, rareza, precio base, resumen, ...descripción]
+ ['bandage','relic','','Venda vieja','Reliquia de apoyo','comun',35,'Los botiquines curan 50% más.','Cada botiquín que agarres cura','un 50% más.','Está sucia, pero todavía sirve.'],
  ['glassheart','relic','', 'Corazón de vidrio','Reliquia de riesgo','leg',55,'+50% de daño, pero la mitad de vida máxima.','Hacés un 50% más de daño.','Tu vida máxima baja a la mitad.','Se aplica al empezar la partida.'],
  ['cursed','relic','','Moneda maldita','Reliquia de codicia','rara',35,'Monedas dobles; enemigos más fuertes.','Cada moneda que juntás vale doble.','Enemigos: +15% de vida','y +10% de daño.'],
  ['tr_ember','cosm','trail','Estela de brasas','Estela','rara',18,'Chispas de fuego al moverte.','Dejás brasas encendidas al pasar.'],
@@ -164,6 +165,13 @@ function relicArt(id,cx,cy,s,t){ // s = alto aproximado
   const g=ctx.createLinearGradient(-36,-38,30,40);g.addColorStop(0,'rgba(255,215,232,.95)');g.addColorStop(0.45,'rgba(255,75,130,.8)');g.addColorStop(1,'rgba(120,10,60,.95)');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#ffe3ee';ctx.lineWidth=3;ctx.stroke();
   ctx.lineWidth=1.8;ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(4,-18);ctx.lineTo(-7,-2);ctx.lineTo(9,8);ctx.lineTo(-3,22);ctx.lineTo(2,40);ctx.moveTo(-7,-2);ctx.lineTo(-27,4);ctx.moveTo(9,8);ctx.lineTo(29,-3);ctx.stroke();
   poly([[-31,-22],[-18,-30],[-24,-6]],'rgba(255,255,255,.7)')}
+ else if(id==='bandage'){glow(0,0,70,'90,255,150',0.35);ctx.rotate(-0.7+Math.sin(t*2)*0.06);
+  const tira=(x,y,w,h,c,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#6b4a2f';ctx.lineWidth=3;ctx.stroke()};
+  tira(-47,-17,94,34,'#d9b88a',16);tira(-18,-17,36,34,'#f1e3c4',3); // tira y gasa
+  ctx.fillStyle='#d8313f';ctx.fillRect(-4,-12,8,24);ctx.fillRect(-12,-4,24,8);
+  for(const x of[-37,-29,29,37])for(const y of[-6,6])disc(x,y,2,'#8a6540');
+  disc(27,9,6,'rgba(120,80,40,.35)');disc(-33,-9,4,'rgba(120,80,40,.3)'); // manchas
+  ctx.strokeStyle='#e8d3ac';ctx.lineWidth=1.6;ctx.beginPath();for(const[x,y,dx,dy]of[[-47,-6,-9,-4],[-46,7,-8,6],[47,-5,8,-6],[46,8,9,3]]){ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy)}ctx.stroke()}
  else{glow(0,0,70,'180,50,255',0.45);const w=Math.abs(Math.cos(t*1.6))*0.55+0.45;ctx.scale(w,1);
   const g=ctx.createLinearGradient(-40,-40,40,40);g.addColorStop(0,'#e7b8ff');g.addColorStop(0.5,'#8a2bd0');g.addColorStop(1,'#32064f');
   disc(0,0,42,'#22002f');disc(0,0,38,g);ctx.strokeStyle='#e0a8ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,30,0,TAU);ctx.stroke();

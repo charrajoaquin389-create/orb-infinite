@@ -239,3 +239,15 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 ### js/54_deslizar.js
 
 - Deslizar con el dedo las listas de la Tienda y del Bestiario. Los botones táctiles de Emilia, Itadori, Barbablanca y Osario salen de xhChip (js/35) y abCount (js/02).
+
+### js/55_trofeos_premios.js
+
+- Premios del Camino de trofeos (ya no es solo visual): se reclaman tocando el cartel del lobby. Tabla TR_PREMIOS. Estela exclusiva tr_champ.
+
+### js/56_pactos.js
+
+- Pactos de riesgo en Supervivencia: cada 3 oleadas, maldición por 3 oleadas a cambio de un premio. Tabla PACTS. Se carga antes de js/53.
+
+### Venda vieja
+
+- Reliquia común (js/52): los botiquines curan 50% más (mkHeal en js/02).
