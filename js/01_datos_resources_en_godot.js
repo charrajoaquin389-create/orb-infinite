@@ -66,7 +66,7 @@ const CHARS={
  choso:{name:'Choso',color:'#c4122e',hp:115,speed:228,ch:true,w:{dmg:8,rate:2.5,speed:560,range:700,pellets:1,spread:0,r:9},
   conv:{name:'Convergencia',dmg:8,rate:2.5,speed:560,range:700,r:9,hits:10,gain:0.6}, // gain: sangre que da cada impacto básico (antes 1 = 10 impactos llenaban la barra; ahora 0.6 = unos 17)
   bp:{name:'Sangre Perforante',min:2,use:4,tMax:1.2,dmgMin:30,dmgMax:40,slow:0.4,speed:3600,range:1350,w:11,recover:0.35}, // [2] mantener = cargar (gasta sangre: use unidades en tMax s; min para empezar) · soltar = rayo recto que atraviesa a todos · slow: velocidad de Choso al cargar (x0.4) · speed: velocidad de la punta del rayo (px/s) · w: radio del rayo
-  ult:{name:'ESTALLIDO ESCARLATA',max:100,perHit:4,flyT:0.55,dist:210,burstT:2.4,rate:30,dmg:13,speed:900,range:430,sr:7,
+  ult:{name:'ESTALLIDO ESCARLATA',max:100,perHit:4,flyT:0.55,dist:210,burstT:2.4,rate:30,dmg:11,speed:900,range:430,sr:7,
    theme:{fill:'#c4122e',hot:['#ffd6dc','#ff4d67'],name:'#ff8a9b',textFull:'#2a0008'}}},
  maki:{name:'Maki',color:'#d95478',hp:105,speed:250,mk:true,w:{dmg:12,rate:2.1,speed:0,range:150,pellets:1,spread:0,r:0},
    melee:{dmg:12,windup:0.13,strike:0.13,recovery:0.22,as:1.08,arc:1.12,len:126,
