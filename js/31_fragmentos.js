@@ -175,11 +175,11 @@ const fragClamp=x=>Math.max(0,Math.min(1,x));
 function fragStart(){
  if(fragOp)return;
  if(!fragCan()){fragSnd(150,90,0.16,0.1,'square');return}
- const dev=fragDev(),pick=fragRoll(),dup=heroHas(pick.id),refund=dup?Math.round(FRAG.cost*DUP_REFUND):0;
- if(!dev){fragBank-=FRAG.cost;if(dup)fragBank+=refund;else{heroBank.push(pick.id);heroSave()}fragSave()} // se cobra y se entrega al empezar: si cerrás a mitad no perdés nada
+ const dev=fragDev(),pick=fragPrize(),dup=pick.kind==='hero'&&heroHas(pick.hero),refund=dup?Math.round(FRAG.cost*DUP_REFUND):0;
+ if(!dev){fragBank-=FRAG.cost;if(pick.kind!=='hero')prizeGive(pick);else if(dup)fragBank+=refund;else{heroBank.push(pick.hero);heroSave()}fragSave()} // se cobra y se entrega al empezar: si cerrás a mitad no perdés nada
  const n=FRAG_RAR.indexOf(pick.rar),open=2.55+n*0.6,reveal=open+0.3,color=reveal+1;
  const stars=[];for(let i=0;i<120;i++)stars.push({x:Math.random()*W,y:Math.random()*H,z:0.3+Math.random()*1.7});
- fragOp={t0:performance.now(),last:0,done:false,doneAt:0,hero:pick.id,rar:pick.rar,n,p:pick.p,dup,refund,dev,parts:[],waves:[],stars,ev:{},shake:0,flash:0,
+ fragOp={t0:performance.now(),last:0,done:false,doneAt:0,hero:pick.hero,kind:pick.kind,it:pick.it,v:pick.v,title:pick.title,sub:pick.sub,rar:pick.rar,n,p:pick.p,dup,refund,dev,parts:[],waves:[],stars,ev:{},shake:0,flash:0,
   T:{open,reveal,color,done:color+0.45+(n+2)*0.14}};
 }
 function fragAgain(){if(!fragCan()){fragSnd(150,90,0.16,0.1,'square');return}fragOp=null;fragStart()}
@@ -294,8 +294,8 @@ function drawFragOp(){
    const a=fragClamp((tt-T.color)/0.2),z=1+(1-fragOut((tt-T.color)/0.3))*1.5;
    ctx.save();ctx.globalAlpha=a;ctx.font='bold 17px system-ui';ctx.fillStyle=R.col;ctx.fillText(R.name.toUpperCase(),X,70);
    ctx.save();ctx.translate(X,406);ctx.scale(z,z);ctx.font='italic 900 30px system-ui';ctx.lineWidth=7;ctx.strokeStyle='#12062b';
-   const msg=o.dup?'PERSONAJE REPETIDO':'¡NUEVO PERSONAJE!';ctx.strokeText(msg,0,0);ctx.fillStyle=o.dup?'#cfc4ee':'#ffd54a';ctx.fillText(msg,0,0);ctx.restore();
-   ctx.font='bold 14px system-ui';ctx.fillStyle='#fff3c4';ctx.fillText(o.dup?'+'+o.refund+' fragmentos de vuelta':'Ya podés elegirlo en la selección de personaje',X,436);
+   const msg=o.title?o.title:o.dup?'PERSONAJE REPETIDO':'¡NUEVO PERSONAJE!';ctx.strokeText(msg,0,0);ctx.fillStyle=o.dup?'#cfc4ee':'#ffd54a';ctx.fillText(msg,0,0);ctx.restore();
+   ctx.font='bold 14px system-ui';ctx.fillStyle='#fff3c4';ctx.fillText(o.sub?o.sub:o.dup?'+'+o.refund+' fragmentos de vuelta':'Ya podés elegirlo en la selección de personaje',X,436);
    ctx.font='12px system-ui';ctx.fillStyle='#b4a6d8';ctx.fillText('Probabilidad: '+(o.p*100).toFixed(1).replace('.',',')+'%'+(o.dev?'  ·  modo pruebas: no se guarda':''),X,456);
    ctx.font='bold 14px system-ui';ctx.fillStyle='#d9c2ff';ctx.fillText(fragBank+' fragmentos',X+10,480);drawFragGem(X-52,479,7);
    if(o.dup)for(let i=0;i<o.refund;i++){const q=(tt-T.color-0.2-i*0.06)/0.6;if(q>0&&q<1)drawFragGem(X+Math.sin(i*2.4)*140*(1-q)-52*q,CY+(479-CY)*q*q,9)} // devolución

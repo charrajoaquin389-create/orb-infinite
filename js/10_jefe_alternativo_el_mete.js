@@ -498,12 +498,12 @@ addEventListener('wheel',e=>{if(scene==='menu'&&shopOpen&&!chestOp&&!slotOp&&!ro
 const SHOP_DET={x:652,y:104,w:284,h:424},SHOP_PREV={x:668,y:120,w:252,h:152},SHOP_BUY={x:668,y:SHOP_DET.y+SHOP_DET.h-62,w:252,h:46},SHOP_BACK={x:24,y:520,w:176,h:40};
 let shopData=(()=>{try{const r=JSON.parse(localStorage.getItem(SHOP_KEY));if(r&&typeof r==='object')return{own:Array.isArray(r.own)?r.own.filter(x=>typeof x==='string'):[],kill:typeof r.kill==='string'?r.kill:'',rel:Array.isArray(r.rel)?r.rel.filter(x=>typeof x==='string').slice(0,2):[]}}catch(e){}return{own:[],kill:'',rel:[]}})();
 function saveShop(){try{localStorage.setItem(SHOP_KEY,JSON.stringify(shopData))}catch(e){}}
-const killFxOn=()=>shopData.kill==='aura'; // ¿hay un efecto de eliminación equipado?
+const killFxOn=()=>!!shopData.kill; // ¿hay un efecto de eliminación equipado?
 const relicOn=id=>shopData.rel.includes(id);
 const shopOwn=id=>!CHESTS[id]&&id!=='slots'&&id!=='roulette'&&id!=='blackjack'&&id!=='fragchest'&&(devOn||shopData.own.includes(id)); // los cofres nunca "se adquieren": se pueden abrir cuantas veces quieras // en modo pruebas todo cuenta como comprado (sin modificar lo realmente comprado)
 const shopItems=()=>SHOP_TABS[shopTab].id==='inv'?shopRelList():SHOP_ITEMS.filter(i=>i.tab===SHOP_TABS[shopTab].id); // Inventario = reliquias compradas, las equipadas primero
 const shopCur=()=>{const l=shopItems();return l[Math.max(0,Math.min(shopSel,l.length-1))]};
-const shopEq=it=>it.tab==='relic'?shopData.rel.includes(it.id):shopData.kill===it.id;
+const shopEq=it=>it.slot?cosGet(it.slot)===it.id:it.tab==='relic'?shopData.rel.includes(it.id):shopData.kill===it.id;
 function shopSfx(it){if(it.id==='totem')sfxTotem();else if(it.id==='aura')sfxKillAura();else if(it.id==='shark')sfxTone(330,660,0.18,0.05,'triangle');else if(it.id==='magnet')sfxTone(700,420,0.22,0.045,'sine');else if(it.id==='hermes')sfxTone(440,880,0.18,0.05,'triangle');else if(it.id==='dreamshield')sfxTone(820,410,0.28,0.06,'sine');else if(it.id==='thorns')sfxTone(620,310,0.16,0.05,'sawtooth');else if(it.id==='dice'){sfxTone(300,520,0.05,0.04,'square');sfxTone(420,260,0.05,0.04,'square',0.07);sfxTone(360,720,0.1,0.05,'square',0.14)}}
 function shopAct(){ // comprar (si aún no es tuyo) o equipar / quitar. Máx. 2 reliquias equipadas (EQUIP_MAX, js/18); las animaciones también están en js/18
  const it=shopCur();if(!it)return;
