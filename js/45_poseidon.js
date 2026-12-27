@@ -1,6 +1,6 @@
 // ---- Jefe: POSEIDÓN (tridente · tiburón · pirañas · remolino · géiseres) ----
 // Todo se engancha desde aquí. Números para balancear:
-const PS={dmg:{tri:24,tib:30,pir:9,rem:28,gei:9},cd:{tri:2,tib:2.2,pir:2.8,rem:3.4,gei:2.6},rage:1.4};
+const PS={dmg:{tri:18,tib:22,pir:7,rem:20,gei:7},cd:{tri:2.5,tib:2.8,pir:3.4,rem:4.2,gei:3.2},rage:1.25};
 const psPhase=e=>{const f=e.health.hp/e.health.max;return f>0.7?1:f>0.35?2:3};
 const psNear=(x,y,r)=>player.health.alive&&Math.hypot(player.x-x,player.y-y)<r+player.r;
 function psAdd(e,k,f){
@@ -151,7 +151,7 @@ function psCrown(e){
  if(!e.bo.hz||!e.bo.hz.some(h=>h.k==='tri'))psTrident(e.x+e.r+8,e.y+Math.sin(t*3+1)*5,-1.57+Math.sin(t*2)*0.08);
 }
 {
- ENEMIES.poseidon={r:44,hp:1300,score:700,ranged:false,boss:true,color:'#1677b8',speed:105,dmg:16,posei:true};
+ ENEMIES.poseidon={r:44,hp:1000,score:700,ranged:false,boss:true,color:'#1677b8',speed:95,dmg:12,posei:true};
  const ai=bossAI;bossAI=(e,dt,d,ux,uy)=>e.t.posei?psAI(e,dt,d,ux,uy):ai(e,dt,d,ux,uy);
  const tele=drawBossTele;drawBossTele=e=>e.t.posei?psAura(e):tele(e);
  const body=drawBossBody;drawBossBody=e=>e.t.posei?psCrown(e):body(e);
