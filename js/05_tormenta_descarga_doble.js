@@ -59,7 +59,7 @@ function drawRays(){
  for(const e of enemies){if(!(e.stun>0)||!visible(e,60))continue; // enemigo aturdido: chispas
   for(let i=0;i<4;i++){const an=rnd()*6.283;jag(e.x+Math.cos(an)*e.r*0.4,e.y+Math.sin(an)*e.r*0.4,e.x+Math.cos(an+1.1)*(e.r+14),e.y+Math.sin(an+1.1)*(e.r+14),rnd,8,[[5,'80,170,255',0.6],[1.6,'255,250,200',1]],1)}}
 }
-function addStrike(x0,y0,x1,y1){player.st.strikes.push({x0,y0,x1,y1,t:0,max:0.25,seed:Math.random()*1e6|0})}
+function addStrike(x0,y0,x1,y1){player.st.strikes.push({x0,y0,x1,y1,t:0,max:0.3,seed:Math.random()*1e6|0})}
 function castCloud(){
  const st=player.st,u=CHARS[charId].ult;
  st.clouds.push({id:Date.now()%100000,ox:player.x,oy:player.y,a:player.ang,x:player.x,y:player.y,r:player.r*u.scale,t:0,tk:0.25});
@@ -96,35 +96,89 @@ function jag(x0,y0,x1,y1,rnd,jit,layers,a){ // rayo en zigzag con varias capas (
  for(const[w,col,al]of layers){ctx.strokeStyle='rgba('+col+','+(al*a)+')';ctx.lineWidth=w;ctx.beginPath();pts.forEach((q,i)=>ctx[i?'lineTo':'moveTo'](q[0],q[1]));ctx.stroke()}
  ctx.lineJoin='miter';ctx.lineCap='butt';
 }
-function drawStormBody(){ // nube: cuerpo oscuro con remolinos (se dibuja bajo los enemigos)
- const st=player.st;if(!st)return;
- if(st.clouds.length){const a0=cloudAlpha(st.clouds[0]),cx=Math.round(cam.x)-24,cy=Math.round(cam.y)-24;ctx.fillStyle='rgba(8,14,40,'+0.34*a0+')';ctx.fillRect(cx,cy,W+48,H+48)} // cielo mas oscuro
+// -- Aspecto de CLIMA TEMPESTUOSO (solo dibujo: daño, radio y duración no cambian) --
+let stCloudImg=null;
+function stCloudSprite(){ // la nube se pre-dibuja una sola vez (dos capas con brazos en espiral): después solo se rota, barato en el celu
+ if(stCloudImg)return stCloudImg;
+ return stCloudImg=[0,1].map(v=>{const S=512,m=S/2,cn=document.createElement('canvas');cn.width=cn.height=S;const g=cn.getContext('2d'),rnd=mkRng(91+v*57);
+  const puff=(x,y,r,col,al)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba('+col+','+al+')');gr.addColorStop(0.62,'rgba('+col+','+al*0.7+')');gr.addColorStop(1,'rgba('+col+',0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+  for(let arm=0;arm<4;arm++)for(let i=0;i<30;i++){const k=i/29,an=arm*1.5708+k*2.5+(rnd()-0.5)*0.3+v*0.8,d=m*(0.14+0.67*k+(rnd()-0.5)*0.07),r=m*(0.11+0.08*rnd())*(1-0.2*k),x=m+Math.cos(an)*d,y=m+Math.sin(an)*d;
+   puff(x,y+r*0.22,r*1.05,'6,9,32',0.34);puff(x,y,r,v?'62,50,128':'36,56,120',0.36);puff(x-r*0.22,y-r*0.3,r*0.55,v?'165,145,240':'125,175,250',0.19)}
+  return cn});
+}
+function stBolt(x0,y0,x1,y1,rnd,jit){ // puntos de un rayo quebrado (desplazamiento de punto medio)
+ let p=[[x0,y0],[x1,y1]];
+ for(let k=0;k<4;k++){const q=[p[0]];
+  for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,j=(rnd()-0.5)*jit;q.push([(a[0]+b[0])/2-dy/L*j,(a[1]+b[1])/2+dx/L*j],b)}
+  p=q;jit*=0.55}
+ return p;
+}
+function stStroke(p,w,al){ // halo azul + cuerpo celeste + núcleo blanco
+ ctx.lineJoin='round';ctx.lineCap='round';
+ for(const[m,col,o]of[[4.2,'50,110,255',0.22],[2,'110,200,255',0.8],[0.8,'255,255,255',1]]){ctx.strokeStyle='rgba('+col+','+o*al+')';ctx.lineWidth=w*m;ctx.beginPath();p.forEach((q,i)=>ctx[i?'lineTo':'moveTo'](q[0],q[1]));ctx.stroke()}
+ ctx.lineJoin='miter';ctx.lineCap='butt';
+}
+function stGlow(x,y,r,col,al){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+col+','+al+')');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+function stSkyBolt(x0,x1,y1,seed,w,al){ // rayo que baja del cielo, con ramas y fogonazo en el piso
+ const rnd=mkRng(seed),p=stBolt(x0,y1-440,x1,y1,rnd,95);
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ stStroke(p,w,al);
+ for(let i=0;i<3;i++){const q=p[3+(rnd()*(p.length-6)|0)],sd=rnd()<0.5?-1:1;stStroke(stBolt(q[0],q[1],q[0]+sd*(35+rnd()*65),q[1]+30+rnd()*75,rnd,34),w*0.4,al*0.85)}
+ stGlow(x1,y1,62*(0.6+0.4*al),'120,190,255',0.8*al);stGlow(x1,y1,22,'255,255,255',al);
+ ctx.translate(x1,y1);ctx.scale(1,0.6); // grietas eléctricas que corren por el piso
+ for(let i=0;i<6;i++){const an=i*1.047+rnd()*0.7,L=26+rnd()*34;stStroke(stBolt(0,0,Math.cos(an)*L,Math.sin(an)*L,rnd,14),w*0.32,al)}
+ ctx.restore();
+}
+const stHash=n=>{const s=Math.sin(n*91.73)*43758.5453;return s-Math.floor(s)};
+function drawStormBody(){ // cielo oscuro, piso iluminado, nube en espiral y borde electrificado (bajo los enemigos)
+ const st=player.st;if(!st)return;const t=performance.now();
+ if(st.clouds.length){const c=st.clouds[0],a0=cloudAlpha(c),cx=Math.round(cam.x)-24,cy=Math.round(cam.y)-24,g=ctx.createRadialGradient(c.x,c.y,c.r*0.8,c.x,c.y,c.r*4);
+  g.addColorStop(0,'rgba(10,14,48,'+0.2*a0+')');g.addColorStop(1,'rgba(5,6,26,'+0.55*a0+')');ctx.fillStyle=g;ctx.fillRect(cx,cy,W+48,H+48)}
  for(const c of st.clouds){
-  const a=cloudAlpha(c),R=c.r*easeOut(Math.min(1,c.t/0.3));if(a<=0)continue;
-  ctx.fillStyle='rgba(0,0,0,'+0.28*a+')';ctx.beginPath();ctx.ellipse(c.x+34,c.y+46,R*1.02,R*0.9,0,0,7);ctx.fill(); // sombra proyectada
-  const g=ctx.createRadialGradient(c.x,c.y,R*0.1,c.x,c.y,R);g.addColorStop(0,'rgba(70,105,175,'+0.4*a+')');g.addColorStop(1,'rgba(22,38,95,'+0.55*a+')');
+  const a=cloudAlpha(c),R=c.r*easeOut(Math.min(1,c.t/0.3));if(a<=0||R<2)continue;
+  const g=ctx.createRadialGradient(c.x,c.y,0,c.x,c.y,R);g.addColorStop(0,'rgba(10,18,56,'+0.45*a+')');g.addColorStop(0.75,'rgba(24,46,120,'+0.42*a+')');g.addColorStop(1,'rgba(60,150,255,'+0.34*a+')');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.x,c.y,R,0,7);ctx.fill();
-  for(let i=0;i<9;i++){const an=i*0.698+c.t*0.35,d=R*0.55,rr=R*(0.3+0.05*Math.sin(c.t*2+i)),bx=c.x+Math.cos(an)*d,by=c.y+Math.sin(an)*d;
-   ctx.fillStyle='rgba(18,30,72,'+0.28*a+')';ctx.beginPath();ctx.arc(bx,by,rr,0,7);ctx.fill();
-   ctx.fillStyle='rgba(120,170,255,'+0.09*a+')';ctx.beginPath();ctx.arc(bx-rr*0.25,by-rr*0.25,rr*0.6,0,7);ctx.fill()}
-  ctx.strokeStyle='rgba(130,205,255,'+0.7*a+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(c.x,c.y,R,0,7);ctx.stroke();
-  ctx.strokeStyle='rgba(160,220,255,'+0.3*a+')';ctx.lineWidth=1.5;ctx.setLineDash([6,8]);ctx.lineDashOffset=-c.t*25;ctx.beginPath();ctx.arc(c.x,c.y,R*0.62,0,7);ctx.stroke();ctx.setLineDash([]);
+  const img=stCloudSprite();
+  for(let v=0;v<(Q.fx?2:1);v++){const s=R*(v?1.7:2.16);ctx.save();ctx.globalAlpha=a*(v?0.6:0.85);ctx.translate(c.x,c.y);ctx.rotate(-c.t*(v?1.05:0.55));ctx.drawImage(img[v],-s/2,-s/2,s,s);ctx.restore()}
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  const fr=mkRng(Math.floor(t/110)+c.id*31); // relámpagos dentro de la nube
+  for(let i=0;i<4;i++){const an=fr()*6.283,d=fr()*R*0.65,on=fr()<0.45,s=R*(0.25+fr()*0.3);if(on)stGlow(c.x+Math.cos(an)*d,c.y+Math.sin(an)*d,s,i%2?'170,140,255':'110,185,255',0.42*a)}
+  stGlow(c.x,c.y,R*0.3,'140,200,255',(0.22+0.1*Math.sin(c.t*9))*a); // ojo de la tormenta
+  const er=mkRng(Math.floor(t/60)+c.id*7),ring=[];
+  for(let i=0;i<64;i++){const an=i/64*6.283,d=R+(er()-0.5)*9;ring.push([c.x+Math.cos(an)*d,c.y+Math.sin(an)*d])}
+  ring.push(ring[0]);stStroke(ring,2.4,a*0.9);
+  ctx.lineCap='round';ctx.strokeStyle='rgba(190,230,255,'+0.55*a+')';ctx.lineWidth=3;
+  for(let i=0;i<3;i++){const s=-c.t*2.2+i*2.094;ctx.beginPath();ctx.arc(c.x,c.y,R+9,s,s+0.75);ctx.stroke()}
+  ctx.restore();
  }
 }
-function drawStormOver(){ // rayos de las manos, arcos eléctricos dentro de la nube, rayos que caen, enemigos electrizados y chispas del jugador
+function drawStormOver(){ // rayos de las manos, lluvia, arcos, rayos del cielo, enemigos electrizados y chispas del jugador
  const st=player.st;if(!st)return;const t=performance.now();
  if(player.health.alive)drawRays();
- const L=[[7,'60,150,255',0.3],[3,'120,205,255',0.85],[1.2,'255,255,255',1]];
  for(const c of st.clouds){
-  const a=cloudAlpha(c),R=c.r*easeOut(Math.min(1,c.t/0.3));if(a<=0)continue;
+  const a=cloudAlpha(c),R=c.r*easeOut(Math.min(1,c.t/0.3));if(a<=0||R<2)continue;
   const rnd=mkRng(Math.floor(t/70)+c.id*977); // titila ~14 veces por segundo
-  for(let i=0;i<6;i++){const a0=rnd()*6.283,d0=Math.sqrt(rnd())*R*0.92,a1=rnd()*6.283,d1=Math.sqrt(rnd())*R*0.92;
-   jag(c.x+Math.cos(a0)*d0,c.y+Math.sin(a0)*d0,c.x+Math.cos(a1)*d1,c.y+Math.sin(a1)*d1,rnd,R*0.12,L,a)}
-  if(Math.floor(t/70)%5===0){ctx.fillStyle='rgba(180,225,255,'+0.07*a+')';ctx.beginPath();ctx.arc(c.x,c.y,R,0,7);ctx.fill()} // relámpago de fondo
-  for(const e of enemies){if(Math.hypot(e.x-c.x,e.y-c.y)<R+e.r*0.3&&visible(e,60)){
-   ctx.strokeStyle='rgba(130,210,255,'+(0.45+0.4*Math.sin(t/40+e.x))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.r+4,0,7);ctx.stroke()}}
+  ctx.save();
+  if(Q.fx){const n=Math.round(60*Q.p); // lluvia con salpicaduras
+   ctx.lineCap='round';
+   for(let i=0;i<n;i++){const an=stHash(i+1)*6.283,d=Math.sqrt(stHash(i+200))*R*0.97,x=c.x+Math.cos(an)*d,y=c.y+Math.sin(an)*d,p=(t/520+stHash(i+400))%1;
+    if(p<0.8){const h=(0.8-p)*130,fx=x-h*0.28,fy=y-h;ctx.strokeStyle='rgba(185,215,255,'+0.5*a+')';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx-4,fy-14);ctx.stroke()}
+    else{const q=(p-0.8)*5;ctx.strokeStyle='rgba(200,230,255,'+0.55*(1-q)*a+')';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(x,y,2+q*9,1+q*4,0,0,7);ctx.stroke()}}}
+  ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<3;i++){if(rnd()<0.35)continue;const an=rnd()*6.283,L=R*(0.7+rnd()*0.3); // latigazos del centro al borde
+   stStroke(stBolt(c.x,c.y,c.x+Math.cos(an)*L,c.y+Math.sin(an)*L,rnd,R*0.3),1.3,a*0.55)}
+  for(let i=0;i<5;i++){const s=rnd()*6.283,e=s+0.25+rnd()*0.3; // arcos saltando en el borde
+   stStroke(stBolt(c.x+Math.cos(s)*R,c.y+Math.sin(s)*R,c.x+Math.cos(e)*R,c.y+Math.sin(e)*R,rnd,26),1.2,a*0.8)}
+  ctx.restore();
+  for(const e of enemies){if(!e.health.alive||Math.hypot(e.x-c.x,e.y-c.y)>=R+e.r*0.3||!visible(e,60))continue; // atrapado y frenado: aro eléctrico giratorio a sus pies
+   ctx.strokeStyle='rgba(150,220,255,'+(0.55+0.35*Math.sin(t/40+e.x))*a+')';ctx.lineWidth=2.5;ctx.setLineDash([7,6]);ctx.lineDashOffset=-t/18;
+   ctx.beginPath();ctx.ellipse(e.x,e.y+e.r*0.55,e.r+8,(e.r+8)*0.5,0,0,7);ctx.stroke();ctx.setLineDash([])}
+  if(c.t<0.45){const k=1-c.t/0.45; // invocación: un rayo golpea al mago y salta hasta donde nace la nube
+   stSkyBolt(c.ox-40,c.ox,c.oy,c.id+Math.floor(t/60),4.5,k);
+   ctx.save();ctx.globalCompositeOperation='lighter';stStroke(stBolt(c.ox,c.oy,c.x,c.y,mkRng(c.id+Math.floor(t/45)),70),3.2,k);ctx.restore()}
  }
- for(const k of st.strikes){const a=1-k.t/k.max;jag(k.x0,k.y0,k.x1,k.y1,mkRng(k.seed),Math.hypot(k.x1-k.x0,k.y1-k.y0)*0.18,[[10,'60,150,255',0.35],[4,'130,210,255',0.9],[1.6,'255,255,255',1]],a)}
+ for(const k of st.strikes){const a=Math.max(0,1-k.t/k.max);
+  stSkyBolt(k.x0,k.x1,k.y1,k.seed+Math.floor(k.t/0.07),3.2,a*(k.t>0.08&&k.t<0.12?0.45:1))} // parpadeo, como un rayo real
  if(player.health.alive&&(st.ult.charge>=CHARS[charId].ult.max||st.clouds.length)){ // chispas alrededor del jugador: ulti lista
   const rnd=mkRng(Math.floor(t/80));
   for(let i=0;i<3;i++){const an=rnd()*6.283;jag(player.x+Math.cos(an)*(player.r+2),player.y+Math.sin(an)*(player.r+2),player.x+Math.cos(an+0.5)*(player.r+16),player.y+Math.sin(an+0.5)*(player.r+16),rnd,6,[[4,'80,170,255',0.4],[1.4,'220,245,255',1]],1)}
