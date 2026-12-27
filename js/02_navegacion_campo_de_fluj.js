@@ -410,14 +410,15 @@ addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.met
 addEventListener('resize',()=>{if(innerHeight>innerWidth&&scene==='play'&&!over&&!paused)setPause(true)}); // vertical: pausa
 function abCount(){ // cuántos botones de habilidad (1 y 2) tiene el personaje en el celu
  if(player.cb||player.sv||player.wr||player.rp||player.un)return 2;
- if(player.sw||player.or||player.mz||player.ra||player.su||player.sj||player.st||player.ki)return 1;
+ if(player.sw||player.or||player.mz||player.ra||player.su||player.sj||player.st||player.ki||XH_NOMBRE[charId])return 1;
  return 0}
 function abAutoAim(){ // botón de habilidad tocado SIN estar apuntando: la habilidad sale sola hacia el enemigo más cercano (Reaper: el Paso de Sombra va hacia donde te mueves)
  const p=player,mv=Math.hypot(tj.mx,tj.my);let ux=tj.dx,uy=tj.dy,dist=260,near=null,nd=720;
- for(const e of enemies){if(!e.health.alive)continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<nd){nd=d;near=e}}
+ for(const e of enemies){if(!e.health.alive||e===grb.held)continue; /* Itadori: no apuntar al que tiene agarrado */ const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<nd){nd=d;near=e}}
  if(p.rp){if(mv>0.2){ux=tj.mx/mv;uy=tj.my/mv}dist=CHARS[charId].step.range}
  else if(near){const d=Math.max(nd,1);ux=(near.x-p.x)/d;uy=(near.y-p.y)/d;dist=Math.max(40,nd)}
  else if(mv>0.2){ux=tj.mx/mv;uy=tj.my/mv}
+ if(charId==='pulse')dist=Math.min(150,dist*0.6); // Emilia: el espejo queda entre ella y el enemigo
  const z=zoomV,vx=p.x-cam.x+ux*dist,vy=p.y-cam.y+uy*dist;mraw.x=W/2+(vx-W/2)*z;mraw.y=H/2+(vy-H/2)*z;syncMouse()}
 function touchTick(dt){ // el stick de apuntar mueve el 'cursor' alrededor del jugador y dispara al empujarlo
  if(scene!=='play')return;

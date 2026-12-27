@@ -235,3 +235,7 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 ### js/53_mapa_grande.js
 
 - MAPA GRANDE: tocar o hacer clic en el minimapa (o M en PC) lo abre a pantalla completa, con los enemigos simplificados y una lista por tipo. Pausa el juego. Enganches: js/11 loop (pausa y dibujo) y js/34 fbInPlay.
+
+### js/54_deslizar.js
+
+- Deslizar con el dedo las listas de la Tienda y del Bestiario. Los botones táctiles de Emilia, Itadori, Barbablanca y Osario salen de xhChip (js/35) y abCount (js/02).

@@ -84,7 +84,7 @@ function drawShop(){
  // lista de la categoría
  ctx.fillStyle=tab.col;ctx.font='bold 13px system-ui';ctx.textAlign='left';ctx.fillText(tab.name.toUpperCase(),232,112);ctx.fillStyle='#7d8598';ctx.font='12px system-ui';ctx.fillText(tab.sub,232,131);
  {const n=items.length;shopTop=Math.max(0,Math.min(shopTop,n-shopVis()));if(shopSel<shopTop)shopTop=shopSel;if(shopSel>shopTop+shopVis()-1)shopTop=shopSel-shopVis()+1;
-  if(n>shopVis()){ctx.textAlign='right';ctx.fillStyle='#7d8598';ctx.font='12px system-ui';ctx.fillText((shopTop+1)+'–'+(shopTop+shopVis())+' de '+n+'  ·  ↑↓ / rueda',628,112)}}
+  if(n>shopVis()){ctx.textAlign='right';ctx.fillStyle='#7d8598';ctx.font='12px system-ui';ctx.fillText((shopTop+1)+'–'+(shopTop+shopVis())+' de '+n+'  ·  '+(cfg.touch?'deslizá':'↑↓ / rueda'),628,112)}}
  if(shopTab===INV_TAB)drawInvSlots(); // 2 slots grandes (js/18)
  items.forEach((m,i)=>{if(i<shopTop||i>=shopTop+shopVis())return;const R=SHOP_ROW_R(i),sel=m===it,hov=inR(R),rc=SHOP_RAR[m.rar],mo=shopOwn(m.id),me=shopEq(m);
   ctx.beginPath();ctx.roundRect(R.x,R.y,R.w,R.h,12);ctx.fillStyle=sel?'rgba(255,255,255,.07)':hov?'rgba(255,255,255,.05)':'rgba(255,255,255,.028)';ctx.fill();

@@ -16,7 +16,9 @@ function xhHit(e,d,col){ // daño de habilidad: pasa por mkHealth (cartas, buffs
  if(!xhAlive(e))return 0;const r=e.health.damage(d);if(r>0)addDmg(e.x,e.y,r,col||'#ffe066');return r}
 function xhPush(e,vx,vy,t){if(e.t&&e.t.boss)return;e.kvx=vx;e.kvy=vy;e.kt=Math.max(e.kt||0,t)} // empuje del juego (js/03: e.kt/e.kvx/e.kvy, con paredes)
 function xhStun(e,s){if(e.t&&e.t.boss)return;e.stun=Math.max(e.stun||0,s)} // aturdido: freezeMul (js/04) lo deja quieto y vibra al dibujarse
+const XH_NOMBRE={pulse:'ESPEJO',itadori:'AGARRE',barbablanca:'SISMO',osario:'HUESOS'}; // nombre del botón táctil
 function xhChip(label,left,max,col){ // casilla "[1] …" de habilidad con enfriamiento (misma posición y estilo que la de Sukuna)
+ if(cfg.touch){drawAbBtn(0,label||XH_NOMBRE[charId]||'HAB',Math.max(0,left),max,col||'#fff',!!label);return} // en el celu es un botón que se toca
  const bx=W/2-282,by=H-52,rdy=left<=0;ctx.save();ctx.fillStyle='rgba(10,12,18,.8)';ctx.fillRect(bx,by,76,26);
  if(!rdy){ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(bx,by,76*(1-left/max),26)}
  ctx.strokeStyle=rdy?(col||'#fff'):'#667';ctx.lineWidth=2;ctx.strokeRect(bx,by,76,26);
