@@ -65,8 +65,47 @@ XH.und.push(()=>{const k=cosOn('trail');if(k)trailDraw(myTrail,k)});
 
 // ---------- EFECTOS DE ELIMINACIÓN (dependen solo del tiempo T, así sirven también de vista previa) ----------
 const FX_T=1.15,myFx=[];
+// ---- Agujero negro: todo entra y sale con curvas suaves; luces aditivas y bordes difuminados ----
+const HOLE_T=1.8,fxDur=k=>k==='fx_hole'?HOLE_T:FX_T;
+const soft=x=>{x=clamp01(x);return x*x*(3-2*x)},eOut=x=>1-Math.pow(1-clamp01(x),3);
+function holeDisk(R,from,to,env,T){ // mitad del disco de acreción: capas anchas y tenues + un filo caliente
+ const g=ctx.createLinearGradient(-R*2.3,0,R*2.3,0);g.addColorStop(0,'#fff0d0');g.addColorStop(0.25,'#ff9d6b');g.addColorStop(0.6,'#c25cff');g.addColorStop(1,'#4b2bd0');
+ ctx.save();ctx.rotate(-0.32+Math.sin(T*2.2)*0.06);ctx.scale(1,0.34);ctx.strokeStyle=g;
+ for(const [m,w,a] of[[1.85,0.95,0.1],[1.8,0.6,0.18],[1.7,0.34,0.35],[1.55,0.16,0.6],[1.42,0.06,0.95]]){ctx.globalAlpha=a*env;ctx.lineWidth=R*w;ctx.beginPath();ctx.arc(0,0,R*m,from,to);ctx.stroke()}
+ ctx.restore()}
+function holeDraw(r,col,T){
+ const grow=eOut(T/0.5),shut=soft((T-1.15)/0.3),end=clamp01((T-1.4)/0.4),env=soft(T/0.3)*(1-soft(end));
+ const R=r*(0.25+0.85*grow)*(1-shut)*(1+0.04*Math.sin(T*14));
+ ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
+ glow(0,0,r*(1.5+2.4*grow),'110,50,255',0.42*env);glow(0,0,r*2*grow,'255,90,190',0.2*env*(1-shut*0.5));
+ // filamentos que caen en espiral: cada uno nace y muere transparente, con cola que se afina
+ const num=myFx.length>8?10:22;
+ for(let i=0;i<num;i++){const p=(T*0.8+i*0.618)%1,fade=Math.sin(Math.PI*p)*env*(1-shut);if(fade<0.02)continue;ctx.lineCap='butt';
+  const at=q=>{const d=R*0.95+Math.pow(1-q,1.7)*r*3.1,a=i*2.399+q*q*5.5+T*1.8;return[Math.cos(a)*d,Math.sin(a)*d*0.8]};
+  ctx.strokeStyle=i%4===0?'#ffc58a':i%3===0?'#ff7ad9':'#a983ff';let a=at(p);
+  for(let k=1;k<=7;k++){const b=at(Math.max(0,p-k*0.028)),f=1-k/8;ctx.globalAlpha=fade*f*0.8;ctx.lineWidth=0.4+f*2.8;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();a=b}}
+ if(R>0.5){
+  holeDisk(R,Math.PI,TAU,env,T); // por detrás del núcleo
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  const c=ctx.createRadialGradient(0,0,0,0,0,R*1.35);c.addColorStop(0,'rgba(0,0,0,1)');c.addColorStop(0.68,'rgba(6,0,16,'+env+')');c.addColorStop(1,'rgba(30,0,70,0)');disc(0,0,R*1.35,c);
+  ctx.globalCompositeOperation='lighter';
+  for(const [w,a] of[[0.5,0.08],[0.26,0.2],[0.11,0.5],[0.04,0.95]]){ctx.globalAlpha=a*env;ctx.strokeStyle=w<0.05?'#fff4ff':'#c690ff';ctx.lineWidth=R*w;ctx.beginPath();ctx.arc(0,0,R*1.02,0,TAU);ctx.stroke()} // anillo de fotones
+  holeDisk(R,0,Math.PI,env,T)} // por delante
+ // el enemigo se estira y gira hacia adentro, dejando una estela de sí mismo
+ ctx.globalCompositeOperation='source-over';
+ const k=clamp01((T-0.05)/1.05);
+ for(let j=6;j>=0;j--){const q=k-j*0.028;if(q<0||q>=0.995)continue;const e=q*q*(3-2*q),a=e*e*11-1,d=Math.sin(Math.PI*e)*r*1.5,s=1-e*e;
+  ctx.save();ctx.globalAlpha=(j?0.32*(1-j/7):1)*(1-soft((q-0.75)/0.25));ctx.translate(Math.cos(a)*d,Math.sin(a)*d*0.8);ctx.rotate(a+Math.PI/2);ctx.scale(s*(1+Math.sin(Math.PI*e)*1.3),s*(1-e*0.35));disc(0,0,r,col);disc(0,0,r*1.02,'rgba(75,20,150,'+e*0.8+')');ctx.restore()}
+ // implosión: destello difuso, dos ondas y motas que se apagan flotando
+ ctx.globalCompositeOperation='lighter';
+ const pop=clamp01((T-1.32)/0.48);
+ if(pop>0){const o=eOut(pop),f=Math.pow(1-pop,2);ctx.globalAlpha=1;
+  glow(0,0,r*(0.6+3*o),'225,190,255',0.85*f*soft(pop/0.12));
+  for(const [m,w] of[[3.8,1],[2.6,0.6]])for(const [lw,a] of[[11,0.1],[5,0.25],[1.5,0.8]]){ctx.globalAlpha=a*f;ctx.strokeStyle='#d9b0ff';ctx.lineWidth=lw*w;ctx.beginPath();ctx.arc(0,0,r*(0.2+m*o),0,TAU);ctx.stroke()}
+  ctx.globalAlpha=1;for(let i=0;i<14;i++){const a=i*2.399+pop*0.8,d=r*(0.4+o*(1.6+(i%4)*0.55));glow(Math.cos(a)*d,Math.sin(a)*d-pop*pop*14,3+(i%3)*2,i%3?'190,140,255':'255,195,140',(1-pop)*0.95)}}
+}
 function fxDraw(kind,x,y,r,col,T){
- const u=clamp01(T/FX_T);ctx.save();ctx.translate(x,y);
+ const u=clamp01(T/fxDur(kind));ctx.save();ctx.translate(x,y);
  if(kind==='fx_ice'){
   const hex=R=>[0,1,2,3,4,5].map(i=>{const a=i*TAU/6-TAU/4;return[Math.cos(a)*R*(i%2?0.95:1.15),Math.sin(a)*R*(i%2?0.95:1.15)]});
   if(T<0.55){const g=clamp01(T/0.25),sh=T>0.32?rnd(-2,2):0;ctx.translate(sh,sh);glow(0,0,r*2.4,'150,220,255',0.45*g);disc(0,0,r,col);
@@ -82,19 +121,14 @@ function fxDraw(kind,x,y,r,col,T){
    if(q<0.35){ctx.strokeStyle='rgba(255,225,120,'+(1-q/0.35)+')';ctx.lineWidth=5*(1-q/0.35)+1;ctx.beginPath();ctx.arc(0,0,r+q*170,0,TAU);ctx.stroke()}
    for(let i=0;i<12;i++){const a=i*2.4,v=40+(i%4)*28,cx=Math.cos(a)*v*q*1.6,cy=Math.sin(a)*v*q*0.7-(150+(i%3)*50)*q+330*q*q,w=Math.abs(Math.cos(q*11+i))*0.85+0.15,R=r*0.3+2;
     ctx.fillStyle='#ffc933';ctx.strokeStyle='#8f5600';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx,cy,R*w,R,0,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#fff3b8';ctx.fillRect(cx-R*w*0.35,cy-R*0.55,R*w*0.3,R*1.1)}}}
- else{const grow=clamp01(T/0.25),end=clamp01((T-0.85)/0.3),R=r*(0.55+0.65*grow)*(1-end);glow(0,0,r*3*(1-end*0.6),'150,70,255',0.55*grow);
-  if(T<0.75){const k=clamp01(T/0.75);ctx.save();ctx.rotate(k*k*9);ctx.translate(r*1.3*Math.sin(k*3.14)*0.5,0);ctx.rotate(k*4);ctx.scale((1-k)*(1+k*1.8),(1-k)*(1-k*0.5));disc(0,0,r,col);ctx.restore()}
-  ctx.lineCap='round';for(let i=0;i<14;i++){const d=(1-((T*1.5+i/14)%1))*r*2.8*(1-end)+R*0.6,a=i*2.4+T*7+r*3/(d+1);ctx.strokeStyle=i%3?'#c58bff':'#ffb060';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,d,a,a+0.7);ctx.stroke()}
-  ctx.save();ctx.rotate(-0.35);ctx.scale(1,0.38);for(const [m,w,c] of[[1.9,7,'rgba(190,110,255,.8)'],[1.55,3,'#ffd090']]){ctx.strokeStyle=c;ctx.lineWidth=w*(1-end);ctx.beginPath();ctx.arc(0,0,R*m,0,TAU);ctx.stroke()}ctx.restore()
-  disc(0,0,R,'#05000d');ctx.strokeStyle='#e9d0ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.stroke();
-  if(end>0){ctx.strokeStyle='rgba(235,215,255,'+(1-end)+')';ctx.lineWidth=7*(1-end)+1;ctx.beginPath();ctx.arc(0,0,r*0.4+end*r*3.4,0,TAU);ctx.stroke();glow(0,0,r*2,'255,255,255',(1-end)*0.8)}}
+ else holeDraw(r,col,T);
  ctx.restore()}
 function fxSound(k){if(!sfxOk('newfx',60))return;
  if(k==='fx_ice'){fragSnd(2400,1700,0.18,0.03,'triangle');sfxHiss('highpass',5000,2500,0.3,0.1,1,0.55);fragSnd(1900,600,0.2,0.05,'square',0.55)}
  else if(k==='fx_coin')[1175,1397,1760,2350].forEach((f,i)=>fragSnd(f,f*1.2,0.1,0.04,'triangle',0.18+i*0.06));
- else{fragSnd(300,40,0.85,0.11,'sine');fragSnd(80,900,0.2,0.07,'sawtooth',0.85)}}
+ else{fragSnd(260,38,1.3,0.1,'sine');fragSnd(520,90,1.1,0.03,'triangle',0.1);sfxHiss('lowpass',1400,120,1.2,0.07,0.8);fragSnd(180,700,0.3,0.05,'sine',1.32)}}
 const _aura=killAura;killAura=function(x,y,r,col){const k=shopData.kill;if(k==='aura')return _aura(x,y,r,col);if(myFx.length>=30)myFx.shift();myFx.push({k,x,y,r:Math.max(12,Math.min(70,r||20)),col:col||'#ff6b6b',t:0});fxSound(k)};
-XH.upd.push(dt=>{for(let i=myFx.length-1;i>=0;i--)if((myFx[i].t+=dt)>=FX_T)myFx.splice(i,1)});
+XH.upd.push(dt=>{for(let i=myFx.length-1;i>=0;i--)if((myFx[i].t+=dt)>=fxDur(myFx[i].k))myFx.splice(i,1)});
 XH.rst.push(()=>{myFx.length=0});
 const _dkfx=drawKillFx;drawKillFx=function(){_dkfx();for(const f of myFx)fxDraw(f.k,f.x,f.y,f.r,f.col,f.t)};
 
@@ -136,7 +170,7 @@ function newArt(it,cx,cy,s,t){ // icono (también va en la carta del cofre)
  if(it.tab==='relic')return relicArt(it.id,cx,cy,s*0.85,t);
  if(it.slot==='frame')return frameDraw(it.id,cx-s*0.27,cy-s*0.09,s*0.48,s*0.18,t);
  if(it.slot==='trail'){const st=newTrail();for(let i=0;i<9;i++){const x=cx-s*0.36+i*s*0.075,y=cy+Math.sin(i*0.9)*s*0.12;st.p.push({x,y:y+((i*7)%5-2)*3,t:(8-i)*0.05,max:0.6,r:s*0.075,ph:i*1.7});st.h.push({x,y})}trailDraw(st,it.id);disc(cx+s*0.3,cy+Math.sin(7.2)*s*0.12,s*0.12,'#ff5c6c');return}
- fxDraw(it.id,cx,cy,s*0.17,'#d93a45',it.id==='fx_coin'?0.45:it.id==='fx_ice'?0.45:0.5)}
+ fxDraw(it.id,cx,cy,s*0.17,'#d93a45',it.id==='fx_hole'?0.7:0.45)}
 const _icon=shopIcon;shopIcon=function(it,cx,cy,s){if(!it.neu)return _icon(it,cx,cy,s);ctx.save();ctx.beginPath();ctx.rect(cx-s/2,cy-s/2,s,s);ctx.clip();newArt(it,cx,cy,s,0.6);ctx.restore()};
 let pv={id:'',t:0,s:newTrail()};
 const _prev=shopPreview;shopPreview=function(it,R,t){
@@ -146,7 +180,7 @@ const _prev=shopPreview;shopPreview=function(it,R,t){
  if(it.tab==='relic')relicArt(it.id,cx,cy+Math.sin(t*2.2)*3,112,t);
  else if(it.slot==='trail'){const dt=pv.id===it.id?Math.min(0.05,Math.max(0,t-pv.t)):0;if(pv.id!==it.id)pv.s=newTrail();pv.id=it.id;pv.t=t;const x=cx+Math.sin(t*2.1)*88,y=cy+Math.sin(t*4.2)*32;trailStep(pv.s,it.id,x,y,dt,true);trailDraw(pv.s,it.id);disc(x,y,17,'#ff5c6c')}
  else if(it.slot==='frame'){const x=cx-80,f=0.72;ctx.fillStyle='#2a1a22';ctx.fillRect(x,cy-11,160,22);ctx.fillStyle='#3ecf6a';ctx.fillRect(x,cy-11,160*f,22);ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('❤ 72 / 100',cx,cy+1);frameDraw(it.id,x,cy-11,160,22,t)}
- else{const c=t%1.9;if(c<0.6)disc(cx,cy,26,'#d93a45');else if(c<0.6+FX_T)fxDraw(it.id,cx,cy,26,'#d93a45',c-0.6)}
+ else{const c=t%(fxDur(it.id)+0.85);if(c<0.6)disc(cx,cy,26,'#d93a45');else if(c<0.6+fxDur(it.id))fxDraw(it.id,cx,cy,26,'#d93a45',c-0.6)}
  ctx.restore()};
 
 // ---------- COFRE DE FRAGMENTOS: ya no da solo héroes ----------
