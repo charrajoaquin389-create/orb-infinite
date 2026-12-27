@@ -138,8 +138,8 @@ function cardonOrb(e,alpha){ // cuerpo terracota, hojas de agave turquesa atrás
 }
 function cdHud(){const z=player&&player.ext;if(charId!=='cardon'||!z)return;drawChargeBar(CHARS.cardon.ult,z.ult.charge)}
 regChar('cardon',{arma:'Granada de espinas',datos:{name:'Cardón',color:'#c9773d',hp:110,speed:240,w:{dmg:16,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
-  bomb:{every:0.75,speed:620,range:340,r:10,dmg:16},
-  spine:{n:6,speed:520,range:150,r:6,dmg:8},
+  bomb:{every:0.75,speed:620,range:300,r:10,dmg:16},
+  spine:{n:6,speed:520,range:150,r:11,dmg:8},
   ult:{name:'¡PINCHOS POR TODAS PARTES!',max:100,perHit:3,range:520,fly:0.55,R:165,dur:6,every:0.75,dmg:12,slow:0.5,theme:{fill:'#c9773d',hot:['#fff0cf','#ffc457'],name:'#ffd591',textFull:'#2b1606'}}},
  init:cdInit,update:cdUpdate,draw:cdDraw,hud:cdHud,orb:cardonOrb,
  info:(V,S,UL,c)=>[V('media','Controla el espacio a media distancia.'),S('Granada de espinas','Revienta al pegar o al final del recorrido y suelta 6 púas en círculo. Cuanto más grande el enemigo, más púas recibe.'),S('Sin pasiva','Lo suyo es apuntar y encerrar a los enemigos en la zona.'),
