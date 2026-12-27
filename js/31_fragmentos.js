@@ -2,7 +2,7 @@
 // FRAGMENTOS + COFRE DE FRAGMENTOS (js/31)
 // - 1 de cada 10 enemigos suelta 1 fragmento (solo Supervivencia y Defensa, igual que los logros).
 // - En la tienda (pestaña Casino) hay un cofre especial que cuesta 20 fragmentos y da UN PERSONAJE al azar.
-// - Animación estilo "deseo" de Genshin: estrella fugaz -> impacto -> cofre con rayos -> se abre -> personaje.
+// - Animación gacha: gemas -> sello que sube de rareza -> estallido -> carta que gira -> estrellas.
 // - PERSONAJES BLOQUEADOS: solo los de FRAG_STARTERS vienen desbloqueados; el resto se consigue en el cofre.
 //   Se ven en la selección con candado (se pueden mirar, pero no jugar). La zona de pruebas y el modo dev los tienen todos.
 // - PROBABILIDADES: cada héroe tiene un puntaje 1-5 en Daño, Ulti, Mecánicas y Supervivencia (tabla FRAG_SC). El poder total
@@ -17,7 +17,6 @@ const FRAG={
  key:'orb_arena_fragmentos', // localStorage
  col:'#b46bff', // color del cofre y de las gemas
  hudY:96,       // altura del aviso "+1 fragmento" durante la partida
- T:{meteor0:0.45,hit:1.95,rise:2.0,open:3.05,reveal:3.45,done:4.5} // línea de tiempo de la animación (s)
 };
 let fragBank=(()=>{try{const n=parseInt(localStorage.getItem(FRAG.key),10);return n>0?n:0}catch(e){return 0}})();
 function fragSave(){try{localStorage.setItem(FRAG.key,String(fragBank))}catch(e){}}
@@ -170,19 +169,25 @@ drawShop=function(){_fragDrawShop.apply(this,arguments);drawFragWallet()};
 // ---------- APERTURA ----------
 let fragOp=null; // {t0,done,doneAt,prize,coinsBefore,parts,stars,last,s1..s4}
 const FRAG_AGAIN={x:W/2-232,y:H-98,w:224,h:50},FRAG_BACK={x:W/2+8,y:H-98,w:224,h:50};
+// ---- Cinemática v2: invocación (20 gemas) -> el sello SUBE de rareza -> silencio -> estallido -> carta que gira -> estrellas ----
+const fragCalm=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})(); // menos temblor y destellos
+const fragClamp=x=>Math.max(0,Math.min(1,x));
 function fragStart(){
  if(fragOp)return;
- if(!fragCan()){try{if(typeof sfxOk==='function'?sfxOk('shopno',150):true)fragSnd(150,90,0.16,0.1,'square')}catch(e){}return}
+ if(!fragCan()){fragSnd(150,90,0.16,0.1,'square');return}
  const dev=fragDev(),pick=fragRoll(),dup=heroHas(pick.id),refund=dup?Math.round(FRAG.cost*DUP_REFUND):0;
  if(!dev){fragBank-=FRAG.cost;if(dup)fragBank+=refund;else{heroBank.push(pick.id);heroSave()}fragSave()} // se cobra y se entrega al empezar: si cerrás a mitad no perdés nada
- const stars=[];for(let i=0;i<110;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:0.5+Math.random()*1.6,ph:1+Math.random()*3});
- fragOp={t0:performance.now(),done:false,doneAt:0,hero:pick.id,rar:pick.rar,p:pick.p,dup,refund,dev,parts:[],stars,last:0,s1:false,s2:false,s3:false,s4:false,burst:false};
+ const n=FRAG_RAR.indexOf(pick.rar),open=2.55+n*0.6,reveal=open+0.3,color=reveal+1;
+ const stars=[];for(let i=0;i<120;i++)stars.push({x:Math.random()*W,y:Math.random()*H,z:0.3+Math.random()*1.7});
+ fragOp={t0:performance.now(),last:0,done:false,doneAt:0,hero:pick.id,rar:pick.rar,n,p:pick.p,dup,refund,dev,parts:[],waves:[],stars,ev:{},shake:0,flash:0,
+  T:{open,reveal,color,done:color+0.45+(n+2)*0.14}};
 }
 function fragAgain(){if(!fragCan()){fragSnd(150,90,0.16,0.1,'square');return}fragOp=null;fragStart()}
-function fragSkip(){ // 1er salto: va directo a la apertura · 2º salto: directo al premio
- const o=fragOp;if(!o||o.done)return;const tt=(performance.now()-o.t0)/1000,T=FRAG.T;
- if(tt<T.open-0.05){o.s1=o.s2=true;o.t0=performance.now()-(T.open-0.05)*1000}
- else if(tt<T.done)o.t0=performance.now()-T.done*1000}
+function fragSkip(){ // 1er salto: al silencio previo · 2º salto: directo al premio
+ const o=fragOp;if(!o||o.done)return;const tt=(performance.now()-o.t0)/1000,T=o.T;
+ const mute=a=>a.forEach(k=>o.ev[k]=1);
+ if(tt<T.open-0.45){mute(['in','up1','up2','up3']);for(let i=0;i<FRAG.cost;i++)o.ev['g'+i]=1;o.t0=performance.now()-(T.open-0.45)*1000}
+ else if(tt<T.done){mute(['hush','open','flip','color']);for(let i=0;i<5;i++)o.ev['s'+i]=1;o.t0=performance.now()-T.done*1000}}
 function fragKey(e){
  const o=fragOp;if(e.repeat){e.preventDefault();return}
  if(e.code==='Escape'||e.code==='Backspace'||e.code==='KeyB'){e.preventDefault();if(o.done)fragOp=null;else fragSkip();return}
@@ -190,127 +195,125 @@ function fragKey(e){
 function fragClick(){
  const o=fragOp;if(!o.done){fragSkip();return}
  if(inR(FRAG_AGAIN))fragAgain();else if(inR(FRAG_BACK))fragOp=null}
-
-function fragBurst(o){ // monedas y chispas al abrirse la tapa
- const cx=W/2,cy=H*0.5;
- for(let i=0;i<30;i++){const a=-Math.PI/2+(Math.random()-0.5)*1.5,v=260+Math.random()*420;o.parts.push({k:'c',x:cx+(Math.random()-0.5)*60,y:cy-10,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:7+Math.random()*6,ph:Math.random()*6.28,sp:4+Math.random()*5,life:0,max:9})}
- for(let i=0;i<46;i++){const a=Math.random()*6.2832,v=60+Math.random()*320;o.parts.push({k:'s',x:cx,y:cy-10,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,r:2+Math.random()*3.5,ph:0,sp:0,life:0,max:0.9+Math.random()*0.9})}}
 function fragBtn(R,label,col,on){
- const hov=on&&inR(R);ctx.save();ctx.globalAlpha*=on?1:0.4;
- ctx.beginPath();ctx.roundRect(R.x,R.y,R.w,R.h,12);ctx.fillStyle=col;ctx.globalAlpha*=hov?1:0.86;ctx.fill();
+ const hov=on&&inR(R);ctx.save();ctx.globalAlpha*=on?(hov?1:0.86):0.4;
+ ctx.beginPath();ctx.roundRect(R.x,R.y,R.w,R.h,12);ctx.fillStyle=col;ctx.fill();
  ctx.strokeStyle='rgba(255,255,255,'+(hov?0.9:0.35)+')';ctx.lineWidth=hov?2:1.2;ctx.stroke();
- ctx.globalAlpha=1;ctx.restore();
- ctx.save();ctx.globalAlpha*=on?1:0.5;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='bold 16px system-ui';ctx.fillText(label,R.x+R.w/2,R.y+R.h/2+1);ctx.restore()}
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='bold 16px system-ui';ctx.fillText(label,R.x+R.w/2,R.y+R.h/2+1);ctx.restore()}
+
+function fragSpray(o,x,y,num,col,vmin,vmax,g,conf){
+ for(let i=0;i<num;i++){const a=Math.random()*6.2832,v=vmin+Math.random()*(vmax-vmin);
+  o.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(conf?220:0),g,col:conf?['#ffc23d','#fff3c4','#b46bff','#4da3ff','#ff6fae'][i%5]:col,conf,r:2+Math.random()*3,life:0,max:conf?3.5:0.6+Math.random()*0.8,ph:Math.random()*6.28})}}
+function fragGlow(x,y,r,col,a){ // resplandor radial
+ if(a<=0||r<=0)return;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,shade(col,0,fragClamp(a)));g.addColorStop(1,shade(col,0,0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+function fragRays(x,y,num,rot,len,wd,col,a){
+ const g=ctx.createRadialGradient(x,y,20,x,y,len);g.addColorStop(0,shade(col,0,fragClamp(a)));g.addColorStop(1,shade(col,0,0));ctx.fillStyle=g;
+ for(let i=0;i<num;i++){const q=rot+i*6.2832/num,w=wd*(i%2?0.5:1);ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,len,q-w,q+w);ctx.closePath();ctx.fill()}}
+function fragSeal(x,y,r,rot,col,n){ // sello de invocación en perspectiva: suma anillos y puntas al subir de rareza
+ ctx.save();ctx.translate(x,y);ctx.scale(1,0.36);ctx.strokeStyle=col;ctx.lineWidth=3;
+ for(let k=0;k<=Math.min(2,n);k++){ctx.beginPath();ctx.arc(0,0,r*(1-k*0.17),0,7);ctx.stroke()}
+ const s=5+n;ctx.rotate(rot);ctx.beginPath();for(let i=0;i<=s;i++){const q=i*2*6.2832/s;ctx.lineTo(Math.cos(q)*r,Math.sin(q)*r)}ctx.stroke();
+ for(let i=0;i<24;i++){ctx.rotate(6.2832/24);ctx.fillStyle=col;ctx.fillRect(r*1.07,-2,i%3?8:18,4)}ctx.restore()}
+function fragStar(x,y,r,col){ctx.beginPath();for(let i=0;i<10;i++){const q=-Math.PI/2+i*Math.PI/5,d=i%2?r*0.45:r;ctx.lineTo(x+Math.cos(q)*d,y+Math.sin(q)*d)}ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='#1a0c36';ctx.lineWidth=2;ctx.stroke()}
+function fragFace(o,cw,ch,tt){ // frente de la carta
+ const hc=CHARS[o.hero],PP=PORTRAITS[o.hero];ctx.save();ctx.beginPath();ctx.roundRect(-cw/2,-ch/2,cw,ch,16);ctx.clip();
+ const cg=ctx.createLinearGradient(0,-ch/2,0,ch/2);cg.addColorStop(0,shade(hc.color,-0.5,1));cg.addColorStop(1,shade(hc.color,-0.85,1));ctx.fillStyle=cg;ctx.fillRect(-cw/2,-ch/2,cw,ch);
+ if(PP&&PP.ok)rsCover(PP,PP.big,-cw/2,-ch/2,cw,ch,0.2);else if(o.hero==='steve')steveSphere(0,-30,62,tt,false);else rsMiniOrb(0,-30,64,hc.color,charHp(o.hero));
+ const sg=ctx.createLinearGradient(0,ch/2-80,0,ch/2);sg.addColorStop(0,'rgba(6,3,18,0)');sg.addColorStop(1,'rgba(6,3,18,.96)');ctx.fillStyle=sg;ctx.fillRect(-cw/2,ch/2-80,cw,80);
+ const nm=hc.name.toUpperCase();let f=25;ctx.textAlign='center';ctx.textBaseline='middle';do{ctx.font='italic 800 '+f--+'px system-ui'}while(f>11&&ctx.measureText(nm).width>cw-20);
+ ctx.fillStyle='#fff';ctx.fillText(nm,0,ch/2-26);
+ const sh=((tt*0.45)%1.8)*cw*2-cw*1.5; // brillo holográfico que barre la carta
+ ctx.globalCompositeOperation='lighter';const hg=ctx.createLinearGradient(sh,-ch/2,sh+80,-ch/2+50);hg.addColorStop(0,'rgba(255,255,255,0)');hg.addColorStop(0.5,'rgba(255,255,255,'+(0.08+o.n*0.07)+')');hg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=hg;ctx.fillRect(-cw/2,-ch/2,cw,ch);
+ ctx.restore()}
 
 function drawFragOp(){
  const o=fragOp;if(!o)return;
- const now=performance.now(),T=FRAG.T,tt=(now-o.t0)/1000;
- const dt=Math.min(0.05,Math.max(0,(now-(o.last||now))/1000));o.last=now;
+ const now=performance.now(),T=o.T,tt=(now-o.t0)/1000,dt=Math.min(0.05,Math.max(0,(now-(o.last||now))/1000));o.last=now;
  if(!o.done&&tt>=T.done){o.done=true;o.doneAt=now}
- // sonidos: una vez cada uno
- if(!o.s1&&tt>=T.meteor0){o.s1=true;fragSnd(1300,160,1.4,0.045,'triangle')}
- if(!o.s2&&tt>=T.hit){o.s2=true;fragSnd(150,40,0.55,0.14,'sine');fragSnd(1000,260,0.3,0.05,'sawtooth')}
- if(!o.s3&&tt>=T.open){o.s3=true;[523,659,784,1046].forEach((f,i)=>fragSnd(f,f,0.3,0.05,'sine',i*0.09))}
- if(!o.burst&&tt>=T.open){o.burst=true;fragBurst(o)}
- if(!o.s4&&tt>=T.reveal+0.15){o.s4=true;const up=FRAG_RAR.indexOf(o.rar);[659,784,988,1319].slice(0,2+up).forEach((f,i)=>fragSnd(f,f,0.35,0.05,'sine',i*0.08))} // más notas cuanto más rara
- // partículas
- for(let i=o.parts.length-1;i>=0;i--){const p=o.parts[i];p.life+=dt;if(p.k==='c')p.vy+=950*dt;else{p.vy+=120*dt;p.vx*=0.985}p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y>H+40||(p.k==='s'&&p.life>p.max))o.parts.splice(i,1)}
+ const once=(k,t,f)=>{if(!o.ev[k]&&tt>=t){o.ev[k]=1;f()}};
+ const X=W/2,Y=H*0.52,CY=250,open=tt>=T.open;
+ let lv=0;for(let i=1;i<=o.n;i++)if(tt>=1.8+i*0.6-0.35)lv=i; // rareza que "muestra" el sello
+ const col=open?o.rar.col:FRAG_RAR[lv].col;
+ // eventos
+ once('in',0,()=>fragSnd(60,220,1.8,0.07,'sawtooth'));
+ for(let i=0;i<FRAG.cost;i++)once('g'+i,0.55+i*0.055,()=>{fragSnd(420+i*45,480+i*45,0.07,0.04,'triangle');fragSpray(o,X,Y,4,'#d9c2ff',60,220,0)});
+ for(let i=1;i<=o.n;i++)once('up'+i,1.8+i*0.6-0.35,()=>{o.shake=8+i*5;o.flash=0.25+i*0.1;o.waves.push({t:0,col:FRAG_RAR[i].col});fragSpray(o,X,Y,22+i*12,FRAG_RAR[i].col,140,520,120);fragSnd(110,40,0.45,0.16,'sine');fragSnd(300*i+200,600*i+400,0.3,0.07,'square')});
+ once('hush',T.open-0.4,()=>fragSnd(900,1900,0.38,0.05,'sine'));
+ once('open',T.open,()=>{o.shake=26;o.flash=1;for(let k=0;k<3;k++)o.waves.push({t:-k*0.12,col:o.rar.col});fragSpray(o,X,Y,90,o.rar.col,120,760,260);fragSnd(120,30,0.8,0.2,'sine');try{sfxHiss('lowpass',5000,200,0.8,0.18,0.8)}catch(e){}});
+ once('flip',T.reveal+0.25,()=>fragSnd(500,1400,0.3,0.05,'triangle'));
+ once('color',T.color,()=>{o.flash=0.7;o.shake=10+o.n*4;fragSpray(o,X,CY,40+o.n*25,o.rar.col,200,620,200);if(o.n>=2)fragSpray(o,X,CY,o.n*45,o.rar.col,100,520,420,true);
+  [523,659,784,1047,1319,1568].slice(0,3+o.n).forEach((f,i)=>fragSnd(f,f,0.6,0.055,'triangle',i*0.08));fragSnd(262,262,1.1,0.06,'sine')});
+ for(let i=0;i<o.n+2;i++)once('s'+i,T.color+0.3+i*0.14,()=>{o.shake=Math.max(o.shake,5);fragSnd(880+i*190,900+i*190,0.16,0.06,'sine')});
+ o.shake*=Math.pow(0.002,dt);o.flash=Math.max(0,o.flash-dt*2.2);
 
- const C={x:W/2,y:H*0.52},fa=Math.min(1,tt/0.4);
  ctx.save();
- let sx=0,sy=0;if(tt>T.hit&&tt<T.hit+0.45){const k=1-(tt-T.hit)/0.45;sx=(Math.random()-0.5)*14*k;sy=(Math.random()-0.5)*14*k}
- ctx.translate(sx,sy);
- // fondo de cielo nocturno
- ctx.globalAlpha=fa;
- const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#04050e');bg.addColorStop(1,'#1a0c36');ctx.fillStyle=bg;ctx.fillRect(-20,-20,W+40,H+40);
- ctx.globalAlpha=1;
- // estrellas
- for(let i=0;i<o.stars.length;i++){const s=o.stars[i];ctx.globalAlpha=fa*(0.25+0.75*Math.abs(Math.sin(tt*s.ph+i)));ctx.fillStyle='#fff';ctx.fillRect(s.x,s.y,s.r,s.r)}
- ctx.globalAlpha=1;
- // título
- ctx.save();ctx.globalAlpha=fa*(tt<T.reveal?1:0.7);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#d9c2ff';ctx.font='bold 18px system-ui';ctx.fillText('COFRE DE FRAGMENTOS',W/2,44);
- drawFragGem(W/2-148,44,8);drawFragGem(W/2+148,44,8);ctx.restore();
-
+ const charge=open?0:fragClamp((tt-0.5)/(T.open-0.5)),hush=!open&&tt>T.open-0.4,k=fragCalm?0:o.shake+(hush?0:charge*charge*5);
+ ctx.translate((Math.random()-0.5)*k,(Math.random()-0.5)*k);
+ const fa=fragClamp(tt/0.35);ctx.globalAlpha=fa;
+ const bg=ctx.createRadialGradient(X,Y,0,X,Y,W*0.75);bg.addColorStop(0,open?shade(o.rar.col,-0.75,1):'#1c0d3a');bg.addColorStop(1,'#03030a');ctx.fillStyle=bg;ctx.fillRect(-40,-40,W+80,H+80);
+ // estrellas que se aceleran hacia afuera con la carga (hiperespacio)
+ const warp=hush?0:open?0.04:charge*charge;
+ ctx.strokeStyle='#cfc4ee';ctx.lineCap='round';
+ for(const s of o.stars){const dx=s.x-X,dy=s.y-Y,m=1+warp*1.6*s.z*dt*3;s.x=X+dx*m;s.y=Y+dy*m+(open?s.z*6*dt:0);
+  if(s.x<0||s.x>W||s.y<0||s.y>H){s.x=X+(Math.random()-0.5)*W*0.6;s.y=Y+(Math.random()-0.5)*H*0.6}
+  ctx.globalAlpha=fa*(0.3+0.3*s.z);ctx.lineWidth=s.z;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x+dx*warp*0.12*s.z+0.1,s.y+dy*warp*0.12*s.z);ctx.stroke()}
+ ctx.globalAlpha=fa;ctx.globalCompositeOperation='lighter';
+ if(open){const big=tt>=T.color?1:0.6;fragRays(X,CY,12+o.n*4,tt*0.25,620,0.07,o.rar.col,0.28*big);if(o.n>=2)fragRays(X,CY,9,-tt*0.4,480,0.04,'#ffffff',0.12*big);fragGlow(X,CY,280,o.rar.col,0.5*big);
+  const b=fragClamp(1-(tt-T.open)/1.1);if(b>0){const bw=40+b*150,lg=ctx.createLinearGradient(X-bw,0,X+bw,0);lg.addColorStop(0,shade(o.rar.col,0,0));lg.addColorStop(0.5,'rgba(255,255,255,'+b+')');lg.addColorStop(1,shade(o.rar.col,0,0));ctx.fillStyle=lg;ctx.fillRect(X-bw,-40,bw*2,Y+60)}}
+ else{fragRays(X,Y,6+lv*4,tt*(0.3+lv*0.3),200+charge*300,0.05,col,charge*0.5);fragGlow(X,Y,120+charge*150,col,0.2+charge*0.45)}
+ const sealA=tt<T.reveal?fragClamp(tt/0.6):0.35;ctx.globalAlpha=fa*sealA;
+ fragSeal(X,open?CY+190:Y+70,(open?190:120+lv*22)*fragBack(fragClamp(tt/0.7)),tt*(0.5+charge*2.5),col,open?o.n:lv);
+ ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ // cofre: tiembla y se infla; en el silencio se comprime
+ const out=tt<T.reveal?1:fragClamp(1-(tt-T.reveal)/0.25);
+ if(out>0){const sq=hush?1-0.18*fragClamp((tt-T.open+0.4)/0.4):1+charge*0.14,wob=open||hush||fragCalm?0:Math.sin(tt*34)*charge*charge*0.09;
+  ctx.save();ctx.globalAlpha=fa*out;ctx.translate(X,Y+20);ctx.rotate(wob);const sc=sq*fragBack(fragClamp((tt-0.1)/0.55))*(open?1+(tt-T.open)*1.8:1);ctx.scale(sc,sc);
+  drawChestIcon(0,0,220,col,open?fragOut((tt-T.open)/0.2):hush?0:Math.max(0,Math.sin(tt*11))*charge*0.12,tt);ctx.restore()}
+ // las 20 gemas que pagaste vuelan en espiral hacia la cerradura
+ if(!open)for(let i=0;i<FRAG.cost;i++){const q=(tt-0.15-i*0.055)/0.4;if(q<=0||q>=1)continue;
+  for(let j=3;j>=0;j--){const u=fragClamp(q-j*0.05),a=i*6.2832/FRAG.cost*3+u*3.5,d=(1-u*u)*Math.max(W,H)*0.55;drawFragGem(X+Math.cos(a)*d,Y+Math.sin(a)*d*0.7,11-j*2,(1-j*0.25)*fragClamp(q*4))}}
+ if(hush){const q=fragClamp((tt-T.open+0.4)/0.4);ctx.fillStyle='rgba(0,0,0,'+q*0.6+')';ctx.fillRect(-40,-40,W+80,H+80);
+  ctx.globalCompositeOperation='lighter';fragGlow(X,Y,14+q*40,'#ffffff',q);ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y,(1-q)*300+10,0,7);ctx.stroke();ctx.globalCompositeOperation='source-over'}
+ // ondas y partículas
  ctx.save();ctx.globalCompositeOperation='lighter';
- // estrella fugaz
- if(tt>=T.meteor0&&tt<T.hit){
-  const u=(tt-T.meteor0)/(T.hit-T.meteor0),w=u*u,S={x:W+70,y:-70},E=C;
-  const pt=q=>({x:S.x+(E.x-S.x)*q,y:S.y+(E.y-S.y)*q}),h=pt(w),tl=pt(Math.max(0,w-0.4));
-  const lg=ctx.createLinearGradient(h.x,h.y,tl.x,tl.y);lg.addColorStop(0,'rgba(255,236,170,.95)');lg.addColorStop(0.4,'rgba(255,190,80,.45)');lg.addColorStop(1,'rgba(255,150,40,0)');
-  ctx.strokeStyle=lg;ctx.lineCap='round';ctx.lineWidth=3+w*11;ctx.beginPath();ctx.moveTo(h.x,h.y);ctx.lineTo(tl.x,tl.y);ctx.stroke();
-  for(let k=0;k<26;k++){const q=Math.max(0,w-k*0.016),p=pt(q),f=1-k/26;ctx.fillStyle='rgba(255,214,102,'+(f*0.5)+')';ctx.beginPath();ctx.arc(p.x+(Math.random()-0.5)*6*f,p.y+(Math.random()-0.5)*6*f,(2+w*14)*f,0,7);ctx.fill()}
-  const hr=26+w*46,hg=ctx.createRadialGradient(h.x,h.y,0,h.x,h.y,hr);hg.addColorStop(0,'rgba(255,255,255,1)');hg.addColorStop(0.3,'rgba(255,226,140,.9)');hg.addColorStop(1,'rgba(255,170,60,0)');
-  ctx.fillStyle=hg;ctx.beginPath();ctx.arc(h.x,h.y,hr,0,7);ctx.fill()}
- // rayos de luz detrás del cofre
- if(tt>=T.hit){
-  const vis=Math.min(1,(tt-T.hit)/0.5)*(tt<T.reveal?1:0.55),R=560,base=tt*0.35;
-  const rg=ctx.createRadialGradient(C.x,C.y,10,C.x,C.y,R);rg.addColorStop(0,'rgba(255,230,140,'+(0.6*vis)+')');rg.addColorStop(1,'rgba(255,200,90,0)');ctx.fillStyle=rg;
-  for(let i=0;i<14;i++){const a=base+i*Math.PI*2/14,wd=0.05+0.02*Math.sin(tt*2+i);ctx.beginPath();ctx.moveTo(C.x,C.y);ctx.lineTo(C.x+Math.cos(a-wd)*R,C.y+Math.sin(a-wd)*R);ctx.lineTo(C.x+Math.cos(a+wd)*R,C.y+Math.sin(a+wd)*R);ctx.closePath();ctx.fill()}
-  const hg2=ctx.createRadialGradient(C.x,C.y,0,C.x,C.y,230);hg2.addColorStop(0,'rgba(255,240,190,'+(0.55*vis)+')');hg2.addColorStop(1,'rgba(255,200,90,0)');ctx.fillStyle=hg2;ctx.beginPath();ctx.arc(C.x,C.y,230,0,7);ctx.fill()}
- // columna de luz al abrirse
- if(tt>=T.open){
-  const a=0.75*Math.max(0,1-(tt-T.open)/1.4),lc=ctx.createLinearGradient(C.x-70,0,C.x+70,0);lc.addColorStop(0,'rgba(255,240,180,0)');lc.addColorStop(0.5,'rgba(255,244,200,'+a+')');lc.addColorStop(1,'rgba(255,240,180,0)');
-  ctx.fillStyle=lc;ctx.fillRect(C.x-70,0,140,C.y-20)}
- // ondas del impacto
- if(tt>=T.hit&&tt<T.hit+0.9){for(let k=0;k<2;k++){const q=(tt-T.hit-k*0.12)/0.8;if(q>0&&q<1){ctx.strokeStyle='rgba(255,230,150,'+(1-q)*0.8+')';ctx.lineWidth=6*(1-q)+1;ctx.beginPath();ctx.arc(C.x,C.y,q*520,0,7);ctx.stroke()}}}
+ for(let i=o.waves.length-1;i>=0;i--){const w=o.waves[i];w.t+=dt;const q=w.t/0.7;if(q>=1){o.waves.splice(i,1);continue}if(q>0){ctx.strokeStyle=shade(w.col,0,1-q);ctx.lineWidth=18*(1-q)+1;ctx.beginPath();ctx.arc(X,Y,fragOut(q)*W*0.6,0,7);ctx.stroke()}}
  ctx.restore();
 
- // cofre
- if(tt>=T.rise){
-  const k=Math.min(1,(tt-T.rise)/0.6),sc=fragBack(k),op=tt<T.open?0:fragOut((tt-T.open)/0.35),out=tt<T.reveal?1:Math.max(0,1-(tt-T.reveal)/0.5);
-  if(out>0){ctx.save();ctx.globalAlpha=out;drawChestIcon(C.x,C.y+30+Math.sin(tt*2.4)*3-(tt>=T.reveal?(tt-T.reveal)*40:0),230*sc,FRAG.col,op,tt);ctx.restore()}}
- // monedas y chispas
- for(const p of o.parts){
-  if(p.k==='c')drawFragGem(p.x,p.y,p.r*0.9,Math.max(0.35,Math.abs(Math.cos(p.ph+p.life*p.sp))));
-  else{const a=Math.max(0,1-p.life/p.max);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;ctx.fillStyle='#ffe9a0';ctx.beginPath();ctx.moveTo(p.x,p.y-p.r*2);ctx.lineTo(p.x+p.r*0.7,p.y);ctx.lineTo(p.x,p.y+p.r*2);ctx.lineTo(p.x-p.r*0.7,p.y);ctx.closePath();ctx.fill();ctx.restore()}}
- // destello blanco del impacto
- if(tt>=T.hit&&tt<T.hit+0.6){const a=1-(tt-T.hit)/0.6;ctx.fillStyle='rgba(255,248,224,'+(a*a)+')';ctx.fillRect(-20,-20,W+40,H+40)}
-
- // ---- premio ----
+ // ---- premio: carta de espaldas que gira y se destapa ----
  if(tt>=T.reveal){
-  const k=Math.min(1,(tt-T.reveal)/0.5),e=fragBack(k),cy=H*0.36,R=o.rar,hc=CHARS[o.hero],cw=170,ch=216;
-  ctx.save();ctx.globalAlpha=Math.min(1,k*1.5);
-  // resplandor del color de la rareza
-  ctx.save();ctx.globalCompositeOperation='lighter';const gg=ctx.createRadialGradient(W/2,cy,0,W/2,cy,210);gg.addColorStop(0,shade(R.col,0,.55));gg.addColorStop(1,shade(R.col,0,0));ctx.fillStyle=gg;ctx.beginPath();ctx.arc(W/2,cy,210,0,7);ctx.fill();ctx.restore();
+  const cw=196,ch=250,R=o.rar,e=fragBack(fragClamp((tt-T.reveal)/0.4)),spin=fragClamp((tt-T.reveal-0.25)/(T.color-T.reveal-0.25)),ang=(1-Math.pow(1-spin,2))*Math.PI*5,front=spin>0.85||Math.cos(ang)<0;
+  const sx=spin>=1?1:Math.max(0.04,Math.abs(Math.cos(ang))),punch=tt>=T.color?1+0.18*Math.max(0,1-(tt-T.color)/0.25):1;
+  ctx.save();ctx.translate(X,CY+(tt>=T.color?Math.sin(tt*2)*4:0));ctx.scale(e*sx*punch,e*punch);
+  ctx.save();ctx.beginPath();ctx.roundRect(-cw/2,-ch/2,cw,ch,16);ctx.shadowColor=R.col;ctx.shadowBlur=45;ctx.fillStyle='#0b0620';ctx.fill();ctx.restore();
+  if(front)fragFace(o,cw,ch,tt);else{drawFragGem(0,0,52);fragSeal(0,0,80,tt*3,R.col,o.n)}
+  if(tt>=T.color){const w=fragClamp(1-(tt-T.color)/0.4);if(w>0){ctx.fillStyle='rgba(255,255,255,'+w+')';ctx.beginPath();ctx.roundRect(-cw/2,-ch/2,cw,ch,16);ctx.fill()}}
+  ctx.beginPath();ctx.roundRect(-cw/2,-ch/2,cw,ch,16);ctx.strokeStyle=R.col;ctx.lineWidth=4;ctx.stroke();ctx.restore();
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
-  ctx.font='bold 15px system-ui';ctx.fillStyle=R.col;ctx.fillText('★ '+R.name.toUpperCase()+' ★',W/2,cy-ch/2-18);
-  // carta del personaje
-  ctx.save();ctx.translate(W/2,cy);ctx.scale(e,e);
-  ctx.save();ctx.beginPath();ctx.roundRect(-cw/2,-ch/2,cw,ch,14);ctx.shadowColor=R.col;ctx.shadowBlur=30;ctx.fillStyle='#0b0620';ctx.fill();ctx.restore();
-  ctx.save();ctx.beginPath();ctx.roundRect(-cw/2,-ch/2,cw,ch,14);ctx.clip();
-  const cg=ctx.createLinearGradient(0,-ch/2,0,ch/2);cg.addColorStop(0,shade(hc.color,-0.5,1));cg.addColorStop(1,shade(hc.color,-0.85,1));ctx.fillStyle=cg;ctx.fillRect(-cw/2,-ch/2,cw,ch);
-  const PP=PORTRAITS[o.hero];
-  if(PP&&PP.ok)rsCover(PP,PP.big,-cw/2,-ch/2,cw,ch,0.2);
-  else if(o.hero==='steve')steveSphere(0,-26,54,tt,false);
-  else rsMiniOrb(0,-26,56,hc.color,charHp(o.hero));
-  const sg=ctx.createLinearGradient(0,ch/2-70,0,ch/2);sg.addColorStop(0,'rgba(6,3,18,0)');sg.addColorStop(0.55,'rgba(6,3,18,.8)');sg.addColorStop(1,'rgba(6,3,18,.95)');ctx.fillStyle=sg;ctx.fillRect(-cw/2,ch/2-70,cw,70);
-  const nm=hc.name.toUpperCase();let nf=22;ctx.font='italic 800 '+nf+'px system-ui';while(nf>11&&ctx.measureText(nm).width>cw-20){nf--;ctx.font='italic 800 '+nf+'px system-ui'}
-  ctx.fillStyle='#fff';ctx.fillText(nm,0,ch/2-24);
-  ctx.restore();
-  ctx.beginPath();ctx.roundRect(-cw/2,-ch/2,cw,ch,14);ctx.strokeStyle=R.col;ctx.lineWidth=3;ctx.stroke();
-  ctx.restore();
-  // nuevo / repetido
-  ctx.lineWidth=6;ctx.strokeStyle='#1a0c36';ctx.font='bold 26px system-ui';
-  const msg=o.dup?'PERSONAJE REPETIDO':'¡NUEVO PERSONAJE!';ctx.strokeText(msg,W/2,cy+ch/2+34);ctx.fillStyle=o.dup?'#cfc4ee':'#ffd54a';ctx.fillText(msg,W/2,cy+ch/2+34);
-  ctx.font='bold 15px system-ui';ctx.fillStyle='#fff3c4';
-  if(o.dup){drawFragGem(W/2-78,cy+ch/2+66,8);ctx.textAlign='left';ctx.fillText('+'+o.refund+' fragmentos de vuelta',W/2-62,cy+ch/2+67);ctx.textAlign='center'}
-  else ctx.fillText('Ya podés elegirlo en la selección de personaje',W/2,cy+ch/2+66);
-  ctx.font='12px system-ui';ctx.fillStyle='#9a8bbd';ctx.fillText('Probabilidad de este personaje: '+(o.p*100).toFixed(1).replace('.',',')+'%'+(o.dev?'  ·  modo pruebas: no se guarda':''),W/2,cy+ch/2+92);
-  // saldo
-  const by=H-128;ctx.font='bold 15px system-ui';ctx.textAlign='center';
-  drawFragGem(W/2-52,by,8);ctx.fillStyle='#d9c2ff';ctx.textAlign='left';ctx.fillText(fragBank+' fragmentos',W/2-36,by+1);
-  ctx.restore()}
-
- // ---- botones / pista ----
- if(o.done){
-  const a=Math.min(1,(now-o.doneAt)/250);ctx.save();ctx.globalAlpha=a;
-  const can=fragCan();
-  fragBtn(FRAG_AGAIN,'OTRA VEZ · '+FRAG.cost+' ◆','#a24dff',can);
-  fragBtn(FRAG_BACK,'VOLVER','#3a4056',true);
-  if(!can){ctx.textAlign='center';ctx.fillStyle='#ff8a8a';ctx.font='11px system-ui';ctx.fillText('Te faltan '+(FRAG.cost-fragBank)+' fragmentos',FRAG_AGAIN.x+FRAG_AGAIN.w/2,FRAG_AGAIN.y-8)}
-  ctx.restore()}
- else{ctx.save();ctx.globalAlpha=0.5*fa;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#cfc4ee';ctx.font='12px system-ui';ctx.fillText('Clic o Enter para saltar',W/2,H-24);ctx.restore()}
- ctx.restore()}
+  for(let i=0;i<o.n+2;i++){const q=(tt-T.color-0.3-i*0.14)/0.2;if(q<=0)continue;fragStar(X+(i-(o.n+1)/2)*36,101,15*(q<1?2.6-1.6*q:1),R.col)} // estrellas que caen a golpes
+  if(tt>=T.color){
+   const a=fragClamp((tt-T.color)/0.2),z=1+(1-fragOut((tt-T.color)/0.3))*1.5;
+   ctx.save();ctx.globalAlpha=a;ctx.font='bold 17px system-ui';ctx.fillStyle=R.col;ctx.fillText(R.name.toUpperCase(),X,70);
+   ctx.save();ctx.translate(X,406);ctx.scale(z,z);ctx.font='italic 900 30px system-ui';ctx.lineWidth=7;ctx.strokeStyle='#12062b';
+   const msg=o.dup?'PERSONAJE REPETIDO':'¡NUEVO PERSONAJE!';ctx.strokeText(msg,0,0);ctx.fillStyle=o.dup?'#cfc4ee':'#ffd54a';ctx.fillText(msg,0,0);ctx.restore();
+   ctx.font='bold 14px system-ui';ctx.fillStyle='#fff3c4';ctx.fillText(o.dup?'+'+o.refund+' fragmentos de vuelta':'Ya podés elegirlo en la selección de personaje',X,436);
+   ctx.font='12px system-ui';ctx.fillStyle='#b4a6d8';ctx.fillText('Probabilidad: '+(o.p*100).toFixed(1).replace('.',',')+'%'+(o.dev?'  ·  modo pruebas: no se guarda':''),X,456);
+   ctx.font='bold 14px system-ui';ctx.fillStyle='#d9c2ff';ctx.fillText(fragBank+' fragmentos',X+10,480);drawFragGem(X-52,479,7);
+   if(o.dup)for(let i=0;i<o.refund;i++){const q=(tt-T.color-0.2-i*0.06)/0.6;if(q>0&&q<1)drawFragGem(X+Math.sin(i*2.4)*140*(1-q)-52*q,CY+(479-CY)*q*q,9)} // devolución
+   ctx.restore()}}
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ for(let i=o.parts.length-1;i>=0;i--){const p=o.parts[i];p.life+=dt;if(p.life>p.max||p.y>H+40){o.parts.splice(i,1);continue}
+  p.vx*=Math.pow(p.conf?0.3:0.25,dt);p.vy=p.vy*Math.pow(p.conf?0.3:0.5,dt)+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;ctx.globalAlpha=fragClamp((1-p.life/p.max)*1.6);
+  if(p.conf){ctx.fillStyle=p.col;ctx.fillRect(p.x,p.y,p.r*2.4*Math.abs(Math.cos(p.ph+p.life*9))+1,p.r*1.4)}
+  else{ctx.strokeStyle=p.col;ctx.lineWidth=p.r;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*0.05,p.y-p.vy*0.05);ctx.stroke()}}
+ ctx.restore();
+ if(o.flash>0){ctx.fillStyle='rgba(255,250,235,'+fragClamp(o.flash)*(fragCalm?0.2:1)+')';ctx.fillRect(-40,-40,W+80,H+80)}
+ ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+ if(!open){ctx.globalAlpha=fa;ctx.font='bold 18px system-ui';ctx.fillStyle=col;ctx.fillText('COFRE DE FRAGMENTOS',X,44)}
+ if(o.done){ctx.globalAlpha=fragClamp((now-o.doneAt)/250);const can=fragCan();
+  fragBtn(FRAG_AGAIN,'OTRA VEZ · '+FRAG.cost+' ◆','#a24dff',can);fragBtn(FRAG_BACK,'VOLVER','#3a4056',true);
+  if(!can){ctx.fillStyle='#ff8a8a';ctx.font='11px system-ui';ctx.fillText('Te faltan '+(FRAG.cost-fragBank)+' fragmentos',FRAG_AGAIN.x+FRAG_AGAIN.w/2,FRAG_AGAIN.y-8)}}
+ else{ctx.globalAlpha=0.5*fa;ctx.fillStyle='#cfc4ee';ctx.font='12px system-ui';ctx.fillText('Clic o Enter para saltar',X,H-24)}
+ ctx.restore();ctx.restore()}
 
 // ---------- BLOQUEO DE PERSONAJES EN LA SELECCIÓN ----------
 // Se puede navegar y mirar la ficha de un héroe bloqueado, pero ELEGIR MAPA / Enter no avanzan hasta conseguirlo en el cofre.
