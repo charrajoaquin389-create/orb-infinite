@@ -882,7 +882,7 @@ function drawAchToast(dt){ // aviso que se desliza arriba a la derecha
 function loop(now){
  const dt=Math.min(0.05,(now-last)/1000);last=now;ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  fadeT=Math.max(0,fadeT-dt);selT+=dt;pgT+=dt;menuT+=dt;negT=Math.max(0,negT-dt);touchTick(dt);syncMouse();
-  if(scene==='menu'){drawMenu()}else if(scene==='select')drawSelect();else{if(!paused&&!upOffer&&!lb.open){if(cdT>0)cdTick(dt);if(!cdFrozen()){if(hitStop>0)hitStop-=dt;else{update(dt);achTick(dt)}}}draw();drawCountdown();if(paused&&!makiUltPlaying)drawPause();else if(upOffer)drawUpg(dt);else if(lb.open)drawLb(dt)}
+  if(scene==='menu'){drawMenu()}else if(scene==='select')drawSelect();else{if(!paused&&!upOffer&&!lb.open&&!bigMap.on){if(cdT>0)cdTick(dt);if(!cdFrozen()){if(hitStop>0)hitStop-=dt;else{update(dt);achTick(dt)}}}draw();drawCountdown();if(paused&&!makiUltPlaying)drawPause();else if(upOffer)drawUpg(dt);else if(lb.open)drawLb(dt);else if(bigMap.on)drawBigMap()}
  if(scene==='play')drawTotemFx();
  if(layEdit)drawLayEdit();else if(setOpen)drawSettings();
  if(scene==='menu'){if(playOpen)drawPlay();if(recOpen)drawRec()}if(scene==='select'&&mapOpen)drawMapSel();if(achOpen&&scene==='menu')drawAch();if(besOpen&&scene==='menu'){if(typeof drawBes==='function')drawBes();else besOpen=false}if(shopOpen&&scene==='menu'){drawShop();if(chestOp)drawChestOp();if(slotOp)drawSlotOp();if(rouOp)drawRouOp();if(bjOp)drawBjOp();if(fragOp)drawFragOp()}else{chestOp=null;slotOp=null;rouOp=null;bjOp=null;fragOp=null};drawAchToast(dt);

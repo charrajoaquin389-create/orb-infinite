@@ -229,7 +229,7 @@ drawWorldPost=function(){
 };
 
 // ---- menús: sonido al pasar y al tocar, y una onda donde se hace clic ----
-const fbInPlay=()=>scene==='play'&&!paused&&!upOffer&&!over&&!lb.open;
+const fbInPlay=()=>scene==='play'&&!paused&&!upOffer&&!over&&!lb.open&&!bigMap.on;
 cv.addEventListener('pointerdown',e=>{
  if(!FB.on||fbInPlay())return;
  const b=cv.getBoundingClientRect();fbRipples.push({x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height,t:0});FBS.click();

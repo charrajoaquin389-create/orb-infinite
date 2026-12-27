@@ -231,3 +231,7 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 ### js/50_tactil.js
 
 - CONTROLES TÁCTILES (celular): mover con joystick estático (zona de agarre BS.grab), atacar y ulti «arrastrar y soltar», toque corto = enemigo más cercano. Héroes que atacan manteniendo en BS.hold, ráfagas en BS.burst. Editor de controles con modo de ataque y botón PROBAR. Se engancha en js/02 (bsStart / bsUlt / bsEnd en los eventos táctiles).
+
+### js/53_mapa_grande.js
+
+- MAPA GRANDE: tocar o hacer clic en el minimapa (o M en PC) lo abre a pantalla completa, con los enemigos simplificados y una lista por tipo. Pausa el juego. Enganches: js/11 loop (pausa y dibujo) y js/34 fbInPlay.
