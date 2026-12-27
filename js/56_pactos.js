@@ -2,7 +2,7 @@
 // Supervivencia: cada PACT.every oleadas superadas podés aceptar una maldición. Si aguantás PACT.dur oleadas, cobrás el premio; si morís, lo perdés.
 // Se engancha envolviendo: updateWaves, update, updateEnemy, updateMedkits, hurtPlayer, mkHealth, waveKinds, drawCountdown y reset.
 // Tiene que cargarse ANTES de js/53 para recibir los toques antes que el minimapa.
-const PACT={every:3,dur:3,delay:1.2};
+const PACT={every:9,dur:3,delay:1.2};
 const pactCoins=n=>{coinBank+=n;runCoins+=n;saveCoins()},pactFrags=n=>{if(!devOn){fragBank+=n;fragSave()}};
 const PACTS=[
  {id:'furia',name:'Furia desatada',ico:'💢',col:'#ff6b4a',mal:'Los enemigos se mueven y atacan 30% más rápido.',premio:'+150 monedas',win:()=>pactCoins(150)},
