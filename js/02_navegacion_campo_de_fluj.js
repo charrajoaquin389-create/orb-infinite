@@ -166,10 +166,7 @@ function drawMap(){
  const wtm=performance.now()/1000,I=terrainInfo(),cs=activeMap==='castle',TH=cs?CSP:SP; // TH: sprites del terreno según el mapa
   const cx=Math.round(cam.x),cy=Math.round(cam.y),x0=Math.max(0,Math.floor((cx-70)/TS)),y0=Math.max(0,Math.floor((cy-70)/TS)),x1=Math.min(MW-1,Math.floor((cx+W+70)/TS)),y1=Math.min(MH-1,Math.floor((cy+H+70)/TS));
   ctx.fillStyle=cs?CS_BG:'#5aa889';ctx.fillRect(cx-71,cy-71,W+142,H+142);
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){ // manchas suaves de luz y sombra en el pasto (circulos difusos grandes que se mezclan; agua, arena y adoquines se pintan despues y las tapan)
-  const i=y*MW+x;if(PATCH[i]!==0||MAP[i]===T_WATER)continue;const g=I.gn[i];
-  if(g===0){ctx.globalAlpha=0.15;ctx.drawImage(TH.blobD,x*TS-20,y*TS-20,72,72)}else if(g===3){ctx.globalAlpha=0.13;ctx.drawImage(TH.blobL,x*TS-20,y*TS-20,72,72)}}
- ctx.globalAlpha=1;
+ gpTint(x0,y0,x1,y1); // manchas suaves de luz y sombra en el pasto (js/58); agua, arena y adoquines se pintan despues y las tapan
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){ // suelo, orilla, agua y pasto alto
   const i=y*MW+x,t=MAP[i],pv=PATCH[i],X=x*TS,Y=y*TS,nb=I.nb[i];
   if(t===T_WATER){
@@ -181,7 +178,7 @@ function drawMap(){
     ctx.fillStyle='rgba(235,248,255,.6)';for(let k=0;k<4;k++)if(nb>>k&1)edgeRect(k,x,y,fw)}
    continue}
   if(pv>=5)csGround(pv,x,y);
-  else if(pv===1){ctx.fillStyle=cs?'#8db862':'#75c0a2';ctx.fillRect(X,Y,TS,TS)}
+  else if(pv===1){} // claros: los pinta gpTint con borde suave
   else if(pv===4){const v=tH(x,y);ctx.fillStyle=v<0.5?'#9aa0a8':'#969ca5';ctx.fillRect(X,Y,TS,TS); // asfalto
    ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(X,Y,TS,1);ctx.fillStyle='rgba(0,0,0,.05)';ctx.fillRect(X+(((v*97)|0)%24),Y+(((v*53)|0)%24),5,2);
    for(let k=0;k<4;k++){const nx=x+NBD[k][0],ny=y+NBD[k][1];if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const j=ny*MW+nx;if(PATCH[j]!==4&&PATCH[j]!==3&&MAP[j]!==T_WALL&&MAP[j]!==T_WATER){ctx.fillStyle='rgba(235,235,240,.55)';edgeRect(k,x,y,3)}}}
@@ -194,14 +191,9 @@ function drawMap(){
    for(let k=0;k<4;k++){const nx=x+NBD[k][0],ny=y+NBD[k][1];if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const j=ny*MW+nx;
     if(PATCH[j]!==3&&MAP[j]!==T_WALL&&MAP[j]!==T_WATER){ctx.fillStyle='rgba(60,54,92,.24)';edgeRect(k,x,y,2)}}}
   if(nb&&pv!==3&&pv!==4&&pv!==8&&pv!==10){ctx.fillStyle=pv===2?'rgba(120,95,50,.2)':'rgba(232,218,168,.55)';for(let k=0;k<4;k++)if(nb>>k&1)edgeRect(k,x,y,6)} // franja de arena en la orilla
-  if(t===T_BUSH){const v=(tH(x+2,y+5)*3)|0,sw=Math.round(Math.sin(wtm*1.7+x*0.8+y*0.45)*1.3); // pasto alto: pastitos que se mecen
-   ctx.drawImage(TH.bush,X,Y);ctx.drawImage(TH.bladeV[v],X+sw,Y);
-   if(y>0&&MAP[i-MW]!==T_BUSH)ctx.drawImage(TH.fringeV[v],X+sw,Y-8)}
-  else if(t===T_GRASS&&pv<2){
-   if((x*7+y*13)%9===0)ctx.drawImage(TH.tuft,X,Y);
-   else{const h=tH(x+11,y+7);if(h<0.05&&pv===0){const px=X+5+((tH(x,y+3)*20)|0),py=Y+6+((tH(x+3,y)*18)|0); // florcitas sueltas
-    ctx.fillStyle=FLW[(h*80)|0];ctx.fillRect(px,py,2,2);ctx.fillRect(px+3,py+1,2,2);ctx.fillRect(px+1,py+3,2,2)}}}
+  if(pv<2){gpSoil(x,y);if(t===T_GRASS)gpDeco(x,y,wtm)}
  }
+ gpEdges(x0,y0,x1,y1);gpTall(x0,y0,x1,y1,wtm);
  drawDecals();
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){ // paredes (con hitbox)
   const t=MAP[y*MW+x];
