@@ -413,7 +413,11 @@ const PORTRAIT_SRC={
  sukuna:{src:'assets/retrato_sukuna.jpg',thumb:[0.226,0.185,0.54,0.305],big:[0,0.07,1,0.78]}, // Sukuna
  choso:{src:'assets/retrato_choso.jpg',thumb:[0.025,0.275,0.52,0.293],big:[0,0.1,1,0.78]}, // Choso
  reaper:{src:'assets/retrato_reaper.jpg',thumb:[0.05,0.13,0.5,0.282],big:[0,0.04,1,0.78]}, // Reaper
- barbablanca:{src:'assets/retrato_barbablanca.jpg',thumb:[0.09,0.15,0.5,0.282],big:[0,0.08,1,0.8]} // Barbablanca
+ barbablanca:{src:'assets/retrato_barbablanca.jpg',thumb:[0.09,0.15,0.5,0.282],big:[0,0.08,1,0.8]}, // Barbablanca
+ sanji:{src:'assets/retrato_sanji.jpg',thumb:[0.21,0.035,0.5,0.282],big:[0,0,1,0.78]}, // Sanji
+ prisma:{src:'assets/retrato_prisma.jpg',thumb:[0.19,0.11,0.55,0.309],big:[0,0.06,1,0.78]}, // Cíclope
+ tahur:{src:'assets/retrato_tahur.jpg',thumb:[0.5,0.165,0.4,0.225],big:[0,0.02,1,0.78]}, // Gambito
+ lin:{src:'assets/retrato_lin.jpg',thumb:[0.146,0.25,0.45,0.253],big:[0,0.15,1,0.78]} // Lin
 };
 const PORTRAITS={};
 for(const id in PORTRAIT_SRC){const im=new Image(),P=PORTRAITS[id]={img:im,ok:false,thumb:PORTRAIT_SRC[id].thumb,big:PORTRAIT_SRC[id].big};im.onload=()=>{P.ok=true};im.src=PORTRAIT_SRC[id].src}
