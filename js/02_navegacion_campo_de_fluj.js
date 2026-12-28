@@ -290,7 +290,7 @@ addEventListener('keydown',e=>{
  if(scene==='menu'&&playOpen){if(e.code==='Escape'||e.code==='Backspace'){e.preventDefault();playOpen=false}else if(e.code==='ArrowLeft'||e.code==='KeyA')playSel=(playSel+PL_CARDS.length-1)%PL_CARDS.length;else if(e.code==='ArrowRight'||e.code==='KeyD')playSel=(playSel+1)%PL_CARDS.length;else if(/^(Digit|Numpad)[1-5]$/.test(e.code))plPick(+e.code.slice(-1)-1);else if(e.code==='Enter'||e.code==='Space'){e.preventDefault();plPick(playSel)}return}
  if(scene==='select'&&mapOpen){if(e.code==='Escape'||e.code==='Backspace'){e.preventDefault();mapOpen=false}else if(e.code==='ArrowLeft'||e.code==='KeyA')mapSel=(mapSel+MAP_CHOICES.length-1)%MAP_CHOICES.length;else if(e.code==='ArrowRight'||e.code==='KeyD')mapSel=(mapSel+1)%MAP_CHOICES.length;else if(/^(Digit|Numpad)[1-9]$/.test(e.code)){const n=+e.code.slice(-1)-1;if(n<MAP_CHOICES.length)mapPick(n)}else if(e.code==='Enter'||e.code==='Space'){e.preventDefault();if(!e.repeat)mapPick(mapSel)}return} // seccion de mapa (tras elegir modo y heroe)
  if(setOpen&&devPanel){devKey(e);return}
- if(setOpen){if(e.code==='Escape'||e.code==='Enter'||e.code==='KeyO'){e.preventDefault();setOpen=false}return}
+ if(setOpen){if(e.code==='Escape'||e.code==='Enter'||e.code==='KeyO'){e.preventDefault();if(gxOpen)gxOpen=false;else setOpen=false}return}
  if(scene==='play'&&!paused&&!over&&!upOffer&&!lb.open&&player&&player.mk&&player.sw&&player.sw.ult.charge>=CHARS.maki.melee.ult.max&&(e.code==='Space'||e.code==='KeyQ'||e.code==='ShiftLeft'||e.code==='ShiftRight')){
   e.preventDefault();if(!e.repeat)startMakiUltimate();return
  }
@@ -520,20 +520,22 @@ function drawLayEdit(){
 // ---- Pantalla de ajustes (menu principal y pausa) ----
 const FS_OK=!!(document.documentElement&&(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen));
 const BTN_FS={x:W/2-220,y:372,w:FS_OK?212:0,h:30},BTN_ED={x:FS_OK?W/2+8:W/2-220,y:372,w:FS_OK?212:440,h:30},BTN_SBACK={x:W/2-100,y:476,w:200,h:40};
-const gfxBtn=i=>({x:W/2-220+i*150,y:274,w:140,h:30}),tszBtn=i=>({x:W/2-220+i*150,y:330,w:140,h:30});
+const BTN_GFX={x:W/2-220,y:260,w:440,h:40},tszBtn=i=>({x:W/2-220+i*150,y:330,w:140,h:30});
 const setRowRect=i=>({x:W/2-220,y:i?178:102,w:440,h:72});
 function toggleFS(){try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen).call(d)}}catch(e){}}
 function settingsClick(){
+ if(gxOpen){gxClick();return} // pantalla de gráficos (js/57)
  if(devPanel){devClick();return} // sección oculta abierta: captura todos los clics
  if(inR(DEV_TAP)){const t=performance.now();devTap.n=(t-devTap.t<1500?devTap.n:0)+1;devTap.t=t;if(devTap.n>=5){devTap.n=0;devOpen()}return} // 5 toques seguidos en el título «AJUSTES»
  if(inR(BTN_SBACK)){setOpen=false;return}
  if(inR(BTN_ED)){layEdit=true;lay.sel='mv';lay.drag=null;return}
  for(let i=0;i<2;i++)if(inR(setRowRect(i))){if(i===0)cfg.touch=!cfg.touch;else cfg.lefty=!cfg.lefty;saveCfg();tjReset();return}
  for(let i=0;i<3;i++)if(inR(tszBtn(i))){cfg.ts=['small','normal','large'][i];saveCfg();applyTS();tjReset();return}
- for(let i=0;i<3;i++)if(inR(gfxBtn(i))){cfg.gfx=['low','normal','high'][i];saveCfg();applyGfx();return}
+ if(inR(BTN_GFX)){gxOpen=true;return}
  if(FS_OK&&inR(BTN_FS))fsReq=true;
 }
 function drawSettings(){
+ if(gxOpen){gxDraw();return}
  ctx.fillStyle='rgba(4,6,12,.84)';ctx.fillRect(0,0,W,H);
  card(W/2-250,50,500,490,20,0.08);
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='bold 36px system-ui';ctx.fillText('AJUSTES',W/2,86);
@@ -544,10 +546,9 @@ function drawSettings(){
   ctx.fillStyle='#9aa1b1';ctx.font='12px system-ui';wrapLines(r[1],b.w-130).forEach((ln,j)=>ctx.fillText(ln,b.x+20,b.y+36+j*14));
   const sx=b.x+b.w-76,sy=b.y+b.h/2-14;ctx.fillStyle=r[2]?'#2fcf73':'rgba(255,255,255,.14)';ctx.beginPath();ctx.roundRect(sx,sy,56,28,14);ctx.fill();
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sx+(r[2]?42:14),sy+14,11,0,7);ctx.fill()});
- {ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='bold 14px system-ui';ctx.fillText('GRÁFICOS',W/2-220,262);ctx.fillStyle='#9aa1b1';ctx.font='11px system-ui';ctx.fillText('Bajos: más fluido en equipos lentos. Altos: más nitidez y efectos.',W/2-140,262);
+ pill(BTN_GFX,'GRÁFICOS  ·  '+GX_MODES.find(m=>m[0]===gx.mode)[1]+'  ›','#2fcf73',false,15);
   ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='bold 14px system-ui';ctx.fillText('TAMAÑO TÁCTIL',W/2-220,318);ctx.fillStyle='#9aa1b1';ctx.font='11px system-ui';ctx.fillText('Tamaño de los joysticks y botones en pantalla.',W/2-90,318);
   ['small','normal','large'].forEach((k,i)=>{const b=tszBtn(i),on=cfg.ts===k;card(b.x,b.y,b.w,b.h,10,on?0.2:(inR(b)?0.1:0.05));if(on){ctx.strokeStyle='#2fcf73';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,10);ctx.stroke()}ctx.textAlign='center';ctx.fillStyle=on?'#fff':'#9aa1b1';ctx.font='bold 14px system-ui';ctx.fillText(TS_LV[k].n,b.x+b.w/2,b.y+b.h/2)});
-  ['low','normal','high'].forEach((k,i)=>{const b=gfxBtn(i),on=cfg.gfx===k;card(b.x,b.y,b.w,b.h,10,on?0.2:(inR(b)?0.1:0.05));if(on){ctx.strokeStyle='#2fcf73';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,10);ctx.stroke()}ctx.textAlign='center';ctx.fillStyle=on?'#fff':'#9aa1b1';ctx.font='bold 14px system-ui';ctx.fillText(GFX_LV[k].n,b.x+b.w/2,b.y+b.h/2)})}
  if(FS_OK)pill(BTN_FS,(document.fullscreenElement||document.webkitFullscreenElement)?'SALIR PANT. COMPLETA':'PANTALLA COMPLETA','#ffffff',false,13);
  pill(BTN_ED,'EDITAR CONTROLES','#ffffff',false,13);
  const y0=FS_OK?410:374; // vista previa de la disposicion
