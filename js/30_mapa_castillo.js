@@ -90,14 +90,16 @@ function csGround(pv,x,y){ // suelos propios del castillo
 const csR=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
 const csPoly=(pts,fill,stroke,lw=2)=>{ctx.beginPath();pts.forEach(([a,b],i)=>ctx[i?'lineTo':'moveTo'](a,b));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}};
 const csEll=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()};
-function csBricks(x,y,w,h,base){csR(x,y,w,h,base);ctx.fillStyle='rgba(40,35,45,.28)';
- for(let r=0,yy=y;yy<y+h;yy+=9,r++){ctx.fillRect(x,yy,w,1);for(let xx=x+(r%2?9:0);xx<x+w;xx+=18)ctx.fillRect(xx,yy,1,Math.min(9,y+h-yy))}}
+function csBricks(x,y,w,h,base){csR(x,y,w,h,'#4e4953');const q=lcg((x*7+y*31)|0); // piedra por piedra, con tono propio, brillo arriba y musgo al pie
+ for(let r=0,yy=y;yy<y+h;yy+=9,r++)for(let xx=x-(r%2?9:0);xx<x+w;xx+=18){const a=Math.max(x,xx)+0.7,an=Math.min(x+w,xx+18)-a-0.7,al=Math.min(9,y+h-yy)-1.4;if(an<=0||al<=0)continue;
+  csR(a,yy+0.7,an,al,base);const t=q();csR(a,yy+0.7,an,al,t<0.5?'rgba(0,0,0,'+(t*0.28).toFixed(2)+')':'rgba(255,250,235,'+((t-0.5)*0.3).toFixed(2)+')');csR(a,yy+0.7,an,1.2,'rgba(255,255,255,.22)')}
+ for(let i=0;i<w/16;i++)if(q()<0.7)csEll(x+q()*w,y+h-1,3+q()*5,2+q()*3,q()<0.5?'rgba(84,122,52,.9)':'rgba(130,165,70,.85)')}
 function csMerlons(x,y,w,n){const s=w/n;for(let i=0;i<n;i++){const mx=x+i*s+s*0.18;csR(mx,y-7,s*0.64,11,'#c9c6c0');csR(mx,y+1,s*0.64,3,'#85828a');ctx.strokeStyle='rgba(30,25,35,.55)';ctx.lineWidth=1;ctx.strokeRect(mx,y-7,s*0.64,11)}}
 function csDraw(b){
  const x=b.x*TS,y=b.y*TS,w=b.w*TS,h=b.h*TS,cx=x+w/2,k=b.s.slice(3),r=lcg(b.x*97+b.y*13+5),line='rgba(30,22,30,.6)';
  if(k!=='fire')csR(x+7,y+h-6,w,13,'rgba(0,0,0,.22)');
  if(k==='wall'){const horiz=w>=h,face=horiz?30:22;
-  csR(x,y,w,h-face,'#aaa6a0');csBricks(x,y+h-face,w,face,'#807d86');ctx.strokeStyle=line;ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
+  csBricks(x,y,w,h-face,'#b3afa8');csBricks(x,y+h-face,w,face,'#807d86');ctx.strokeStyle=line;ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
   if(horiz){csMerlons(x,y+2,w,Math.round(w/22));csMerlons(x,y+h-face,w,Math.round(w/22))}
   else for(let yy=y+6;yy<y+h-face-8;yy+=22)for(const xx of[x-2,x+w-10]){csR(xx,yy,12,12,'#c9c6c0');csR(xx,yy+9,12,3,'#85828a');ctx.strokeStyle=line;ctx.lineWidth=1;ctx.strokeRect(xx,yy,12,12)}
   return}
@@ -141,7 +143,7 @@ function csDraw(b){
   csPoly([[x+w*0.22,y+h],[cx,y-12],[x+w*0.38,y+h]],'rgba(255,255,255,.22)');csPoly([[cx-18,y+h],[cx,y+h*0.3],[cx+18,y+h]],'#3a2b22');csPoly([[x,y+h],[cx,y-12],[x+w,y+h]],null,line,2.5);
   csR(cx-1.5,y-24,3,14,'#5a3a1e');csPoly([[cx+1,y-24],[cx+18,y-19],[cx+1,y-14]],'#d8453c');return}
  if(k==='ruin'){
-  const block=(px,py,pw,ph,face)=>{csR(px,py,pw,ph-face,'#bdbab1');csBricks(px,py+ph-face,pw,face,'#85827c');ctx.strokeStyle=line;ctx.lineWidth=1.5;ctx.strokeRect(px,py,pw,ph);
+  const block=(px,py,pw,ph,face)=>{csBricks(px,py,pw,ph-face,'#c2bfb6');csBricks(px,py+ph-face,pw,face,'#85827c');ctx.strokeStyle=line;ctx.lineWidth=1.5;ctx.strokeRect(px,py,pw,ph);
    if(r()<0.45)csEll(px+r()*pw,py+3,8,4,'rgba(95,135,55,.85)')};
   if(w>=h){const n=Math.round(w/30);for(let i=0;i<n;i++){const up=r()*18;block(x+i*w/n,y-up+(r()<0.2?22:0),w/n,h+up-(r()<0.2?22:0),26)}}
   else{const n=Math.round(h/40);for(let i=0;i<n;i++){const off=(r()-0.5)*10,cut=r()*10;block(x+6+off,y+i*h/n+cut,w-12,h/n-cut,16)}

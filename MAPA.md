@@ -254,4 +254,4 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 
 ### js/58_cesped.js
 
-- CÉSPED: manchas suaves, textura, matas, flores, pasto alto redondeado que se abre al pasar y bordes sobre caminos. Ajustes en GP y colores en GP_PAL. Lo llama drawMap (js/02).
+- CÉSPED: manchas suaves, textura, matas, flores, pasto alto redondeado que se abre al pasar y bordes sobre caminos. Ajustes en GP y colores en GP_PAL. Lo llama drawMap (js/02). También tiene los arbustos (SP.treeV) y los muros de piedra (gpLedge); los ladrillos del castillo están en csBricks (js/30).

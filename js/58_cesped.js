@@ -75,3 +75,32 @@ function gpTall(x0,y0,x1,y1,wtm){
   if(Math.abs(lean)>0.02){ctx.save();ctx.translate(bx,by);ctx.transform(1,0,-lean,1,0,0);ctx.drawImage(s,-20,-29,40,30);ctx.restore()}
   else ctx.drawImage(s,bx-20,by-29,40,30)}
 }
+
+// ---- ARBUSTOS (casillas T_TREE): hojas sueltas, borde irregular y sombra. Reemplaza SP.treeV antes de que js/30 lo tiña ----
+function gpLeaf(x,px,py,a,l,col){x.save();x.translate(px,py);x.rotate(a);x.fillStyle=col;x.beginPath();x.moveTo(-l,0);x.quadraticCurveTo(0,-l*0.75,l,0);x.quadraticCurveTo(0,l*0.75,-l,0);x.fill();x.restore()}
+SP.treeV=[['#163f2b','#24653f','#35874f','#66bd7c',null],['#133e35','#1f6152','#2f8570','#64bfa3','#ff8fa8'],['#22501f','#356f2e','#4f973f','#93d05f','#e8443c']].map(([osc,med,cla,luz,fruto],v)=>mk(96,96,x=>{
+ x.scale(2,2);const r=lcg(500+v*37);
+ x.fillStyle='rgba(8,34,24,.32)';x.beginPath();x.ellipse(27,36,20,11,0,0,7);x.fill();
+ const lobulos=(col,cx,cy,R,rr,n)=>{circ(x,cx,cy,R,col);for(let i=0;i<n;i++){const a=i/n*6.283+r()*0.4;circ(x,cx+Math.cos(a)*R,cy+Math.sin(a)*R*0.9,rr*(0.8+r()*0.4),col)}};
+ lobulos(osc,24,24,15.5,6,11);lobulos(med,23,22.5,13,5,10);lobulos(cla,20.5,20,8,4.2,8);
+ for(let i=0;i<34;i++){const a=r()*6.283,d=Math.sqrt(r())*17,px=23+Math.cos(a)*d,py=22+Math.sin(a)*d*0.9,alto=py<22&&px<27; // hojitas: claras arriba a la izquierda
+  gpLeaf(x,px,py,-0.7+(r()-0.5)*1.4,2+r()*1.4,alto?luz:r()<0.5?cla:osc)}
+ if(fruto)for(let i=0;i<6;i++){const px=13+r()*21,py=14+r()*19;circ(x,px,py,2.1,fruto);circ(x,px-0.6,py-0.6,0.7,'#fff')}
+}));
+
+// ---- MUROS (cornisas T_LEDGE): piedra con remate, puntas redondeadas, musgo y sombra ----
+const GP_MURO={};
+function gpLedge(x,y){
+ const es=i=>i>=0&&i<MW&&MAP[y*MW+i]===T_LEDGE,izq=!es(x-1),der=!es(x+1),v=(tH(x,y)*3)|0,key=''+ +izq+ +der+v;
+ const s=GP_MURO[key]||(GP_MURO[key]=gpSpr(32,40,c=>{const r=lcg(70+v*19),x0=izq?1:0,x1=der?31:32;
+  const caja=(py,h,col,rad)=>{c.fillStyle=col;c.beginPath();c.roundRect(x0,py,x1-x0,h,[izq?rad:0,der?rad:0,der?rad:0,izq?rad:0]);c.fill()};
+  caja(28,10,'rgba(20,20,30,.25)',4);caja(12,21,'#4a3d42',4); // sombra y junta
+  for(let f=0;f<2;f++){let px=x0;const corte=f?[11,23]:[17];for(const fin of[...corte,x1]){ // dos hiladas de piedras
+    c.fillStyle=['#8d7a78','#9a8783','#7f6d6e'][(r()*3)|0];c.beginPath();c.roundRect(px+0.6,15+f*8.5,fin-px-1.2,8,2);c.fill();
+    c.fillStyle='rgba(255,255,255,.16)';c.fillRect(px+2,16+f*8.5,fin-px-4,1.2);px=fin}}
+  caja(3,13,'#5c4b4d',5);c.fillStyle='#c4ada2';c.beginPath();c.roundRect(x0+(izq?1:0),4,x1-x0-(izq?1:0)-(der?1:0),9,[izq?4:0,der?4:0,0,0]);c.fill(); // remate
+  c.fillStyle='rgba(90,66,66,.4)';c.fillRect(9+v*7,5,1,7);
+  for(let i=0;i<5;i++){const mx=3+r()*26;circ(c,mx,4+r()*3,1.5+r()*2,'#6f9c4c');circ(c,mx+1,3.5+r()*2,1,'#9cc768')}
+  for(let i=0;i<9;i++){const mx=x0+1+r()*(x1-x0-2);gpBlade(c,mx,34,(r()-0.5)*4,3+r()*5,i%2?'#3f8a68':'#66ab84',1.3)}})); // pastito al pie
+ ctx.drawImage(s,x*TS,y*TS-2,32,40);
+}

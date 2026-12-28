@@ -198,7 +198,7 @@ function drawMap(){
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){ // paredes (con hitbox)
   const t=MAP[y*MW+x];
    if(t===T_TREE){const v=tH(x+3,y+9);ctx.drawImage(TH.treeV[v<0.5?0:v<0.8?1:2],x*TS-8,y*TS-8,48,48)}
-  else if(t===T_LEDGE)ctx.drawImage(SP.ledge,x*TS,y*TS);
+  else if(t===T_LEDGE)gpLedge(x,y);
   else if(t===T_SIGN)ctx.drawImage(SP.sign,x*TS,y*TS);
   else if(t===T_FENCE){const fx=x*TS+TS/2,fy=y*TS+TS/2,F=(a,b)=>a>=0&&b>=0&&a<MW&&b<MH&&MAP[b*MW+a]===T_FENCE;
    const rails=c=>{ctx.fillStyle=c;
