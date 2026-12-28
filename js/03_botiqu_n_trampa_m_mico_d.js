@@ -373,7 +373,7 @@ function update(rdt){
   else frag(q.x,q.y,q.color,q.r>25?16:8,q.r);
   if(stats.kills[q.k]!==undefined)stats.kills[q.k]++;else if(q.k==='mitosisMini')stats.kills.mitosis++;statKill(q);achKill(q);if(q.lc)leechDie(q);if(q.mm)mimicDie(q);
   dropCoins(q);enemies.splice(i,1);
-  if(wMod==='boom'&&mode==='survival'&&!q.bo&&!q.t.mini&&!q.t.brood&&!q.t.exploder&&q.k!=='mspider'&&mortars.length<60)mortars.push({x:q.x,y:q.y,t:0,max:WM.boomT,r:WM.boomR,dmg:Math.max(6,q.t.dmg)});
+  if((wMod==='boom'&&mode==='survival'||pactIs('polvora'))&&!q.bo&&!q.t.mini&&!q.t.brood&&!q.t.exploder&&q.k!=='mspider'&&mortars.length<60)mortars.push({x:q.x,y:q.y,t:0,max:WM.boomT,r:WM.boomR,dmg:Math.max(6,q.t.dmg)});
   if(q.t.mitosis&&!q.t.mini&&!q.noSplit)splitMitosis(q); // se divide en dos
   if(UP.orb>0&&Math.random()<UP.orb)upOrbs.push({x:q.x,y:q.y,t:0,max:3}); // Núcleo voraz
   if(q.t.matri)for(const o of enemies)if(o.t.brood)o.vn=1;

@@ -201,8 +201,8 @@ function wPick(list,w){let r=Math.random()*list.reduce((s,o)=>s+w(o),0);for(cons
 function fragPrize(){
  let pity=0;try{pity=+localStorage.getItem(PITY_KEY)||0}catch(e){}
  const free=tab=>SHOP_ITEMS.filter(i=>i.tab===tab&&!shopData.own.includes(i.id)),pools={relic:free('relic'),cosm:free('cosm')};
- const cats=Object.keys(PRIZE_W).filter(c=>!pools[c]||pools[c].length),tot=cats.reduce((s,c)=>s+PRIZE_W[c],0); // sin premios muertos
- const cat=pity>=HERO_PITY?'hero':wPick(cats,c=>PRIZE_W[c]),pc=cat==='hero'&&pity>=HERO_PITY?1:PRIZE_W[cat]/tot;
+ const cats=Object.keys(PRIZE_W).filter(c=>c==='hero'?fragPool().length>0:!pools[c]||pools[c].length),tot=cats.reduce((s,c)=>s+PRIZE_W[c],0); // sin premios muertos
+ const sure=pity>=HERO_PITY&&cats.includes('hero'),cat=sure?'hero':wPick(cats,c=>PRIZE_W[c]),pc=sure?1:PRIZE_W[cat]/tot;
  if(!fragDev())try{localStorage.setItem(PITY_KEY,cat==='hero'?0:pity+1)}catch(e){}
  if(cat==='hero'){const h=fragRoll();return{kind:'hero',hero:h.id,rar:h.rar,p:h.p*pc}}
  if(cat==='coin'){const c=wPick(COIN_PRIZES,c=>c[1]),i=COIN_PRIZES.indexOf(c);return{kind:'coin',v:c[0],rar:FRAG_RAR[i],p:pc*c[1]/100,title:'¡+'+c[0]+' MONEDAS!',sub:'Ya están en tu billetera'}}
@@ -217,4 +217,4 @@ const _face=fragFace;fragFace=function(o,cw,ch,tt){
  const name=o.kind==='item'?o.it.name:o.v+' monedas';let f=20;ctx.textAlign='center';ctx.textBaseline='middle';do{ctx.font='italic 800 '+f--+'px system-ui'}while(f>10&&ctx.measureText(name).width>cw-18);
  ctx.fillStyle='#fff';ctx.fillText(name,0,ch/2-30);ctx.restore()};
 {const it=shopItemById('fragchest');Object.defineProperty(it,'short',{get:()=>'Héroes, reliquias y más. Tenés '+fragBank+' / '+FRAG.cost+'.'});
- Object.defineProperty(it,'desc',{get:()=>['Héroe 40% · Cosmético 25%','Monedas 20% · Reliquia 15%','Héroe seguro cada 3 cofres.']})}
+ Object.defineProperty(it,'desc',{get:()=>['Héroe 40% · Cosmético 25%','Monedas 20% · Reliquia 15%','Héroe nuevo al menos cada 3 cofres.']})}

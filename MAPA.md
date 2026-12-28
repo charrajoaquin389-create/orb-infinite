@@ -255,3 +255,8 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 ### js/58_cesped.js
 
 - CÉSPED: manchas suaves, textura, matas, flores, pasto alto redondeado que se abre al pasar y bordes sobre caminos. Ajustes en GP y colores en GP_PAL. Lo llama drawMap (js/02). También tiene los arbustos (SP.treeV) y los muros de piedra (gpLedge); los ladrillos del castillo están en csBricks (js/30).
+
+### Cambios: bolsa de jefes, pactos y cofre
+- JEFES: salen de una bolsa (BOSS_POOL / nextBoss en js/09); no se repite ninguno hasta que salgan los 9. Para sumar un jefe, agregalo a BOSS_POOL (como js/45). El Coliseo sortea aparte.
+- PACTOS (js/56): cada 7 oleadas. Nuevos: Cielo en llamas (meteoritos) y Pólvora (explotan al morir; el enganche está en js/03).
+- COFRE DE FRAGMENTOS (js/31 y js/52): nunca sale un héroe repetido. Con todos desbloqueados, da solo los otros premios.

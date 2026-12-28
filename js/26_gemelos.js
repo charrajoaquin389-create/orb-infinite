@@ -124,15 +124,6 @@ if(typeof drawBloodBeam!=='function'){
  const under=drawUpOrbs;drawUpOrbs=()=>{
   if(caido){if(banner&&banner.text==='¡JEFE DERROTADO!')banner.text='¡CAYÓ UN GEMELO!';caido=false}
   drawTwinBeams();under()};
- const spawn=spawnBoss;spawnBoss=()=>{ // 1 de cada 8 jefes son Los Gemelos
-  if(Math.random()>=1/8)return spawn();
-  const n=Math.floor(wave/BOSS_EVERY),c=mode==='defense'&&defenseCore?defenseCore:player;
-  for(const k of['twinC','twinR']){
-   const t=ENEMIES[k];let x=c.x,y=c.y,ok=false;
-   for(let i=0;i<80&&!ok;i++){const a=Math.random()*6.283,d=(i<40?520:300)+Math.random()*140;x=clamp(c.x+Math.cos(a)*d,t.r,WW-t.r);y=clamp(c.y+Math.sin(a)*d,t.r,WH-t.r);ok=freeSpot(x,y,t.r)}
-   if(ok)enemies.push(initEnemy({k,t,x,y,r:t.r,color:t.color,health:mkHealth(Math.round(t.hp*(1+0.4*(n-1)))),atk:0,wander:0,wt:0,los:false,losT:0,sx:x,sy:y,sT:0.5,nudge:0,ndir:1,strafe:1}));
-  }
-  banner={t:2.4,max:2.4,text:'¡OLEADA '+wave+' · JEFE: LOS GEMELOS!',col:'#ff4d8d'};shake=Math.max(shake,10)};
  // al caer el primero no cuenta como jefe derrotado (ni estadística ni logros)
  const stat=statKill;statKill=q=>{stat(q);if(twinLeft(q))stats.bossKills--};
  const ach=achKill;achKill=q=>{if(!twinLeft(q))return ach(q);const bo=q.bo;q.bo=null;ach(q);q.bo=bo;caido=true};

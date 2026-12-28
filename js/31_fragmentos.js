@@ -7,7 +7,7 @@
 //   Se ven en la selección con candado (se pueden mirar, pero no jugar). La zona de pruebas y el modo dev los tienen todos.
 // - PROBABILIDADES: cada héroe tiene un puntaje 1-5 en Daño, Ulti, Mecánicas y Supervivencia (tabla FRAG_SC). El poder total
 //   (media ponderada con FRAG_WT) decide su rareza (FRAG_CUT) y la rareza decide su probabilidad (FRAG_RAR.w, repartida a partes
-//   iguales entre los héroes de esa rareza): cuanto más fuerte, más raro. Repetido = devuelve parte de los fragmentos (DUP_REFUND).
+//   iguales entre los héroes de esa rareza): cuanto más fuerte, más raro. Los héroes que ya tenés no vuelven a salir.
 //   En la consola: fragOdds() muestra la tabla y fragSim(100000) simula tiradas.
 // Todos los números ajustables están en FRAG y en la tabla de personajes de abajo.
 // ============================================================
@@ -69,8 +69,8 @@ const FRAG_RAR=[ // w = % de que una tirada sea de esa rareza (si una rareza no 
 const fragPower=id=>{const s=FRAG_SC[id]||[3,3,3,3];return Math.round(s.reduce((a,v,i)=>a+v*FRAG_WT[i],0)*100)/100}; // redondeado para que 4.15 cuente como 4.15
 const fragRarIdx=id=>{const p=fragPower(id);return FRAG_CUT.filter(c=>p>=c).length};
 const fragRarOf=id=>FRAG_RAR[fragRarIdx(id)];
-function fragPool(){ // [{id,rar,power,p}] héroes que salen del cofre y su probabilidad por tirada (0-1)
- const ids=KEYS.filter(id=>!FRAG_STARTERS.includes(id)),cnt=FRAG_RAR.map(()=>0);ids.forEach(id=>cnt[fragRarIdx(id)]++);
+function fragPool(){ // [{id,rar,power,p}] héroes que TODAVÍA NO tenés (no salen repetidos) y su probabilidad por tirada de héroe (0-1)
+ const ids=KEYS.filter(id=>!heroHas(id)),cnt=FRAG_RAR.map(()=>0);ids.forEach(id=>cnt[fragRarIdx(id)]++);
  const tot=FRAG_RAR.reduce((s,r,i)=>s+(cnt[i]?r.w:0),0);
  return ids.map(id=>{const i=fragRarIdx(id);return{id,rar:FRAG_RAR[i],power:fragPower(id),p:FRAG_RAR[i].w/cnt[i]/tot}}).sort((a,b)=>a.power-b.power)}
 function fragRoll(){const pool=fragPool();let r=Math.random();for(const o of pool){r-=o.p;if(r<0)return o}return pool[pool.length-1]}
@@ -346,7 +346,7 @@ function fragSelectLocks(){
   rsLock(cx,cy,92,'#e4e0f5');
   ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.font='italic 900 26px system-ui';ctx.fillStyle='#fff';ctx.fillText('BLOQUEADO',cx,cy+78);
-  ctx.font='bold 15px system-ui';ctx.fillStyle=R.col;ctx.fillText('★ '+R.name.toUpperCase()+(pr?'  ·  '+(pr.p*100).toFixed(1).replace('.',',')+'% por cofre':''),cx,cy+108);
+  ctx.font='bold 15px system-ui';ctx.fillStyle=R.col;ctx.fillText('★ '+R.name.toUpperCase()+(pr?'  ·  '+(pr.p*100).toFixed(1).replace('.',',')+'% si sale héroe':''),cx,cy+108);
   ctx.font='12px system-ui';ctx.fillStyle='#cfc4ee';ctx.fillText('Conseguilo en el Cofre de fragmentos (Tienda › Casino)',cx,cy+132);
   ctx.restore();
   ctx.fillStyle='#070313';ctx.beginPath();ctx.roundRect(BTN_GO.x-4,BTN_GO.y-3,BTN_GO.w+8,BTN_GO.h+6,14);ctx.fill();

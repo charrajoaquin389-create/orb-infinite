@@ -159,13 +159,7 @@ function psCrown(e){
  const bar=drawBossBar;drawBossBar=()=>{const e=enemies.find(q=>q.bo);if(!e||!e.t.posei)return bar();if(!player.health.alive)return;
   const w=420,x=W/2-w/2,y=54;fancyBossName('POSEIDÓN','#4cc9ff',y-9);
   fancyBar({x,y,w,h:18,f:Math.max(0,e.health.hp/e.health.max),fs:Math.max(0,e.bo.shown/e.health.max),c0:'#4cc9ff',c1:'#0b4f8a',edge:'#4cc9ff',txt:Math.ceil(e.health.hp)+' / '+Math.round(e.health.max)})};
- const spawn=spawnBoss;spawnBoss=()=>{ // 1 de cada 9 jefes es Poseidón
-  if(Math.random()>=1/9)return spawn();
-  const t=ENEMIES.poseidon,n=Math.floor(wave/BOSS_EVERY),c=mode==='defense'&&defenseCore?defenseCore:player;
-  for(let i=0;i<80;i++){const a=Math.random()*6.283,d=(i<40?520:300)+Math.random()*140,x=clamp(c.x+Math.cos(a)*d,t.r,WW-t.r),y=clamp(c.y+Math.sin(a)*d,t.r,WH-t.r);
-   if(!freeSpot(x,y,t.r))continue;
-   enemies.push(initEnemy({k:'poseidon',t,x,y,r:t.r,color:t.color,health:mkHealth(Math.round(t.hp*(1+0.4*(n-1)))),atk:0,wander:0,wt:0,los:false,losT:0,sx:x,sy:y,sT:0.5,nudge:0,ndir:1,strafe:1}));break}
-  banner={t:2.4,max:2.4,text:'¡OLEADA '+wave+' · JEFE: POSEIDÓN!',col:'#4cc9ff'};shake=Math.max(shake,10)};
+ BOSS_POOL.push('poseidon'); // entra en la bolsa de jefes (js/09)
  TS_EN.push(['Poseidón','poseidon']);DNAMES.poseidon='Poseidón';
  BES.push({k:'poseidon',n:'Poseidón',tab:1,from:'Jefe · cada 3 oleadas',d:'Señor del mar. Gana ataques al 70% de vida y se enfurece al 35%.',a:[['Tridente leal','Se lanza veloz y vuelve a su mano.'],['Ola del tiburón','Marca una franja y la barre.'],['Pirañas','Cargan en línea recta desde varios lados.'],['Remolino','Te arrastra y estalla en el centro.'],['Géiseres','Círculos que lanzan chorros durante unos segundos.']]});
 }

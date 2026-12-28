@@ -826,8 +826,16 @@ function drawSpBody(e){
  for(const q of[[0.9,-0.2,4],[0.9,0.2,4],[0.78,-0.36,3],[0.78,0.36,3]]){ctx.beginPath();ctx.arc(r*q[0],r*q[1],q[2],0,7);ctx.fill()}
  ctx.restore();
 }
+// BOLSA DE JEFES: no se repite ninguno hasta que hayan salido todos (dura mientras la página esté abierta, también entre partidas)
+const BOSS_POOL=['boss','pugil','meteo','devo','spider','matri','road','twins']; // js/45 suma 'poseidon'
+let bossBag=[],bossPrev=null;
+function nextBoss(){
+ if(!bossBag.length){bossBag=BOSS_POOL.slice();
+  for(let i=bossBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bossBag[i],bossBag[j]]=[bossBag[j],bossBag[i]]}
+  const last=bossBag.length-1;if(bossBag[last]===bossPrev)[bossBag[0],bossBag[last]]=[bossBag[last],bossBag[0]]} // sin repetir al cambiar de bolsa
+ return bossPrev=bossBag.pop()}
 function spawnBoss(){
- const r3=Math.random(),pool=['boss','pugil','meteo','devo','spider','matri','road','twins'],k=pool[Math.floor(r3*pool.length)],n=Math.floor(wave/BOSS_EVERY);
+ const k=nextBoss(),n=Math.floor(wave/BOSS_EVERY);
  for(const q of k==='twins'?['twinC','twinR']:[k]){ // Los Gemelos entran de a dos
  const t=ENEMIES[q],hp=Math.round(t.hp*(1+0.4*(n-1)));
  const target=mode==='defense'&&defenseCore?defenseCore:player;
@@ -836,7 +844,7 @@ function spawnBoss(){
  if(!ok)continue;
  enemies.push(initEnemy({k:q,t,x:px,y:py,r:t.r,color:t.color,health:mkHealth(hp),atk:0,wander:0,wt:0,los:false,losT:0,sx:px,sy:py,sT:0.5,nudge:0,ndir:1,strafe:1}));
  }
- banner={t:2.4,max:2.4,text:'¡OLEADA '+wave+' · '+(k==='twins'?'JEFE: LOS GEMELOS!':k==='road'?'JEFE: ROADHOG!':k==='matri'?'JEFE: LA MATRIARCA!':k==='spider'?'JEFE: LA TEJEDORA!':k==='devo'?'JEFE: EL DEVORADOR!':k==='pugil'?'JEFE: EL PÚGIL!':k==='meteo'?'JEFE: EL METEORÓLOGO!':'JEFE!')+'',col:'#ff4d8d'};shake=Math.max(shake,10);
+ banner={t:2.4,max:2.4,text:'¡OLEADA '+wave+' · '+(k==='twins'?'JEFE: LOS GEMELOS!':k==='road'?'JEFE: ROADHOG!':k==='matri'?'JEFE: LA MATRIARCA!':k==='spider'?'JEFE: LA TEJEDORA!':k==='devo'?'JEFE: EL DEVORADOR!':k==='pugil'?'JEFE: EL PÚGIL!':k==='meteo'?'JEFE: EL METEORÓLOGO!':k==='poseidon'?'JEFE: POSEIDÓN!':'JEFE!')+'',col:k==='poseidon'?'#4cc9ff':'#ff4d8d'};shake=Math.max(shake,10);
 }
 // ---- Jefe: EL DEVORADOR (fase 1: esferas que persiguen · fase 2: campo de atracción · fase 3: pierde los satélites, absorbe proyectiles y los devuelve en ráfagas) ----
 const DV={n:5,sr:19,gap:44,spin:1.5,shp:70,resp:9,touch:10,soak0:0.35,soak:0.09, // satélites: cantidad, radio, separación del jefe, giro (rad/s), vida, reaparición (s), daño al tocarlos, fracción del daño de CUALQUIER ataque que absorbe el escudo: base + extra por satélite vivo (5 vivos = 80 %, 1 vivo = 44 %)

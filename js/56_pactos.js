@@ -2,14 +2,17 @@
 // Supervivencia: cada PACT.every oleadas superadas podés aceptar una maldición. Si aguantás PACT.dur oleadas, cobrás el premio; si morís, lo perdés.
 // Se engancha envolviendo: updateWaves, update, updateEnemy, updateMedkits, hurtPlayer, mkHealth, waveKinds, drawCountdown y reset.
 // Tiene que cargarse ANTES de js/53 para recibir los toques antes que el minimapa.
-const PACT={every:9,dur:3,delay:1.2};
+const PACT={every:7,dur:3,delay:1.2};
 const pactCoins=n=>{coinBank+=n;runCoins+=n;saveCoins()},pactFrags=n=>{if(!devOn){fragBank+=n;fragSave()}};
 const PACTS=[
  {id:'furia',name:'Furia desatada',ico:'💢',col:'#ff6b4a',mal:'Los enemigos se mueven y atacan 30% más rápido.',premio:'+150 monedas',win:()=>pactCoins(150)},
  {id:'sinmed',name:'Sin botiquines',ico:'🚫',col:'#6dff9c',mal:'Los botiquines dejan de funcionar.',premio:'+10 fragmentos',win:()=>pactFrags(10)},
  {id:'fragil',name:'Piel de papel',ico:'💔',col:'#ff5a8a',mal:'Recibís 40% más de daño.',premio:'+20% de daño hasta el final de la partida',win:()=>{UP.dmg*=1.2}},
  {id:'titanes',name:'Titanes',ico:'🗿',col:'#b46bff',mal:'Los enemigos tienen 50% más de vida.',premio:'+30% de vida máxima hasta el final de la partida',win:()=>{const h=player.health,a=Math.round(h.max*0.3);h.max+=a;h.heal(a)}},
- {id:'horda',name:'La horda',ico:'👥',col:'#ffb338',mal:'Llegan 40% más de enemigos.',premio:'+180 monedas',win:()=>pactCoins(180)}];
+ {id:'horda',name:'La horda',ico:'👥',col:'#ffb338',mal:'Llegan 40% más de enemigos.',premio:'+180 monedas',win:()=>pactCoins(180)},
+ // pactos que cambian las reglas
+ {id:'cielo',name:'Cielo en llamas',ico:'☄️',col:'#ff9a5c',mal:'Llueven meteoritos en todas las oleadas.',premio:'+12 fragmentos',win:()=>pactFrags(12)},
+ {id:'polvora',name:'Pólvora',ico:'💣',col:'#ffd23f',mal:'Los enemigos explotan al morir.',premio:'+220 monedas',win:()=>pactCoins(220)}];
 const pact={on:null,left:0,offer:null,pend:0,at:0};
 const pactIs=id=>!!pact.on&&pact.on.id===id;
 function pactReset(){pact.on=null;pact.left=0;pact.offer=null;pact.pend=0}
@@ -36,6 +39,7 @@ const _umP=updateMedkits;updateMedkits=function(dt){if(pactIs('sinmed'))for(cons
 const _hpP=hurtPlayer;hurtPlayer=function(n,src,own){return _hpP(pactIs('fragil')?n*1.4:n,src,own)};
 const _mhP=mkHealth;mkHealth=function(n){return _mhP(pactIs('titanes')?Math.round(n*1.5):n)};
 const _wkP=waveKinds;waveKinds=function(n){const q=_wkP(n);return pactIs('horda')?q.concat(q.filter(()=>Math.random()<0.4)):q};
+const _mwP=meteorWave;meteorWave=function(){_mwP();if(pactIs('cielo'))meteorOn=true}; // Pólvora se engancha en js/03
 const _rsP=reset;reset=function(){pactReset();return _rsP.apply(this,arguments)};
 // ---------- pantalla ----------
 const pactCard=i=>({x:W/2-395+i*270,y:138,w:250,h:296});
