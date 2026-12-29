@@ -1,6 +1,6 @@
 // ================= PERKS (estilo Overwatch), solo en Supervivencia normal: en cada partida elegís un perk menor y después uno mayor =================
-// Héroes con perks: Emilia y Vendetta. Al final del archivo está la habilidad [2] de Vendetta (Torbellino carmesí).
-// Para sumar otro héroe: agregalo a PERKS y enganchá sus efectos como los de Emilia o Vendetta (abajo).
+// Héroes con perks: Emilia, Vendetta e Itadori. Al final del archivo está la habilidad [2] de Vendetta (Torbellino carmesí).
+// Para sumar otro héroe: agregalo a PERKS y enganchá sus efectos como los de Emilia, Vendetta o Itadori (abajo).
 const PERK_WAVE={minor:3,major:6}; // se ofrecen al superar estas oleadas (los dos primeros jefes)
 const PERKS={pulse:{
  minor:[{id:'ulti',ico:'❄️',name:'Invierno extendido',desc:'CERO ABSOLUTO cubre un área con un 27% más de radio.'},
@@ -11,8 +11,14 @@ const PERKS={pulse:{
  minor:[{id:'vcarga',ico:'🌙',name:'Carga extra',desc:'Tajo de arco suma una carga más (4 en total).'},
         {id:'vfilo',ico:'🗡️',name:'Filo hambriento',desc:'Tras una baja, tu próximo tajo llega más lejos y alcanza a un enemigo más. Dura 4 s.'}],
  major:[{id:'vmarca',ico:'🎯',name:'Marca de ejecución',desc:'Tu tajo marca. Golpear a un marcado consume la marca y hace daño extra (menos a jefes).'},
-        {id:'vdanza',ico:'🌀',name:'Danza mortal',desc:'Si el Torbellino pasa junto a enemigos, deja un corte que daña a quien lo cruce. Recarga: 12 s.'}]}};
-const perkCol=()=>charId==='blast'?'#ff6b7a':'#7df9ff';
+        {id:'vdanza',ico:'🌀',name:'Danza mortal',desc:'Si el Torbellino pasa junto a enemigos, deja un corte que daña a quien lo cruce. Recarga: 12 s.'}]},
+ itadori:{
+ minor:[{id:'icaza',ico:'👹',name:'Cazador de maldiciones',desc:'Golpear seguido al mismo enemigo suma daño, hasta +5 por puñetazo. Contra jefes, menos.'},
+        {id:'ipresion',ico:'👊',name:'Presión constante',desc:'Cada golpe acelera tus puños un 5%, hasta 30%. Se pierde si dejás de atacar un momento.'}],
+ major:[{id:'idestello',ico:'⚡',name:'Destello Negro',desc:'Tus puñetazos a veces sueltan un Destello Negro: daño extra y el siguiente sale más rápido.'},
+        {id:'ialma',ico:'🔥',name:'Alma indomable',desc:'Recibir daño suma determinación. Con 4, tu próximo golpe lanza una onda. Hasta 3 por oleada.'}]}};
+const PERK_TH={pulse:{col:'#7df9ff',bg:'#0b1a2a',hv:'#12324a',name:'#bfe9ff'},blast:{col:'#ff6b7a',bg:'#24090f',hv:'#4a1420',name:'#ffc4cb'},itadori:{col:'#ff7eb6',bg:'#230b18',hv:'#46152f',name:'#ffc9e0'}};
+const perkTh=()=>PERK_TH[charId]||PERK_TH.pulse,perkCol=()=>perkTh().col;
 const PF={n:3,window:2,dur:1,immune:3}; // congelar: picos necesarios · s para juntarlos · s congelado · s sin poder volver a congelarse
 
 const normalRun=()=>mode==='survival'&&!plus&&!team; // Supervivencia normal (ni + ni equipo)
@@ -54,9 +60,9 @@ function perkDraw(){
  ctx.fillStyle=perkCol();ctx.font='bold 34px system-ui';ctx.fillText(perk.tier==='minor'?'PERK MENOR':'PERK MAYOR',W/2,78);
  ctx.fillStyle='#cfe6f5';ctx.font='15px system-ui';ctx.fillText('Elegí uno. Dura toda la partida.',W/2,114);
  perk.offer.forEach((p,i)=>{const r=perkCard(i),cx=r.x+r.w/2,hv=inR(r);
-  ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,18);ctx.fillStyle=charId==='blast'?(hv?'#4a1420':'#24090f'):(hv?'#12324a':'#0b1a2a');ctx.fill();ctx.strokeStyle=perkCol();ctx.lineWidth=hv?3:1.5;ctx.stroke();
+  ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,18);ctx.fillStyle=hv?perkTh().hv:perkTh().bg;ctx.fill();ctx.strokeStyle=perkCol();ctx.lineWidth=hv?3:1.5;ctx.stroke();
   ctx.fillStyle='#fff';ctx.font='48px system-ui';ctx.fillText(p.ico,cx,r.y+56);
-  ctx.fillStyle=charId==='blast'?'#ffc4cb':'#bfe9ff';ctx.font='bold 20px system-ui';ctx.fillText(p.name,cx,r.y+112);
+  ctx.fillStyle=perkTh().name;ctx.font='bold 20px system-ui';ctx.fillText(p.name,cx,r.y+112);
   ctx.fillStyle='#eef7ff';ctx.font='15px system-ui';upWrap(p.desc,r.w-34).forEach((l,k)=>ctx.fillText(l,cx,r.y+148+k*21));
   ctx.fillStyle='#6f8aa0';ctx.font='bold 12px system-ui';ctx.fillText(cfg.touch?'TOCÁ PARA ELEGIR':'['+(i+1)+']',cx,r.y+r.h-18)});
  ctx.restore()}
@@ -230,3 +236,65 @@ XH.hud.push(()=>{ // botón / casilla de la habilidad [2], encima del Tajo de ar
  ctx.restore()});
 {const n=abCount;abCount=()=>charId==='blast'?2:n()} // dos botones táctiles
 {const _i=info;info=function(k){const r=_i(k);if(k==='blast')r[4]={t:'[2] Torbellino carmesí',d:'Giras con tu espada hacia donde apuntas: golpeas y empujas un poquito a los enemigos. Sirve para escapar.'};return r}}
+
+// ================= ITADORI: perks =================
+const IP={czT:2.5,czMax:5,czBoss:2,                      // Cazador: s sin golpearlo para perder la cuenta · daño extra máximo · máximo en jefes
+ prT:1.2,prStep:0.05,prMax:6,                            // Presión: s sin atacar para perderla · velocidad por golpe · golpes máximos
+ dsP:0.08,dsBoss:0.04,dsDmg:18,dsCd:0.5,                 // Destello Negro: probabilidad · en jefes · daño extra · enfriamiento restante x
+ alN:4,alGap:0.5,alUses:3,alR:130,alDmg:30,alBoss:15};   // Alma: acumulaciones · s entre una y otra · usos por oleada · radio · daño · daño a jefes
+const itpNew=()=>({pr:0,prT:0,dsLast:false,al:0,alGap:0,uses:0,wave:-1,hunted:new Set()});
+let itp=itpNew();
+XH.rst.push(()=>{itp=itpNew()});
+
+function itWave(x,y){ // Alma indomable: onda expansiva alrededor del objetivo
+ itp.al=0;itp.uses++;
+ for(const e of enemies){if(!xhAlive(e))continue;const dx=e.x-x,dy=e.y-y,d=Math.hypot(dx,dy)||1;if(d>IP.alR+e.r)continue;
+  if(xhHit(e,vdBoss(e)?IP.alBoss:IP.alDmg,'#ff9aaa')>0){burst(e.x,e.y,'#ff4d6d',6);if(!vdBoss(e))xhPush(e,dx/d*320,dy/d*320,0.15)}}
+ rings.push({x,y,t:0,max:0.4,r0:10,r1:IP.alR,col:'255,60,90',w:9},{x,y,t:0,max:0.28,r0:6,r1:IP.alR*0.7,col:'110,150,255',w:5});
+ shake=Math.max(shake,9);if(sfxOk('ialm',80))sfxTone(180,55,0.3,0.15,'square');
+}
+function itHit(e,x,y,first){ // efectos sobre cada enemigo que alcanza un puñetazo (first = primero de ese puño)
+ const boss=vdBoss(e);
+ if(perkOn('icaza')){
+  const n=e.czT>0?e.czN:0,bonus=boss?Math.min(IP.czBoss,Math.floor(n/2)):Math.min(IP.czMax,n); // el 1er golpe no suma
+  e.czN=Math.min(IP.czMax,n+1);e.czT=IP.czT;itp.hunted.add(e);
+  if(bonus)xhHit(e,bonus,'#ffe066')}
+ if(perkOn('ipresion')&&first){itp.pr=Math.min(IP.prMax,itp.pr+1);itp.prT=IP.prT}
+ if(perkOn('idestello')&&first){
+  if(!itp.dsLast&&xhAlive(e)&&Math.random()<(boss?IP.dsBoss:IP.dsP)){itp.dsLast=true; // nunca dos seguidos
+   xhHit(e,IP.dsDmg,'#ff2d4d');player.fi.cd*=IP.dsCd;
+   bfxSpawn(x,y,player.ang,false);shake=Math.max(shake,9);hitStop=Math.max(hitStop,0.06);
+   if(dmgNums.length<55)dmgNums.push({x,y:y-34,n:'¡DESTELLO NEGRO!',t:0.8,color:'#ff2d4d'});
+   if(sfxOk('ids',60))sfxTone(900,80,0.18,0.14,'sawtooth')}
+  else itp.dsLast=false}
+ if(perkOn('ialma')&&first&&itp.al>=IP.alN&&itp.uses<IP.alUses)itWave(e.x,e.y);
+}
+const _hfI=hitFist;hitFist=function(e,x,y,p){
+ const first=!p.hit.size,hp=e.health.hp;_hfI(e,x,y,p);
+ if(charId==='itadori'&&e.health.hp<hp)itHit(e,x,y,first)};
+const _ufI=updateFist;updateFist=function(dt,rdt){
+ const f=player.fi;
+ if(f&&charId==='itadori'&&itp.pr&&!f.ult.ph&&f.cd>0)f.cd-=dt*(f.zone>0?CHARS.itadori.ult.zoneAtk:1)*upAtkSpeed()*IP.prStep*itp.pr;
+ return _ufI(dt,rdt)};
+const _hpI=hurtPlayer;hurtPlayer=function(n,src,own){
+ const hp=player.health.hp,r=_hpI.apply(this,arguments);
+ if(charId==='itadori'&&perkOn('ialma')&&player.health.hp<hp&&itp.alGap<=0&&itp.uses<IP.alUses&&itp.al<IP.alN){itp.al++;itp.alGap=IP.alGap;
+  if(itp.al===IP.alN&&sfxOk('ialr',80))sfxTone(500,1100,0.2,0.1,'triangle')}
+ return r};
+XH.upd.push(dt=>{
+ if(charId!=='itadori'||!player.fi)return;
+ if(wave!==itp.wave){itp.wave=wave;itp.uses=0}
+ if(itp.alGap>0)itp.alGap-=dt;
+ if(player.fi.p.some(p=>p.t>=0)&&itp.pr)itp.prT=IP.prT;
+ else if(itp.prT>0&&(itp.prT-=dt)<=0)itp.pr=0;
+ for(const e of itp.hunted)if((e.czT-=dt)<=0||!xhAlive(e)){e.czT=0;e.czN=0;itp.hunted.delete(e)}});
+XH.ovr.push(()=>{
+ if(charId!=='itadori'||!player.fi)return;ctx.save();
+ for(const e of itp.hunted){if(!xhAlive(e))continue;ctx.fillStyle='#ff7eb6';ctx.strokeStyle='#2a0710';ctx.lineWidth=1.5; // cuenta del Cazador
+  for(let i=0;i<e.czN;i++){ctx.beginPath();ctx.arc(e.x+(i-(e.czN-1)/2)*8,e.y-e.r-12,3,0,7);ctx.fill();ctx.stroke()}}
+ const x=player.x,y=player.y,R=player.r+9;
+ if(itp.pr){ctx.strokeStyle='rgba(120,160,255,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,R,-1.5708,-1.5708+6.283*itp.pr/IP.prMax);ctx.stroke()}
+ if(perkOn('ialma')&&itp.uses<IP.alUses){const full=itp.al>=IP.alN;
+  if(full){ctx.strokeStyle='rgba(255,70,100,'+(0.5+0.4*Math.sin(performance.now()/90))+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,R+5,0,7);ctx.stroke()}
+  for(let i=0;i<IP.alN;i++){ctx.fillStyle=i<itp.al?'#ff3355':'rgba(10,12,18,.65)';ctx.beginPath();ctx.arc(x+(i-(IP.alN-1)/2)*10,y+R+12,4,0,7);ctx.fill()}}
+ ctx.restore()});

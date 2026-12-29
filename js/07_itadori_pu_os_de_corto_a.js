@@ -17,6 +17,7 @@ function updateFx(rdt){
  for(let i=rings.length-1;i>=0;i--){rings[i].t+=rdt;if(rings[i].t>=rings[i].max)rings.splice(i,1)}
  for(let i=vdFx.length-1;i>=0;i--){vdFx[i].t+=rdt;if(vdFx[i].t>=vdFx[i].max)vdFx.splice(i,1)}
  for(let i=bolts.length-1;i>=0;i--){bolts[i].t+=rdt;if(bolts[i].t>=bolts[i].max)bolts.splice(i,1)}
+ for(let i=bfx.length-1;i>=0;i--){bfx[i].t+=rdt;if(bfx[i].t>=bfx[i].max)bfx.splice(i,1)}
  if(flashT>0)flashT-=rdt;if(shake>0)shake=Math.max(0,shake-45*rdt);fxTick(rdt);
  if(banner&&(banner.t-=rdt)<=0)banner=null;
  const f=player.fi;
@@ -85,7 +86,7 @@ function updateBlackFlash(dt,rdt){
   for(const e of enemies){if(U.hit.has(e)||!e.health.alive)continue;
    if(Math.hypot(e.x-q[0],e.y-q[1])<e.r+u.hr){if(!U.hit.size){stats.hits++;achItHit(U)}U.hit.add(e);const d=e.health.damage(U.dmg);
     if(d>0){addDmg(e.x,e.y,d,U.perfect?'#ff2d4d':'#ffb3c0');burst(e.x,e.y,U.perfect?'#ff2d4d':'#ff9aaa',U.perfect?14:6)}
-    if(U.perfect){decal('crack',e.x,e.y,e.r+70,8).red=true;bolts.push({x:e.x,y:e.y,t:0,max:0.45});rings.push({x:e.x,y:e.y,t:0,max:0.4,r0:e.r,r1:e.r+90,col:'255,40,70',w:5});shake=Math.max(shake,18);U.stop=0.07}}}
+    if(U.perfect){decal('crack',e.x,e.y,e.r+70,8).red=true;bfxSpawn(e.x,e.y,U.dir,true);rings.push({x:e.x,y:e.y,t:0,max:0.4,r0:e.r,r1:e.r+90,col:'255,40,70',w:5});shake=Math.max(shake,18);U.stop=0.11}}}
   if(p>=1){U.ph='rec';U.t=0}
  }else if(U.ph==='rec'){U.t+=rdt;if(U.t>=u.rec){U.ph='';f.cd=0.2}}
 }
@@ -125,6 +126,50 @@ function drawFists(){
   if(hot&&!big){ctx.save();ctx.globalCompositeOperation='lighter';const gg=ctx.createRadialGradient(q[0],q[1],1,q[0],q[1],r+16);gg.addColorStop(0,'rgba(255,90,100,.7)');gg.addColorStop(1,'rgba(255,30,60,0)');ctx.fillStyle=gg;ctx.beginPath();ctx.arc(q[0],q[1],r+16,0,7);ctx.fill();ctx.restore()}
  }
 }
+// ---- Animación del DESTELLO NEGRO: la usan la ulti perfecta (big) y el perk (chica) ----
+const bfx=[];
+XH.rst.push(()=>{bfx.length=0});
+function bfxSpawn(x,y,ang,big){
+ if(bfx.length>=6)bfx.shift();bfx.push({x,y,ang,big,t:0,max:big?0.85:0.5,seed:Math.random()*1e6|0});
+ for(let i=0;i<(big?24:12)&&parts.length<170*Q.p;i++){const a=ang+(Math.random()-0.5)*2.6,v=(big?460:300)*(0.3+Math.random()),m=0.22+Math.random()*0.33; // chispas que salen en la dirección del golpe
+  parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:m,max:m,color:i%3?'#ff2d4d':'#12000a',s:2+Math.random()*3,ln:1})}
+}
+function bfxBolts(f,len,arms){ // tramos de los rayos agrupados por distancia al centro (así se afinan hacia la punta)
+ const r=mkRng(f.seed+Math.floor(f.t/0.05)),lv=[[],[],[],[],[],[]]; // cambian de forma cada 50 ms
+ const arm=(x,y,a,L,from)=>{for(let j=from;j<6;j++){const na=a+(r()-0.5)*1.5,d=L/6*(0.6+r()*0.8),nx=x+Math.cos(na)*d,ny=y+Math.sin(na)*d;
+   lv[j].push([x,y,nx,ny]);if(from===0&&j>0&&j<4&&r()<0.3)arm(nx,ny,a+(r()<0.5?-1:1)*(0.7+r()*0.5),L*0.6,j+1);x=nx;y=ny}};
+ for(let i=0;i<arms;i++){const front=i<arms*0.6,a=front?f.ang+(r()-0.5)*1.8:r()*6.283;arm(f.x,f.y,a,len*(front?0.75+r()*0.45:0.4+r()*0.35),0)}
+ return lv;
+}
+function drawBfx(){
+ for(const f of bfx){
+  const k=f.t/f.max,S=f.big?1:0.55,a=k<0.55?1:Math.max(0,1-(k-0.55)/0.45),grow=easeOut(Math.min(1,f.t/0.1));
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  const Rd=(30+95*grow)*S,g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,Rd); // el espacio se "hunde" en negro
+  g.addColorStop(0,'rgba(0,0,0,'+0.85*a+')');g.addColorStop(0.55,'rgba(70,0,20,'+0.55*a+')');g.addColorStop(1,'rgba(255,20,60,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,Rd,0,7);ctx.fill();
+  const lv=bfxBolts(f,250*S*(0.35+0.65*grow),Q.fx?(f.big?9:7):5);
+  for(const[w,col]of[[3,'rgba(255,20,60,'+0.3*a+')'],[1.7,'rgba(255,45,77,'+a+')'],[0.85,'rgba(8,0,4,'+a+')']]){ctx.strokeStyle=col;
+   lv.forEach((segs,j)=>{ctx.lineWidth=w*(f.big?9:6.5)*(1-j*0.14);ctx.beginPath();for(const[x0,y0,x1,y1]of segs){ctx.moveTo(x0,y0);ctx.lineTo(x1,y1)}ctx.stroke()})}
+  ctx.strokeStyle='rgba(255,215,220,'+0.9*a+')';ctx.lineWidth=1.3;ctx.beginPath();for(let j=0;j<2;j++)for(const[x0,y0,x1,y1]of lv[j]){ctx.moveTo(x0,y0);ctx.lineTo(x1,y1)}ctx.stroke(); // filo claro cerca del impacto
+  ctx.translate(f.x,f.y);ctx.rotate(f.ang); // ondas de choque aplastadas, atravesadas por el puño
+  for(let i=0;i<(f.big?2:1);i++){const q=Math.min(1,k*1.5-i*0.2);if(q<=0||q>=1)continue;const R=200*S*easeOut(q);
+   for(const[w,col]of[[12,'rgba(8,0,4,'+0.85*(1-q)+')'],[4,'rgba(255,45,77,'+(1-q)+')']]){ctx.strokeStyle=col;ctx.lineWidth=w*(1-q)+1;ctx.beginPath();ctx.ellipse(i*34*S,0,R*0.36,R,0,0,7);ctx.stroke()}}
+  if(f.t<0.1){const q=1-f.t/0.1,R=(f.big?150:90)*(0.6+0.4*q); // primer instante: estallido blanco con centro negro
+   const star=(rad,col)=>{ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<16;i++){const an=i*0.3927,rr=i%2?rad*0.22:rad*(i%4?0.6:1);ctx[i?'lineTo':'moveTo'](Math.cos(an)*rr,Math.sin(an)*rr)}ctx.closePath();ctx.fill()};
+   star(R,'rgba(255,45,77,'+q+')');star(R*0.75,'rgba(255,255,255,'+q+')');star(R*0.38,'rgba(0,0,0,'+q+')')}
+  ctx.restore();
+ }
+}
+function drawBfxScreen(){ // solo la ulti perfecta: bordes oscuros y líneas de velocidad hacia el impacto
+ const f=bfx.find(b=>b.big&&b.t<0.4);if(!f)return;
+ const q=1-f.t/0.4,sx=f.x-cam.x,sy=f.y-cam.y,R=Math.hypot(W,H),r=mkRng(f.seed+Math.floor(f.t/0.05));
+ ctx.save();const g=ctx.createRadialGradient(sx,sy,90,sx,sy,R*0.75);g.addColorStop(0,'rgba(10,0,6,0)');g.addColorStop(1,'rgba(10,0,6,'+0.75*q+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ for(let i=0;i<34;i++){const a=r()*6.283,d0=150+r()*170,hw=0.008+r()*0.016;
+  ctx.fillStyle=i%4?'rgba(0,0,0,'+0.8*q+')':'rgba(255,45,77,'+0.75*q+')';ctx.beginPath();ctx.moveTo(sx+Math.cos(a)*d0,sy+Math.sin(a)*d0);
+  ctx.lineTo(sx+Math.cos(a-hw)*R,sy+Math.sin(a-hw)*R);ctx.lineTo(sx+Math.cos(a+hw)*R,sy+Math.sin(a+hw)*R);ctx.fill()}
+ ctx.restore();
+}
 function drawFxUnder(){ // pantalla mas oscura mientras concentra la energia
  const skp=player.sk;if(skp&&skp.ult.ph==='charge'){ // Juicio Oseo: el mundo se oscurece mientras carga
   ctx.fillStyle='rgba(2,6,22,'+0.55*Math.min(1,skp.ult.t/0.5)+')';ctx.fillRect(Math.round(cam.x)-24,Math.round(cam.y)-24,W+48,H+48)}
@@ -143,6 +188,7 @@ function drawFxOver(){
   ctx.strokeStyle='rgba(255,235,200,'+(1-k)+')';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-h.r,0);ctx.lineTo(h.r,0);ctx.stroke();ctx.restore()}
  for(const r of rings){const k=r.t/r.max,rad=r.r0+(r.r1-r.r0)*easeOut(k);ctx.strokeStyle='rgba('+r.col+','+(1-k)+')';ctx.lineWidth=Math.max(1,(r.w||4)*(1-k));ctx.beginPath();ctx.arc(r.x,r.y,rad,0,7);ctx.stroke()}
  for(const b of bolts){const k=b.t/b.max;drawBlackLightning(b.x,b.y,60+50*k,6,1-k)}
+ drawBfx();
  const f=player.fi;
  if(f&&f.ult.ph==='time'){ // anillo de timing: clic cuando toca el circulo (se pone blanco en la ventana perfecta)
   const U=f.ult,u=CHARS[charId].ult,B=u.beat[U.lvl-1],w=u.win[U.lvl-1],tgt=player.r+14,
@@ -158,8 +204,9 @@ function drawScreenFx(){ // destello de pantalla y cartel (coordenadas de pantal
  if(skyF>0){ctx.fillStyle='rgba(200,225,255,'+0.24*Math.min(1,skyF)+')';ctx.fillRect(0,0,W,H)}
  if(bfT>0){ // rayos negros con borde carmesi que cruzan toda la pantalla
   const k=bfT/0.5,r=mkRng(Math.floor(performance.now()/45)+77);
-  for(let i=0;i<5;i++){const e0=r()<0.5,x0=e0?-40:W+40,y0=r()*H,x1=e0?W+40:-40,y1=r()*H;
+  for(let i=0;i<3;i++){const e0=r()<0.5,x0=e0?-40:W+40,y0=r()*H,x1=e0?W+40:-40,y1=r()*H;
    jag(x0,y0,x1,y1,r,70,[[14*k+3,'255,40,70',0.55],[5*k+1.5,'0,0,0',1]],Math.min(1,k*1.8))}}
+ drawBfxScreen();
  if(crackT>0){ // grieta de luz que parte la pantalla (tajo de la ulti de Vendetta)
   const k=crackT/0.35,sx=player.x-cam.x,sy=player.y-cam.y,c=Math.cos(crackAng),sn=Math.sin(crackAng),L=1300;
   ctx.save();ctx.globalCompositeOperation='lighter';

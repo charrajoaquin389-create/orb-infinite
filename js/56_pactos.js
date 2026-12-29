@@ -11,7 +11,7 @@ const PACTS=[
  {id:'titanes',name:'Titanes',ico:'🗿',col:'#b46bff',mal:'Los enemigos tienen 50% más de vida.',premio:'+30% de vida máxima hasta el final de la partida',win:()=>{const h=player.health,a=Math.round(h.max*0.3);h.max+=a;h.heal(a)}},
  {id:'horda',name:'La horda',ico:'👥',col:'#ffb338',mal:'Llegan 40% más de enemigos.',premio:'+180 monedas',win:()=>pactCoins(180)},
  // pactos que cambian las reglas
- {id:'cielo',name:'Cielo en llamas',ico:'☄️',col:'#ff9a5c',mal:'Llueven meteoritos en todas las oleadas.',premio:'+12 fragmentos',win:()=>pactFrags(12)},
+ {id:'cielo',name:'Cielo en llamas',ico:'☄️',col:'#ff9a5c',dur:1,mal:'Llueven meteoritos durante la próxima oleada.',premio:'+12 fragmentos',win:()=>pactFrags(12)},
  {id:'polvora',name:'Pólvora',ico:'💣',col:'#ffd23f',mal:'Los enemigos explotan al morir.',premio:'+220 monedas',win:()=>pactCoins(220)}];
 const pact={on:null,left:0,offer:null,pend:0,at:0};
 const pactIs=id=>!!pact.on&&pact.on.id===id;
@@ -23,7 +23,7 @@ function pactPick(i){ // i = -1: no aceptar
  if(!pact.offer||performance.now()-pact.at<600)return; // margen para no aceptar sin querer mientras estabas disparando
  const p=pact.offer[i];pact.offer=null;mouse.down=false;
  if(!p){sfxTone(400,300,0.1,0.08,'square');return}
- pact.on=p;pact.left=PACT.dur;banner={t:2,max:2,text:'PACTO SELLADO · '+p.name.toUpperCase(),col:p.col};sfxTone(130,520,0.45,0.18,'sawtooth');shake=Math.max(shake,8)}
+ pact.on=p;pact.left=p.dur||PACT.dur;if(p.id==='cielo'&&wst==='fight')meteorOn=true;banner={t:2,max:2,text:'PACTO SELLADO · '+p.name.toUpperCase(),col:p.col};sfxTone(130,520,0.45,0.18,'sawtooth');shake=Math.max(shake,8)}
 function pactCleared(){ // se acaba de superar una oleada
  if(mode!=='survival')return;
  if(pact.on&&--pact.left<=0){const p=pact.on;pact.on=null;p.win();banner={t:2.6,max:2.6,text:'¡PACTO CUMPLIDO! '+p.premio.toUpperCase(),col:'#ffd54a'};sfxCoin(3);sfxTone(500,1200,0.4,0.14,'triangle')}
@@ -47,14 +47,14 @@ const pactNo=()=>({x:W/2-140,y:462,w:280,h:46});
 function pactDraw(){
  ctx.save();ctx.fillStyle='rgba(12,2,8,.86)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.fillStyle='#ff6b6b';ctx.font='bold 34px system-ui';ctx.fillText('PACTO DE RIESGO',W/2,64);
- ctx.fillStyle='#e8d5dc';ctx.font='15px system-ui';ctx.fillText('Aguantá '+PACT.dur+' oleadas con la maldición y cobrás el premio. Si morís, lo perdés.',W/2,104);
+ ctx.fillStyle='#e8d5dc';ctx.font='15px system-ui';ctx.fillText('Aguantá lo que dura la maldición y cobrás el premio. Si morís, lo perdés.',W/2,104);
  pact.offer.forEach((p,i)=>{
   const r=pactCard(i),cx=r.x+r.w/2,hv=inR(r);
   ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,18);ctx.fillStyle='#160c16';ctx.fill();if(hv){ctx.fillStyle=p.col+'22';ctx.fill()}
   ctx.strokeStyle=p.col;ctx.lineWidth=hv?3:1.8;ctx.stroke();
   ctx.fillStyle='#fff';ctx.font='42px system-ui';ctx.fillText(p.ico,cx,r.y+42);
   ctx.fillStyle=p.col;ctx.font='bold 19px system-ui';ctx.fillText(p.name,cx,r.y+88);
-  ctx.fillStyle='#ff8a8a';ctx.font='bold 11px system-ui';ctx.fillText('MALDICIÓN',cx,r.y+122);
+  ctx.fillStyle='#ff8a8a';ctx.font='bold 11px system-ui';ctx.fillText('MALDICIÓN · '+(p.dur===1?'1 OLEADA':(p.dur||PACT.dur)+' OLEADAS'),cx,r.y+122);
   ctx.fillStyle='#f1e4ea';ctx.font='14px system-ui';upWrap(p.mal,r.w-30).forEach((l,k)=>ctx.fillText(l,cx,r.y+144+k*19));
   ctx.fillStyle='#ffd54a';ctx.font='bold 11px system-ui';ctx.fillText('PREMIO',cx,r.y+204);
   ctx.fillStyle='#ffe9a0';ctx.font='bold 15px system-ui';upWrap(p.premio,r.w-30).forEach((l,k)=>ctx.fillText(l,cx,r.y+227+k*19));

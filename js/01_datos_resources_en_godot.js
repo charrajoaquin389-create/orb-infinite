@@ -12,7 +12,7 @@ const CHARS={
   ult:{name:'CERO ABSOLUTO',max:100,perHit:4,scale:8,slowT:1.5,freeze:3.5,dur:7,thaw:0.8,spin:0.6,theme:{fill:'#4da3ff',hot:['#e6f6ff','#6fc3ff'],name:'#bfe9ff',textFull:'#06223a'}}},
  blast:{name:'Vendetta',color:'#e8213a',hp:150,speed:200,w:{dmg:15,rate:1.3,speed:0,range:114,pellets:1,spread:0,r:0},
   melee:{wave:{n:3,rech:4,dmg:25,speed:600,range:720,R:78,A:0.85,T:9},dmg:15,windup:0.36,strike:0.12,recovery:0.3,as:1.15,arc:Math.PI/2,len:136,fx:{max:5,perHit:0.5,grace:1,decay:1.2,spd:0.12},
-  ult:{name:'HOJA DE LA RETRIBUCIÓN',max:100,perHit:5,arc:Math.PI*160/180,scale:[2,4,6],dmg:[41,63,104],back:1.0,inT:0.35,charge:1.2,auto:1.5,strike:0.2,rec:0.35,outT:0.3,theme:{fill:'#d11a2a',hot:['#ff2a3d','#ff9aa5'],name:'#ff6b7a',textFull:'#2a0008'}}}},
+  ult:{name:'HOJA DE LA RETRIBUCIÓN',max:100,perHit:5,arc:Math.PI*160/180,scale:[2,4,6],dmg:[55,85,140],back:1.0,inT:0.35,charge:1.2,auto:1.5,strike:0.2,rec:0.35,outT:0.3,theme:{fill:'#d11a2a',hot:['#ff2a3d','#ff9aa5'],name:'#ff6b7a',textFull:'#2a0008'}}}},
  itadori:{name:'Itadori',color:'#ff7eb6',hp:130,speed:240,w:{dmg:9,rate:3,speed:0,range:76,pellets:1,spread:0,r:0},
   fist:{dmg:9,rate:3.5,dur:0.14,rest:{f:20,l:15},reach:42,hr:13,hitEnd:0.6,pop:{delay:0.15,dmg:4}},
   ult:{name:'DESTELLO NEGRO',max:100,perHit:4,prep:0.9,slow:0.08,beat:[1.1,0.9,0.7],win:[0.16,0.12,0.08],perfect:[60,150,375],miss:[18,30,45],lunge:130,strike:0.16,rec:0.3,hr:34,reachMul:1.9,ring:150,zoneT:6,zoneAtk:1.6,zoneCharge:0.5,
