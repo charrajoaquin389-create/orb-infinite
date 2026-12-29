@@ -6,7 +6,7 @@
 //   <script src="js/26_gemelos.js"></script>
 const TW={
  // embestida: cantidad seguidas, aviso de la 1ª y de las siguientes, últimos s en que ya no te sigue, velocidad, duración, daño, pausa final
- n:3,tele:0.7,tele2:0.45,lock:0.2,spd:640,dash:0.55,dmg:22,rest:1.4,
+ n:3,tele:0.7,tele2:0.45,lock:0.2,spd:580,dash:0.55,dmg:22,rest:1.4,
  // rayo: pausa entre disparos, aviso, últimos s en que ya no te sigue, grosor (Choso: 11), velocidad de la punta, alcance, daño, tiempo que tarda en apagarse
  rcd:2.2,rtele:1,rlock:0.35,rw:30,rspd:3600,range:1350,rdmg:26,fade:0.45,near:280,far:440};
 const twinLeft=q=>!!q.t.twin&&enemies.some(o=>o!==q&&o.t.twin); // ¿queda el otro gemelo?
