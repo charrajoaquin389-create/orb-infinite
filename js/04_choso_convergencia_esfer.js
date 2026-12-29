@@ -310,7 +310,7 @@ function zoneCracks(){ // grietas de escarcha en coordenadas normalizadas (radio
    if(k>=2&&k<seg&&Math.random()<0.7){const b=a+(Math.random()<0.5?-1:1)*(0.6+Math.random()*0.5),bl=d*(1.2+Math.random()*1.2);L.push({p:[[x,y],[x+Math.cos(b)*bl,y+Math.sin(b)*bl]],k:k/seg,br:1})}}
   L.push({p:pts,k:0,br:0})}
  return L}
-function castZone(){sfxUlt();const u=CHARS[charId].ult,R=player.r*u.scale;
+function castZone(){sfxUlt();const u=CHARS[charId].ult,R=22*u.scale;
  const sp=[];for(let i=0;i<34;i++){const a=Math.random()*6.283,d=Math.sqrt(Math.random())*0.95;sp.push({x:Math.cos(a)*d,y:Math.sin(a)*d,ph:Math.random()*6.283,sp:1.5+Math.random()*2.5,s:0.5+Math.random()})}
  const sh=[];for(let i=0;i<9;i++)sh.push({a:i/9*6.283,d:0.55+0.35*(i%3)/2,v:(i%2?1:-1)*(0.25+0.1*(i%3)),s:0.7+0.6*((i*7)%5)/4});
  const sk=[];for(let i=0;i<40;i++)sk.push({a:i/40*6.283+(Math.random()-0.5)*0.05,l:0.045+Math.random()*0.07,w:0.02+Math.random()*0.015,dl:Math.random()*0.35});

@@ -266,3 +266,6 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 
 ### js/60_animaciones.js
 - Animación de subida de nivel (lvFx, la llama giveXp). El efecto de eliminación "Congelar y romper" está en iceDraw (js/52).
+
+### js/61_perks.js
+- Perks por partida, solo en Supervivencia normal (menor tras la oleada 3, mayor tras la 6). Datos en PERKS; hoy solo Emilia.

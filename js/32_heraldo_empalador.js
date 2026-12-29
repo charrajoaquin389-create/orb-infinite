@@ -34,7 +34,7 @@ const IMP={
  keepMin:230, keepMax:390,
  maxSpikes:120  // tope de púas en pantalla
 };
-const REPL={from:5,map:{grunt:'impaler',runner:'herald'}}; // a partir de la oleada from, cada enemigo de la izquierda se cambia por el de la derecha
+const REPL={from:5,map:{grunt:'impaler',runner:'herald'},max:{impaler:n=>Math.min(4,2+Math.floor((n-5)/3))}}; // max: tope por oleada; los que sobran quedan como estaban // a partir de la oleada from, cada enemigo de la izquierda se cambia por el de la derecha
 
 ENEMIES.herald={color:'#c8742e',r:17,hp:55,speed:105,dmg:6,score:30,ranged:false,herald:true};
 ENEMIES.impaler={color:'#7a5a3a',r:20,hp:80,speed:92,dmg:14,score:35,ranged:false,impaler:true};
@@ -47,7 +47,9 @@ let impSpikes=[];
 const _waveKindsNew=waveKinds;
 waveKinds=function(n){
  const q=_waveKindsNew(n);
- if(n>=REPL.from)for(let i=0;i<q.length;i++){const r=REPL.map[q[i]];if(r)q[i]=r}
+ if(n<REPL.from)return q;
+ const idx=q.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]} // orden al azar: el tope no queda todo al principio
+ const made={};for(const i of idx){const r=REPL.map[q[i]];if(!r)continue;const cap=REPL.max[r];if(cap&&(made[r]||0)>=cap(n))continue;made[r]=(made[r]||0)+1;q[i]=r}
  return q;
 };
 
@@ -330,7 +332,7 @@ reset=function(){impSpikes.length=0;return _resetNew.apply(this,arguments)};
 // ---- bestiario (js/14): textos de los dos nuevos y cambio de "desde cuándo" de los dos que desaparecen ----
 {
  const fix=(k,from)=>{const b=BES.find(q=>q.k===k);if(b)b.from=from};
- fix('grunt','Oleadas 1 a '+(REPL.from-1)+' (luego lo reemplaza el Empalador)');
+ fix('grunt','Desde la oleada 1 (desde la '+REPL.from+', algunos pasan a Empalador)');
  fix('runner','Oleadas 2 a '+(REPL.from-1)+' (luego lo reemplaza el Heraldo)');
  const at=BES.findIndex(q=>q.k==='eArmor'),add=[
   {k:'herald',n:'Heraldo',tab:0,from:'Desde la oleada '+REPL.from+' (reemplaza a los Runner)',
@@ -338,7 +340,7 @@ reset=function(){impSpikes.length=0;return _resetNew.apply(this,arguments)};
    a:[['Grito de guerra','Cada '+HER.cd+' s toca el cuerno y potencia '+HER.dur+' s a los enemigos que tiene cerca: o más VELOCIDAD (x'+HER.spd+') o más DAÑO (x'+HER.dmg+'), un tipo por grito.'],
       ['Máximo '+HER.max,'Nunca potencia a más de '+HER.max+' enemigos a la vez. Los jefes y otros Heraldos no se potencian.'],
       ['Se esconde','Mantiene la distancia. Si se queda solo, se lanza a atacar. Mátalo primero para cortar las potenciaciones.']]},
-  {k:'impaler',n:'Empalador',tab:0,from:'Desde la oleada '+REPL.from+' (reemplaza a los Grunt)',
+  {k:'impaler',n:'Empalador',tab:0,from:'Desde la oleada '+REPL.from+' (reemplaza a algunos Grunt)',
    d:'Domina el suelo: no te persigue, te encierra. Hace brotar púas de hueso en distintos patrones.',
    a:[['Púas del suelo','Cada '+IMP.cd+' s invoca una tanda. Cada púa avisa con una marca en el suelo y sale '+IMP.tele+' s después.'],
       ['Patrones','Línea hacia ti, abanico, cruz o X sobre ti, aro a tu alrededor (con una púa en el centro que sale tarde) y dispersión al azar.'],

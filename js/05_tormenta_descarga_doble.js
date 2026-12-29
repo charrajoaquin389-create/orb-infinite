@@ -62,7 +62,7 @@ function drawRays(){
 function addStrike(x0,y0,x1,y1){player.st.strikes.push({x0,y0,x1,y1,t:0,max:0.3,seed:Math.random()*1e6|0})}
 function castCloud(){
  const st=player.st,u=CHARS[charId].ult;
- st.clouds.push({id:Date.now()%100000,ox:player.x,oy:player.y,a:player.ang,x:player.x,y:player.y,r:player.r*u.scale,t:0,tk:0.25});
+ st.clouds.push({id:Date.now()%100000,ox:player.x,oy:player.y,a:player.ang,x:player.x,y:player.y,r:22*u.scale,t:0,tk:0.25});
  shake=Math.max(shake,6);flashT=0.25;flashLv=-2;banner={t:1.4,max:1.4,text:'¡CLIMA TEMPESTUOSO!',col:'#9fd4ff'};
  rings.push({x:player.x,y:player.y,t:0,max:0.5,r0:20,r1:300,col:'120,200,255',w:8});
 }
@@ -428,8 +428,8 @@ function updateOrion(dt){
    e.kvx=dx/d*u.push;e.kvy=dy/d*u.push;e.kt=u.pushT;burst(e.x,e.y,'#ffcf9a',4)}
   U.ph='';U.fx=0.75;U.sc=u.scale;player.speed=c.speed;player.health.invulnerable=mode==='test'&&god;o.sp.length=0;
   shake=Math.max(shake,16);hitStop=Math.max(hitStop,0.06);
-  rings.push({x:player.x,y:player.y,t:0,max:0.55,r0:player.r*u.scale,r1:u.pullR*1.4,col:'255,230,190',w:10});
-  rings.push({x:player.x,y:player.y,t:0,max:0.8,r0:player.r*u.scale,r1:u.pullR*1.8,col:'255,150,70',w:5})}
+  rings.push({x:player.x,y:player.y,t:0,max:0.55,r0:22*u.scale,r1:u.pullR*1.4,col:'255,230,190',w:10});
+  rings.push({x:player.x,y:player.y,t:0,max:0.8,r0:22*u.scale,r1:u.pullR*1.8,col:'255,150,70',w:5})}
 }
 function orStartSmoke(){
  const o=player.or,c=CHARS[charId],S=c.smoke;

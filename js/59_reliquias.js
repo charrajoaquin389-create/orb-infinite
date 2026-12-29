@@ -54,7 +54,7 @@ function rqGlobo(){const h=player.health,r=22*(RQ.minR+(1-RQ.minR)*clamp(h.hp/h.
 
 // ---------- campana ----------
 function rqBell(){
- if(!relicOn('campana')||mode!=='survival'||colIn)return;
+ if(!relicOn('campana')||mode!=='survival'||plus||team||colIn)return;
  if(wst!=='fight'){rq.bell=null;return}
  if(!rq.bell){
   if(rq.rung===wave||rq.owed||wft<RQ.bellAt||(wave+1)%BOSS_EVERY===0||!(wq.length||enemies.length))return;
