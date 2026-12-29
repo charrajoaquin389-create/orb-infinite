@@ -260,3 +260,6 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 - JEFES: salen de una bolsa (BOSS_POOL / nextBoss en js/09); no se repite ninguno hasta que salgan los 9. Para sumar un jefe, agregalo a BOSS_POOL (como js/45). El Coliseo sortea aparte.
 - PACTOS (js/56): cada 7 oleadas. Nuevos: Cielo en llamas (meteoritos) y Pólvora (explotan al morir; el enganche está en js/03).
 - COFRE DE FRAGMENTOS (js/31 y js/52): nunca sale un héroe repetido. Con todos desbloqueados, da solo los otros premios.
+
+### js/59_reliquias.js
+- Reliquias de comportamiento: Carrerilla (común), Sello de devolución (rara), Boleto capicúa (rara), Globo pinchado (común) y Campana adelantada (épica). Números en RQ. Envuelve update, hurtPlayer, updateWaves y relicArt; dibuja con XH.ovr. Se carga después de js/56.
