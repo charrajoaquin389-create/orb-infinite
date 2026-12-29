@@ -46,7 +46,7 @@ const CHARS={
  maz:{name:'MEGAKNIGHT',color:'#c98a3a',hp:160,speed:205,maz:true,w:{dmg:12,rate:1.25,speed:0,range:90,pellets:1,spread:0,r:0},
   mace:{dmg:12,rate:1.25,reach:62,side:26,R:80,push:46,ult:2.5,wu:0.24,sl:0.08,hold:0.07,rec:0.2},
   fury:{name:'Furia',dur:5,cd:10,rate:1.3},
-  ult:{name:'SALTO TITÁN',max:100,up:0.4,air:0.6,down:0.26,R:190,dmg:90,push:240,stun:0.9,rec:0.45,
+  ult:{name:'SALTO TITÁN',max:100,up:0.4,air:0.6,down:0.26,R:190,dmg:110,push:240,stun:0.9,rec:0.45,
    theme:{fill:'#d9892b',hot:['#fff0d0','#ffc266'],name:'#ffd9a0',textFull:'#2a1500'}}},
  ramattra:{name:'Ramattra',color:'#a855f7',hp:130,speed:215,ra:true,w:{dmg:0.7,rate:26,speed:0,range:430,pellets:1,spread:0,r:0},
   staff:{dmg:0.9,rate:26,speed:760,range:430,r:4.6,spread:0.07,perHit:0.3,len:36},
