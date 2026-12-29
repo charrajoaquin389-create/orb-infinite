@@ -263,3 +263,6 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 
 ### js/59_reliquias.js
 - Reliquias de comportamiento: Carrerilla (común), Sello de devolución (rara), Boleto capicúa (rara), Globo pinchado (común) y Campana adelantada (épica). Números en RQ. Envuelve update, hurtPlayer, updateWaves y relicArt; dibuja con XH.ovr. Se carga después de js/56.
+
+### js/60_animaciones.js
+- Animación de subida de nivel (lvFx, la llama giveXp). El efecto de eliminación "Congelar y romper" está en iceDraw (js/52).

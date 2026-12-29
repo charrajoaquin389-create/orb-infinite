@@ -240,9 +240,7 @@ function giveXp(n){ // solo en supervivencia
  lvData[charId]=cur+add;runXp+=add;saveLv();
  const now=lvOf(charId);if(now.lv<=before.lv)return;
   lvFlashAt=performance.now();
- dmgNums.push({x:player.x,y:player.y-46,n:'¡NIVEL '+now.lv+'!',t:1.5,color:'#ffd54a',sz:32});
- rings.push({x:player.x,y:player.y,t:0,max:0.6,r0:player.r,r1:130,col:'255,213,74',w:7});rings.push({x:player.x,y:player.y,t:0,max:0.4,r0:player.r,r1:80,col:'255,255,255',w:3});
- burst(player.x,player.y,'#ffd54a',10);burst(player.x,player.y,'#ffffff',4);
+ lvFx(before.lv,now.lv); // animación en js/60
 }
 function drawLvHud(){
  if(!player.health.alive)return;
