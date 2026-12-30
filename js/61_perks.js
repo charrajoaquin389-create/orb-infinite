@@ -497,7 +497,7 @@ const RMP={shots:40,pause:1,n:6,dmg:2,fan:0.6,size:1.35,                 // Ráf
  boomR:90,boomDmg:12,pull:60,pullT:0.15,delay:0.1,                       // Peso muerto: radio · daño · cuánto atrae · en cuánto tiempo · retardo (para que las cadenas se vean)
  ext:1,extUlt:0.5,                                                       // Voluntad titánica: s por baja · durante la ulti
  heal:7,healTick:0.5};                                                   // Abrazo del vacío: vida por segundo · cada cuánto se aplica
-const rmvNew=()=>({cd:0,p:false,zone:null,shots:0,idle:0,booms:[],healT:0,extSum:0,extT:0});
+const rmvNew=()=>({cd:0,p:false,zone:null,shots:0,idle:0,booms:[],healT:0,extSum:0,extT:0,end:null});
 let rmv=rmvNew(),rmvLatch=false;
 addEventListener('keydown',e=>{if(e.code==='Digit2'&&!e.repeat&&typeof player!=='undefined'&&player&&charId==='ramattra'&&scene==='play'&&!paused)rmvLatch=true});
 XH.rst.push(()=>{rmv=rmvNew();rmvLatch=false});
@@ -507,7 +507,7 @@ function rmvCast(){
  let x=xhMx(),y=xhMy();const dx=x-player.x,dy=y-player.y,d=Math.hypot(dx,dy);
  if(d>RMV.range){x=player.x+dx/d*RMV.range;y=player.y+dy/d*RMV.range}
  x=clamp(x,0,WW);y=clamp(y,0,WH);
- rmv.zone={x,y,r:RMV.R,t:0,tk:0.1};rmv.cd=RMV.cd;
+ const[ox,oy]=ramTip();rmv.zone={x,y,ox,oy,r:RMV.R,t:0,tk:0.1};rmv.cd=RMV.cd;
  rings.push({x,y,t:0,max:0.4,r0:RMV.R*1.2,r1:RMV.R*0.3,col:'176,40,255',w:8});burst(x,y,'#b312ff',10);
  if(sfxOk('rmv',80)){sfxTone(260,70,0.4,0.12,'sawtooth');sfxHiss('bandpass',1400,300,0.4,0.12,1)}
 }
@@ -527,13 +527,14 @@ XH.upd.push(dt=>{
  if((rmv.idle+=dt)>RMP.pause)rmv.shots=0;
  if(rmv.extT>0&&(rmv.extT-=dt)<=0)rmv.extSum=0;
  for(let i=rmv.booms.length-1;i>=0;i--){const b=rmv.booms[i];if((b.t-=dt)<=0){rmv.booms.splice(i,1);rmvBoom(b.x,b.y)}}
+ if(rmv.end&&(rmv.end.t+=dt)>0.45)rmv.end=null;
  const z=rmv.zone;if(!z)return;
  z.t+=dt;z.tk-=dt;
  if(z.tk<=0){z.tk+=RMV.tick;for(const e of enemies)if(xhAlive(e)&&rmvIn(e,z)&&xhHit(e,RMV.dmg,'#c58bff')>0&&Math.random()<0.4)burst(e.x,e.y,'#b06bff',1)}
  if(perkOn('rvida')&&Math.hypot(player.x-z.x,player.y-z.y)<z.r){ // el centro de Ramattra tiene que estar adentro
   if((rmv.healT+=dt)>=RMP.healTick){rmv.healT-=RMP.healTick;
    if(player.health.hp<player.health.max){player.health.heal(RMP.heal*RMP.healTick);burst(player.x,player.y,'#e9d5ff',3)}}}
- if(z.t>=RMV.dur){rings.push({x:z.x,y:z.y,t:0,max:0.3,r0:z.r,r1:8,col:'233,213,255',w:5});rmv.zone=null}
+ if(z.t>=RMV.dur){rmv.end={x:z.x,y:z.y,r:z.r,t:0};burst(z.x,z.y,'#e9d5ff',10);shake=Math.max(shake,5);if(sfxOk('rme',80))sfxTone(90,420,0.25,0.1,'sawtooth');rmv.zone=null}
 });
 
 {const f=freezeMul;freezeMul=function(e,dt){let m=f(e,dt);const z=rmv.zone; // freno del vórtice (se suma al de Plaga Corrupta)
@@ -554,17 +555,56 @@ XH.upd.push(dt=>{
  if(perkOn('rtitan'))player.ra.ti.t=Math.max(player.ra.ti.t,left)}} // lanzar la ulti no borra el tiempo que ya habías sumado
 
 // ---------- dibujo ----------
+// Usa z.t (tiempo de juego) para que la animación se congele en pausa.
+const rmvBack=k=>{const c=k-1;return 1+2.7*c*c*c+1.7*c*c}; // se pasa un poco y vuelve
+const rmvRing=(r,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.arc(0,0,Math.max(0,r),0,7);ctx.stroke()};
+function rmvArms(R,n,rot,largo,col,w){ // brazos en espiral, más gruesos en el medio
+ ctx.strokeStyle=col;
+ for(let i=0;i<n;i++){let px,py;
+  for(let j=0;j<=12;j++){const k=j/12,q=R*(1-k*0.82),a=i*6.283/n+rot+k*largo,x=Math.cos(a)*q,y=Math.sin(a)*q;
+   if(j){ctx.lineWidth=w*(0.25+Math.sin(k*3.14));ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);ctx.stroke()}px=x;py=y}}
+}
 XH.und.push(()=>{
- const z=rmv.zone;if(charId!=='ramattra'||!z)return;
- const a=Math.max(0,Math.min(1,z.t/0.2,(RMV.dur-z.t)/0.5)),R=z.r*easeOut(Math.min(1,z.t/0.25)),t=performance.now()/1000;
+ if(charId!=='ramattra')return;
+ const E=rmv.end;
+ if(E){const k=E.t/0.45;ctx.save();ctx.translate(E.x,E.y);
+  if(k<0.4){const q=1-k/0.4;rmvArms(E.r*q,5,-k*14,3,'rgba(233,213,255,.9)',4);rmvRing(E.r*q,'#c04dff',6)} // implosión
+  else{const u=(k-0.4)/0.6,R=E.r*1.25*easeOut(u);ctx.globalAlpha=1-u;ctx.fillStyle='rgba(176,40,255,.35)';ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();rmvRing(R,'#f3e0ff',8*(1-u)+1);rmvRing(R*0.7,'#b312ff',4)} // onda
+  ctx.restore()}
+ const z=rmv.zone;if(!z)return;
+ const t=z.t,a=Math.max(0,Math.min(1,t/0.15)),R=z.r*rmvBack(Math.min(1,t/0.3)),
+  p=clamp(1-z.tk/RMV.tick,0,1),golpe=Math.pow(1-p,3), // golpe: 1 justo cuando pega
+  cr=R*(0.17+0.035*golpe+0.008*Math.sin(t*11));
  ctx.save();ctx.translate(z.x,z.y);ctx.globalAlpha=a;ctx.lineCap='round';
- const g=ctx.createRadialGradient(0,0,4,0,0,R);g.addColorStop(0,'rgba(20,0,40,.8)');g.addColorStop(0.55,'rgba(110,20,180,.38)');g.addColorStop(1,'rgba(176,40,255,.22)');
+ const g=ctx.createRadialGradient(0,0,cr,0,0,R);g.addColorStop(0,'rgba(15,0,30,.85)');g.addColorStop(0.45,'rgba(90,10,160,.45)');g.addColorStop(0.85,'rgba(140,30,220,.2)');g.addColorStop(1,'rgba(190,80,255,.4)');
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();
- ctx.strokeStyle='rgba(220,150,255,.65)';ctx.lineWidth=3;
- for(let i=0;i<5;i++){const b=i*1.2566-t*2.2;ctx.beginPath();for(let j=0;j<=10;j++){const q=R*(0.95-j*0.075),w=b-j*0.17;ctx[j?'lineTo':'moveTo'](Math.cos(w)*q,Math.sin(w)*q)}ctx.stroke()}
- ctx.strokeStyle='#c04dff';ctx.lineWidth=3;ctx.setLineDash([16,10]);ctx.lineDashOffset=t*40;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.stroke();ctx.setLineDash([]);
+ rmvArms(R*0.96,3,-t*1.6,2.6,'rgba(126,34,206,.6)',9);
+ rmvArms(R*0.88,5,-t*3.4,3.4,'rgba(216,150,255,.7)',2.5);
+ for(const e of enemies){if(!xhAlive(e)||!rmvIn(e,z))continue; // hilos que tiran de cada enemigo atrapado
+  const x=e.x-z.x,y=e.y-z.y,o=Math.sin(t*9+e.x*0.05)*14,d=Math.hypot(x,y)||1;
+  ctx.strokeStyle='rgba(233,213,255,'+(0.3+0.5*golpe)+')';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x/2-y/d*o,y/2+x/d*o,0,0);ctx.stroke()}
+ const n=Math.round(24*Q.p); // restos que caen al centro, cada vez más rápido
+ for(let i=0;i<n;i++){const k=(t*0.85+i*0.618)%1,P=h=>{const q=R*1.08*(1-h*h),w=i*2.399-h*2.8-t*0.6;return[Math.cos(w)*q,Math.sin(w)*q]};
+  ctx.globalAlpha=a*Math.sin(k*3.14);ctx.strokeStyle=i%4?'#c04dff':'#fff';ctx.lineWidth=1+2.5*k;ctx.beginPath();ctx.moveTo(...P(Math.max(0,k-0.09)));ctx.lineTo(...P(k));ctx.stroke()}
+ ctx.globalAlpha=a;
+ rmvRing(R*(1-p*0.85),'rgba(233,213,255,'+0.7*(1-p)+')',2+4*(1-p)); // pulso de daño que se contrae
+ const disco=(a0,a1)=>{ctx.strokeStyle='#d896ff';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(0,0,cr*2,cr*0.7,-0.35+Math.sin(t*1.3)*0.15,a0,a1);ctx.stroke()};
+ disco(3.14,6.283); // mitad de atrás
+ ctx.fillStyle='#0b0014';ctx.beginPath();ctx.arc(0,0,cr,0,7);ctx.fill();
+ rmvRing(cr+2,'#b312ff',4+4*golpe);rmvRing(cr,'#f3e0ff',1.5);
+ disco(0,3.14); // mitad de adelante
+ ctx.fillStyle='#2a0845';ctx.strokeStyle='#d896ff';ctx.lineWidth=2; // colmillos del borde: muerden en cada golpe
+ for(let i=0;i<14;i++){const w=i*0.4488+t*0.5,L=R*(0.09+0.1*golpe);ctx.beginPath();
+  ctx.moveTo(Math.cos(w-0.1)*R,Math.sin(w-0.1)*R);ctx.lineTo(Math.cos(w-0.05)*(R-L),Math.sin(w-0.05)*(R-L));ctx.lineTo(Math.cos(w+0.1)*R,Math.sin(w+0.1)*R);ctx.closePath();ctx.fill();ctx.stroke()}
+ rmvRing(R,'#c04dff',3);
+ ctx.strokeStyle='#f3e0ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,R+6,-1.5708,-1.5708+6.283*Math.max(0,1-t/RMV.dur));ctx.stroke(); // tiempo que queda
  if(perkOn('rvida')){ctx.fillStyle='#f3e0ff';for(let i=0;i<6;i++){const k=(t*0.5+i/6)%1,w=i*2.4,x=Math.cos(w)*R*0.6,y=Math.sin(w)*R*0.6-k*26;ctx.globalAlpha=a*(1-k);ctx.fillRect(x-1.5,y-5,3,10);ctx.fillRect(x-5,y-1.5,10,3)}}
  ctx.restore()});
+XH.ovr.push(()=>{ // esfera que sale del bastón al lanzarlo
+ const z=rmv.zone;if(charId!=='ramattra'||!z||z.t>0.18)return;
+ const at=k=>{const u=easeOut(clamp(k,0,1));return[z.ox+(z.x-z.ox)*u,z.oy+(z.y-z.oy)*u]},[x,y]=at(z.t/0.18);
+ ctx.save();ctx.lineCap='round';ctx.strokeStyle='rgba(176,40,255,.7)';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(...at(z.t/0.18-0.35));ctx.lineTo(x,y);ctx.stroke();
+ ctx.fillStyle='#0b0014';ctx.strokeStyle='#f3e0ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.fill();ctx.stroke();ctx.restore()});
 XH.ovr.push(()=>{ // tiempo sumado a la Forma Titán
  if(charId!=='ramattra'||rmv.extT<=0)return;
  ctx.save();ctx.globalAlpha=Math.min(1,rmv.extT/0.3);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 15px system-ui';ctx.lineWidth=3;ctx.strokeStyle='rgba(8,10,14,.85)';
