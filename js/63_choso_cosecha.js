@@ -3,7 +3,7 @@
 // hace brotar picos de sangre solidificada en 4 patrones seguidos: CORONA (anillos) → ESTRELLA (6 rayos) →
 // ESPIRAL (3 brazos) → LANZA FINAL. Cuantos más enemigos absorbe, más grande es la bola y más daño hacen los picos.
 // Se engancha vía XH (js/35). Todos los números aquí:
-const CSG={cd:20,range:260,maxT:8, // enfriamiento · radio de absorción · máx. de enemigos absorbidos a la vez
+const CSG={cd:12,range:260,maxT:8, // enfriamiento · radio de absorción · máx. de enemigos absorbidos a la vez
  tAbs:1.0,drain:4,drains:3,      // duración de la absorción (s) · daño por sorbo · sorbos
  tComp:0.22,tFly:0.3,dist:340,   // compresión · vuelo · distancia máxima del lanzamiento
  dmg:14,finalDmg:26,stun:0.6,    // daño por patrón (1 vez por patrón y enemigo) · lanza final · aturdimiento de la final (no jefes)

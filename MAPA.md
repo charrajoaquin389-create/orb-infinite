@@ -270,3 +270,6 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 ### js/61_perks.js
 - Perks por partida, solo en Supervivencia normal (menor tras la oleada 3, mayor tras la 6). Datos en PERKS: Emilia, Vendetta, Itadori, Mago eléctrico, Osario, Megaknight, Ramattra, Jotaro y Orion.
 - Habilidades [2] definidas ahí: Torbellino carmesí (Vendetta, números en VS) y Vórtice voraz (Ramattra, números en RMV; perks en RMP).
+
+### js/63_choso_cosecha.js
+- Choso [1] COSECHA DE SANGRE: absorbe sangre de hasta 8 enemigos cercanos, forma una bola, la lanza hacia el cursor y brotan picos en 4 patrones (corona, estrella, espiral, lanza final). Números en CSG (arriba del archivo). Se engancha vía XH (js/35) y envuelve info() para la ficha.
