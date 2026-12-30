@@ -273,3 +273,6 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 
 ### js/63_choso_cosecha.js
 - Choso [1] COSECHA DE SANGRE: absorbe sangre de hasta 8 enemigos cercanos, forma una bola, la lanza hacia el cursor y brotan picos en 4 patrones (corona, estrella, espiral, lanza final). Números en CSG (arriba del archivo). Se engancha vía XH (js/35) y envuelve info() para la ficha.
+
+### Perks de Choso (js/61, al final)
+- Menores: Circulación acelerada (carga del rayo) y Reserva de sangre (medidor). Mayores: Diluvio escarlata (más picos en la ulti, con anillos) y Sangre endurecida (picos más grandes, ulti y Cosecha). Números en CHP; chPerkSync() los aplica a CHARS.choso.

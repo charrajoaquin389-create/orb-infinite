@@ -133,6 +133,9 @@ function updateChoso(dt,rdt){
   while(o.acc>=1){o.acc-=1;const a=Math.random()*6.283185,sp=U.speed*(0.85+Math.random()*0.3);
    bullets.push({x:o.x+Math.cos(a)*18,y:o.y+Math.sin(a)*18,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:U.range/sp,dmg:U.dmg,r:U.sr,color:'#8f0a1e',bl:1,sp:true,mini:true,ang:a,hs:new Set(),pc:999});
    sfxBloodSpike();if(parts.length<150*Q.p)parts.push({x:o.x+Math.cos(a)*20,y:o.y+Math.sin(a)*20,vx:Math.cos(a)*90,vy:Math.sin(a)*90,t:0.3,max:0.3,color:'#ff4d67',s:3})}
+  if(U.ring&&o.t>=(o.nr||0.1)){o.nr=(o.nr||0.1)+U.ringGap;const a0=Math.random()*6.283185; // Diluvio escarlata: anillo entero de picos
+   for(let i=0;i<U.ring;i++){const a=a0+i/U.ring*6.283185,sp=U.speed*0.8;bullets.push({x:o.x+Math.cos(a)*18,y:o.y+Math.sin(a)*18,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:U.range/sp,dmg:U.dmg,r:U.sr,color:'#8f0a1e',bl:1,sp:true,mini:true,ang:a,hs:new Set(),pc:999})}
+   rings.push({x:o.x,y:o.y,t:0,max:0.45,r0:20,r1:190,col:'255,90,115',w:6});burst(o.x,o.y,'#ff4d67',10);sfxBloodHit();shake=Math.max(shake,6)}
   if(o.t>=U.burstT){o.ph='end';o.t=0;rings.push({x:o.x,y:o.y,t:0,max:0.4,r0:30,r1:10,col:'255,60,85',w:4});burst(o.x,o.y,'#c4122e',20)}
  }else if(o.ph==='end'){o.sz=Math.max(0,1-o.t/0.3);if(o.t>=0.3)ch.orb=null}
 }
@@ -189,8 +192,8 @@ function drawChUnder(){ // esfera de la ulti: crece al avanzar, late y suelta es
  ctx.save();
  let g=ctx.createRadialGradient(x,y,R*0.4,x,y,R*3.4);g.addColorStop(0,'rgba(220,20,50,.45)');g.addColorStop(1,'rgba(220,20,50,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R*3.4,0,7);ctx.fill();
  if(o.ph==='burst'){ // espinas radiales que giran
-  ctx.save();ctx.translate(x,y);ctx.rotate(t*1.8);const N=14;
-  for(let i=0;i<N;i++){ctx.rotate(6.283185/N);const L=R*(1.55+0.5*Math.sin(t*9+i*2.1));ctx.fillStyle=i%2?'#8f0a1e':'#e02040';ctx.beginPath();ctx.moveTo(R*0.9,-R*0.16);ctx.lineTo(R+L*0.7,0);ctx.lineTo(R*0.9,R*0.16);ctx.closePath();ctx.fill()}
+  ctx.save();ctx.translate(x,y);ctx.rotate(t*1.8);const N=U.spines||14,sk=U.spineK||1;
+  for(let i=0;i<N;i++){ctx.rotate(6.283185/N);const L=R*(1.55+0.5*Math.sin(t*9+i*2.1))*sk;ctx.fillStyle=i%2?'#8f0a1e':'#e02040';ctx.beginPath();ctx.moveTo(R*0.9,-R*0.16*sk);ctx.lineTo(R+L*0.7,0);ctx.lineTo(R*0.9,R*0.16*sk);ctx.closePath();ctx.fill()}
   ctx.restore();
   const k=Math.min(1,o.t/0.3);ctx.strokeStyle='rgba(255,70,100,'+0.35*(0.5+0.5*Math.sin(t*8))+')';ctx.lineWidth=2;ctx.setLineDash([8,10]);ctx.lineDashOffset=-t*40;ctx.beginPath();ctx.arc(x,y,U.range*0.55*k,0,7);ctx.stroke();ctx.setLineDash([]);
  }
@@ -229,8 +232,8 @@ function drawChForm(){ // formación de la bola de picos: aura, lazos de sangre 
  if(R>0.6){
   gr=ctx.createRadialGradient(cx,cy,R*0.4,cx,cy,R*3.4);gr.addColorStop(0,'rgba(220,20,50,.5)');gr.addColorStop(1,'rgba(220,20,50,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(cx,cy,R*3.4,0,7);ctx.fill();
   ctx.save();ctx.translate(cx,cy);ctx.rotate(t*1.8); // picos que brotan uno a uno, en orden aleatorio
-  for(const s of fm.sp){const k=Math.max(0,Math.min(1,(g-s.st)/0.18));if(k<=0)continue;const L=R*(1.55+0.35*Math.sin(t*9+s.a*3))*k*s.l;
-   ctx.save();ctx.rotate(s.a);ctx.fillStyle=s.a>3.1?'#8f0a1e':'#e02040';ctx.beginPath();ctx.moveTo(R*0.9,-R*0.16);ctx.lineTo(R+L*0.7,0);ctx.lineTo(R*0.9,R*0.16);ctx.closePath();ctx.fill();ctx.restore()}
+  for(const s of fm.sp){const k=Math.max(0,Math.min(1,(g-s.st)/0.18));if(k<=0)continue;const sk=CHARS.choso.ult.spineK||1,L=R*(1.55+0.35*Math.sin(t*9+s.a*3))*k*s.l*sk;
+   ctx.save();ctx.rotate(s.a);ctx.fillStyle=s.a>3.1?'#8f0a1e':'#e02040';ctx.beginPath();ctx.moveTo(R*0.9,-R*0.16*sk);ctx.lineTo(R+L*0.7,0);ctx.lineTo(R*0.9,R*0.16*sk);ctx.closePath();ctx.fill();ctx.restore()}
   ctx.restore();
   gr=ctx.createRadialGradient(cx-R*0.3,cy-R*0.35,R*0.1,cx,cy,R);gr.addColorStop(0,'#ffb0bc');gr.addColorStop(0.3,'#e01c3c');gr.addColorStop(0.75,'#7d0a1d');gr.addColorStop(1,'#2a0409');
   ctx.fillStyle=gr;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();
@@ -276,7 +279,7 @@ function drawChosoHud(){
  else if(o){const left=o.ph==='fly'?1:o.ph==='burst'?Math.max(0,1-o.t/u.burstT):0;drawUltBar(u.name,u.theme,true,(bx,by,bw,bh)=>{ctx.fillStyle='#2a1218';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=u.theme.fill;ctx.fillRect(bx,by,bw*left,bh)},o.ph==='fly'?'LANZADA':'ACTIVA','#fff')}
  else drawChargeBar(u,L.charge);
  // medidor de sangre (compacto, sobre la barra de ulti)
- const bw=170,bh=7,bx=(W-bw)/2,by=H-84,p=ch.bl/V.hits,pu=0.5+0.5*Math.sin(performance.now()/110);
+ const bw=17*V.hits,bh=7,bx=(W-bw)/2,by=H-84,p=ch.bl/V.hits,pu=0.5+0.5*Math.sin(performance.now()/110);
  ctx.fillStyle='rgba(10,12,18,.8)';ctx.fillRect(bx-2,by-2,bw+4,bh+4);ctx.fillStyle='#2a1218';ctx.fillRect(bx,by,bw,bh);
  ctx.fillStyle=ch.full?(pu>0.5?'#ff7088':'#e02040'):'#b3122a';ctx.fillRect(bx,by,bw*p,bh);
  const B=CHARS.choso.bp,mx=bx+bw*B.min/V.hits,can=ch.bl>=B.min-1e-6,fl=ch.nb>0&&Math.floor(ch.nb*12)%2===0;

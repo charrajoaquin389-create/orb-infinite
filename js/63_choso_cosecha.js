@@ -3,7 +3,7 @@
 // hace brotar picos de sangre solidificada en 4 patrones seguidos: CORONA (anillos) → ESTRELLA (6 rayos) →
 // ESPIRAL (3 brazos) → LANZA FINAL. Cuantos más enemigos absorbe, más grande es la bola y más daño hacen los picos.
 // Se engancha vía XH (js/35). Todos los números aquí:
-const CSG={cd:12,range:260,maxT:8, // enfriamiento · radio de absorción · máx. de enemigos absorbidos a la vez
+const CSG={cd:20,range:260,maxT:8, // enfriamiento · radio de absorción · máx. de enemigos absorbidos a la vez
  tAbs:1.0,drain:4,drains:3,      // duración de la absorción (s) · daño por sorbo · sorbos
  tComp:0.22,tFly:0.3,dist:340,   // compresión · vuelo · distancia máxima del lanzamiento
  dmg:14,finalDmg:26,stun:0.6,    // daño por patrón (1 vez por patrón y enemigo) · lanza final · aturdimiento de la final (no jefes)
@@ -29,7 +29,8 @@ function csgCast(){
 function csgSpike(cx,cy,x,y,delay,h,w,grp,dmg){
  if(solidAt(x,y)||!csgClear(cx,cy,x,y))return;
  const a=Math.atan2(y-cy,x-cx),d=Math.hypot(x-cx,y-cy),lean=d<8?0:0.55;
- csg.spikes.push({x,y,age:-delay,h:h*(0.88+Math.random()*0.24),w:w*(0.85+Math.random()*0.3),grp,dmg,up:false,br:false,
+ const sc=perkOn('chpicos')?CHP.cosecha:1,h0=h*(0.88+Math.random()*0.24); // perk Sangre endurecida (js/61): picos más grandes
+ csg.spikes.push({x,y,age:-delay,h:h0*sc,w:w*(0.85+Math.random()*0.3)*sc,sc,big:h0>100,grp,dmg,up:false,br:false,
   tx:Math.cos(a)*lean+(Math.random()-0.5)*0.14,ty:Math.sin(a)*lean*0.6,side:Math.random()<0.5?-1:1});
 }
 function csgField(a){
@@ -50,17 +51,17 @@ function csgField(a){
  csg.a.final=groups[3];
 }
 function csgShatter(s){
- const n=Math.round((s.h>100?14:3)*Q.p);
+ const n=Math.round((s.big?14:3)*Q.p);
  for(let i=0;i<n&&csg.shards.length<170*Q.p;i++){const u=Math.random(),m=0.35+Math.random()*0.3;
   csg.shards.push({x:s.x+s.tx*s.h*u,y:s.y+s.ty*s.h*u,z:s.h*u,vx:(Math.random()-0.5)*190+s.tx*80,vy:(Math.random()-0.5)*110,vz:40+Math.random()*150,
-   r:Math.random()*6.283,vr:(Math.random()-0.5)*16,s:3+Math.random()*(s.h>100?8:4),t:m,max:m,c:Math.random()<0.5?'#c4122e':'#7d0a1d'})}
+   r:Math.random()*6.283,vr:(Math.random()-0.5)*16,s:3+Math.random()*(s.big?8:4),t:m,max:m,c:Math.random()<0.5?'#c4122e':'#7d0a1d'})}
 }
 function csgSpikesUpdate(dt){
  const total=CSG.tele+CSG.up+CSG.hold+CSG.down;
  for(let i=csg.spikes.length-1;i>=0;i--){
   const s=csg.spikes[i];s.age+=dt;
   if(!s.up&&s.age>=CSG.tele){s.up=true;sfxBloodSpike();
-   const big=s.h>100,R=s.w+(big?34:11);
+   const R=s.w+(s.big?34:11)*s.sc;
    for(const e of enemies){if(!xhAlive(e)||s.grp.has(e)||Math.hypot(e.x-s.x,e.y-s.y)>R+e.r)continue;
     s.grp.add(e);if(xhHit(e,s.dmg,'#ff6b82')>0){stats.hits++;burst(e.x,e.y,'#c4122e',5);sfxBloodHit()}
     if(csg.a&&s.grp===csg.a.final)xhStun(e,CSG.stun)}

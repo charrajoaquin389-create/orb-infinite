@@ -1,5 +1,5 @@
 // ================= PERKS (estilo Overwatch), solo en Supervivencia normal: en cada partida elegís un perk menor y después uno mayor =================
-// Héroes con perks: Emilia, Vendetta, Itadori, Mago eléctrico, Osario, Megaknight, Ramattra, Jotaro, Orion y Ram. También están acá la habilidad [2] de Vendetta (Torbellino carmesí) y la de Ramattra (Vórtice voraz).
+// Héroes con perks: Emilia, Vendetta, Itadori, Mago eléctrico, Osario, Megaknight, Ramattra, Jotaro, Orion, Ram y Choso. También están acá la habilidad [2] de Vendetta (Torbellino carmesí) y la de Ramattra (Vórtice voraz).
 // Para sumar otro héroe: agregalo a PERKS y enganchá sus efectos como los de Emilia, Vendetta o Itadori (abajo).
 const PERK_WAVE={minor:3,major:6}; // se ofrecen al superar estas oleadas (los dos primeros jefes)
 const PERKS={pulse:{
@@ -36,8 +36,13 @@ const PERKS={pulse:{
  minor:[{id:'rrafaga',ico:'🔮',name:'Ráfaga de vacío',desc:'Al disparar sin parar, el bastón suelta cada tanto 6 proyectiles extra en abanico.'},
         {id:'rpeso',ico:'⚫',name:'Peso muerto',desc:'Los enemigos que mueren en el Vórtice voraz dejan una pequeña explosión gravitacional.'}],
  major:[{id:'rtitan',ico:'⏳',name:'Voluntad titánica',desc:'En Forma Titán, cada baja la alarga 1 s. Durante la ulti, 0,5 s.'},
-        {id:'rvida',ico:'💜',name:'Abrazo del vacío',desc:'Recuperás 7 de vida por segundo mientras estés dentro del Vórtice voraz.'}]}};
-const PERK_TH={pulse:{col:'#7df9ff',bg:'#0b1a2a',hv:'#12324a',name:'#bfe9ff'},blast:{col:'#ff6b7a',bg:'#24090f',hv:'#4a1420',name:'#ffc4cb'},itadori:{col:'#ff7eb6',bg:'#230b18',hv:'#46152f',name:'#ffc9e0'},storm:{col:'#ffe14d',bg:'#231d06',hv:'#453a0c',name:'#fff2ae'},osario:{col:'#f3ecd8',bg:'#1c1a14',hv:'#38332a',name:'#fff8e6'},maz:{col:'#ffb347',bg:'#2a1705',hv:'#4f2c0a',name:'#ffd9a0'},ramattra:{col:'#c04dff',bg:'#1c0833',hv:'#35145c',name:'#e9d5ff'}};
+        {id:'rvida',ico:'💜',name:'Abrazo del vacío',desc:'Recuperás 7 de vida por segundo mientras estés dentro del Vórtice voraz.'}]},
+ choso:{
+ minor:[{id:'chcarga',ico:'⏩',name:'Circulación acelerada',desc:'Sangre Perforante tarda un 40% menos en cargarse.'},
+        {id:'chbarra',ico:'🩸',name:'Reserva de sangre',desc:'Tu medidor de sangre es un 50% más grande: guardás para más rayos.'}],
+ major:[{id:'chlluvia',ico:'🌧️',name:'Diluvio escarlata',desc:'El Estallido Escarlata lanza muchos más picos, con anillos enteros para todos lados.'},
+        {id:'chpicos',ico:'🔺',name:'Sangre endurecida',desc:'Los picos de tu ulti y de Cosecha de sangre son más grandes y aciertan más fácil.'}]}};
+const PERK_TH={pulse:{col:'#7df9ff',bg:'#0b1a2a',hv:'#12324a',name:'#bfe9ff'},blast:{col:'#ff6b7a',bg:'#24090f',hv:'#4a1420',name:'#ffc4cb'},itadori:{col:'#ff7eb6',bg:'#230b18',hv:'#46152f',name:'#ffc9e0'},storm:{col:'#ffe14d',bg:'#231d06',hv:'#453a0c',name:'#fff2ae'},osario:{col:'#f3ecd8',bg:'#1c1a14',hv:'#38332a',name:'#fff8e6'},maz:{col:'#ffb347',bg:'#2a1705',hv:'#4f2c0a',name:'#ffd9a0'},ramattra:{col:'#c04dff',bg:'#1c0833',hv:'#35145c',name:'#e9d5ff'},choso:{col:'#ff4d67',bg:'#22060c',hv:'#450d19',name:'#ffc4cc'}};
 const perkTh=()=>PERK_TH[charId]||PERK_TH.pulse,perkCol=()=>perkTh().col;
 const PF={n:3,window:2,dur:1,immune:3}; // congelar: picos necesarios · s para juntarlos · s congelado · s sin poder volver a congelarse
 
@@ -771,3 +776,22 @@ XH.und.push(()=>{ // la copia de viento de Ram
   for(let i=0;i<3;i++){const q=g.t*14+i*2.09;ctx.beginPath();ctx.arc(0,0,R+5+i*3,q,q+1.6);ctx.stroke()} // viento que la envuelve
   ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,R+14,-1.1,-1.1+2.2*Math.min(1,g.t/WRP.delay));ctx.stroke(); // carga del corte
   ctx.restore()}});
+
+// ================= CHOSO: perks =================
+const CHP={
+ tMax:0.72,                                    // Circulación acelerada: s de carga del rayo (base 1.2)
+ hits:15,                                      // Reserva de sangre: capacidad del medidor (base 10)
+ rate:42,dmg:6,ring:14,ringGap:0.6,spines:26,  // Diluvio escarlata: picos sueltos por s · daño por pico (base 11, hay muchos más) · picos por anillo · s entre anillos · puntas de la bola
+ sr:10.5,spineK:1.4,cosecha:1.35};             // Sangre endurecida: radio del pico de la ulti (base 7) · largo de las puntas de la bola · tamaño de los picos de Cosecha
+const CHB={tMax:CHARS.choso.bp.tMax,hits:CHARS.choso.conv.hits,rate:CHARS.choso.ult.rate,dmg:CHARS.choso.ult.dmg,sr:CHARS.choso.ult.sr,form:CH_FORM.spikes}; // valores base
+function chPerkSync(){ // deja los números de Choso según los perks puestos (sirve al elegirlos, al sacarlos y al reiniciar)
+ const C=CHARS.choso,U=C.ult,rain=perkOn('chlluvia'),big=perkOn('chpicos');
+ C.bp.tMax=perkOn('chcarga')?CHP.tMax:CHB.tMax;
+ C.conv.hits=perkOn('chbarra')?CHP.hits:CHB.hits;
+ U.rate=rain?CHP.rate:CHB.rate;U.dmg=rain?CHP.dmg:CHB.dmg;U.ring=rain?CHP.ring:0;U.ringGap=CHP.ringGap;
+ U.sr=big?CHP.sr:CHB.sr;U.spineK=big?CHP.spineK:1;U.spines=rain?CHP.spines:14;
+ CH_FORM.spikes=rain?CHP.spines:CHB.form;
+ const ch=charId==='choso'&&player&&player.ch;
+ if(ch){if(ch.bl>C.conv.hits)ch.bl=C.conv.hits;ch.full=!ch.cs&&ch.bl>=C.conv.hits-1e-6}
+}
+XH.upd.push(chPerkSync);XH.rst.push(chPerkSync);
