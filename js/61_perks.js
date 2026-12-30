@@ -495,7 +495,7 @@ XH.ovr.push(()=>{
 const RMV={cd:12,dur:5,R:130,range:380,tick:0.5,dmg:4,slow:0.35,slowBoss:0.15}; // recarga s · duración · radio · alcance del lanzamiento · cada cuánto pega · daño · freno · freno a jefes
 const RMP={shots:40,pause:1,n:6,dmg:2,fan:0.6,size:1.35,                 // Ráfaga de vacío: disparos entre ráfagas · s sin disparar que reinician la cuenta · proyectiles · daño · abanico (rad) · tamaño
  boomR:90,boomDmg:12,pull:60,pullT:0.15,delay:0.1,                       // Peso muerto: radio · daño · cuánto atrae · en cuánto tiempo · retardo (para que las cadenas se vean)
- ext:1,extUlt:0.5,                                                       // Voluntad titánica: s por baja · durante la ulti
+ ext:0.5,extUlt:0.25,                                                       // Voluntad titánica: s por baja · durante la ulti
  heal:7,healTick:0.5};                                                   // Abrazo del vacío: vida por segundo · cada cuánto se aplica
 const rmvNew=()=>({cd:0,p:false,zone:null,shots:0,idle:0,booms:[],healT:0,extSum:0,extT:0,end:null});
 let rmv=rmvNew(),rmvLatch=false;
