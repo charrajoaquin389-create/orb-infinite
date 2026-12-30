@@ -1,5 +1,5 @@
 // ================= PERKS (estilo Overwatch), solo en Supervivencia normal: en cada partida elegís un perk menor y después uno mayor =================
-// Héroes con perks: Emilia, Vendetta e Itadori. Al final del archivo está la habilidad [2] de Vendetta (Torbellino carmesí).
+// Héroes con perks: Emilia, Vendetta, Itadori, Mago eléctrico y Osario. Al final del archivo está la habilidad [2] de Vendetta (Torbellino carmesí).
 // Para sumar otro héroe: agregalo a PERKS y enganchá sus efectos como los de Emilia, Vendetta o Itadori (abajo).
 const PERK_WAVE={minor:3,major:6}; // se ofrecen al superar estas oleadas (los dos primeros jefes)
 const PERKS={pulse:{
@@ -16,8 +16,18 @@ const PERKS={pulse:{
  minor:[{id:'icaza',ico:'👹',name:'Cazador de maldiciones',desc:'Golpear seguido al mismo enemigo suma daño, hasta +5 por puñetazo. Contra jefes, menos.'},
         {id:'ipresion',ico:'👊',name:'Presión constante',desc:'Cada golpe acelera tus puños un 5%, hasta 30%. Se pierde si dejás de atacar un momento.'}],
  major:[{id:'idestello',ico:'⚡',name:'Destello Negro',desc:'Tus puñetazos a veces sueltan un Destello Negro: daño extra y el siguiente sale más rápido.'},
-        {id:'ialma',ico:'🔥',name:'Alma indomable',desc:'Recibir daño suma determinación. Con 4, tu próximo golpe lanza una onda. Hasta 3 por oleada.'}]}};
-const PERK_TH={pulse:{col:'#7df9ff',bg:'#0b1a2a',hv:'#12324a',name:'#bfe9ff'},blast:{col:'#ff6b7a',bg:'#24090f',hv:'#4a1420',name:'#ffc4cb'},itadori:{col:'#ff7eb6',bg:'#230b18',hv:'#46152f',name:'#ffc9e0'}};
+        {id:'ialma',ico:'🔥',name:'Alma indomable',desc:'Recibir daño suma determinación. Con 4, tu próximo golpe lanza una onda. Hasta 3 por oleada.'}]},
+ storm:{
+ minor:[{id:'evolt',ico:'⚡',name:'Voltaje creciente',desc:'Cada 2 s sin recibir daño, tu rayo salta a un enemigo más (hasta 3). Un golpe lo reinicia.'},
+        {id:'epolar',ico:'🧲',name:'Polaridad inversa',desc:'Tus dos rayos van al mismo enemigo. Menos cobertura, mejor contra los que aguantan mucho.'}],
+ major:[{id:'etorre',ico:'🗼',name:'Bobina doble',desc:'Tu Torre Tesla descarga sobre un enemigo más a la vez.'},
+        {id:'eojo',ico:'🌀',name:'Ojo de la tormenta',desc:'Tu ulti atrae ligeramente a su centro a los enemigos que entran. No a los jefes.'}]},
+ osario:{
+ minor:[{id:'ocruz',ico:'🎯',name:'Fuego cruzado',desc:'Si los tres rayos le pegan al mismo enemigo, recibe 10 de daño extra.'},
+        {id:'odeuda',ico:'🦴',name:'Deuda de hueso',desc:'Tus rayos dejan un daño que sigue: 3 por segundo durante 3 s. No se acumula.'}],
+ major:[{id:'ocem',ico:'🪦',name:'Cementerio',desc:'Sepulcro ascendente saca tres filas de huesos en abanico.'},
+        {id:'ojui',ico:'💀',name:'Juicio implacable',desc:'El rayo de Juicio Óseo gira despacio siguiendo tu puntería mientras dispara.'}]}};
+const PERK_TH={pulse:{col:'#7df9ff',bg:'#0b1a2a',hv:'#12324a',name:'#bfe9ff'},blast:{col:'#ff6b7a',bg:'#24090f',hv:'#4a1420',name:'#ffc4cb'},itadori:{col:'#ff7eb6',bg:'#230b18',hv:'#46152f',name:'#ffc9e0'},storm:{col:'#ffe14d',bg:'#231d06',hv:'#453a0c',name:'#fff2ae'},osario:{col:'#f3ecd8',bg:'#1c1a14',hv:'#38332a',name:'#fff8e6'}};
 const perkTh=()=>PERK_TH[charId]||PERK_TH.pulse,perkCol=()=>perkTh().col;
 const PF={n:3,window:2,dur:1,immune:3}; // congelar: picos necesarios · s para juntarlos · s congelado · s sin poder volver a congelarse
 
@@ -297,4 +307,108 @@ XH.ovr.push(()=>{
  if(perkOn('ialma')&&itp.uses<IP.alUses){const full=itp.al>=IP.alN;
   if(full){ctx.strokeStyle='rgba(255,70,100,'+(0.5+0.4*Math.sin(performance.now()/90))+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,R+5,0,7);ctx.stroke()}
   for(let i=0;i<IP.alN;i++){ctx.fillStyle=i<itp.al?'#ff3355':'rgba(10,12,18,.65)';ctx.beginPath();ctx.arc(x+(i-(IP.alN-1)/2)*10,y+R+12,4,0,7);ctx.fill()}}
+ ctx.restore()});
+
+// ================= MAGO ELÉCTRICO: perks =================
+const EP={every:2,max:3,jump:160,      // Voltaje creciente: s sin daño por cada salto · saltos máximos · distancia de cada salto
+ pull:35};                             // Ojo de la tormenta: velocidad de atracción (un enemigo común camina a 115)
+const epNew=()=>({arcs:[],bolt:null,extra:null});
+let ep=epNew();
+XH.rst.push(()=>{ep=epNew()});
+const epLevel=()=>Math.min(EP.max,Math.floor(stats.noHitT/EP.every)); // stats.noHitT: segundos desde el último daño recibido
+
+function epChain(from,skip){ // Voltaje creciente: el rayo salta de enemigo en enemigo
+ const R=CHARS.storm.ray;let cur=from;
+ for(let n=epLevel();n>0;n--){
+  let best=null,bd=EP.jump;
+  for(const e of enemies){if(skip.has(e)||!xhAlive(e))continue;const d=Math.hypot(e.x-cur.x,e.y-cur.y)-e.r;if(d<=bd&&clearLine(cur.x,cur.y,e.x,e.y,4)){bd=d;best=e}}
+  if(!best)return;
+  skip.add(best);ep.arcs.push({x0:cur.x,y0:cur.y,x1:best.x,y1:best.y,t:0,seed:Math.random()*1e6|0});
+  if(xhHit(best,R.dmg,'#7ad0ff')>0){burst(best.x,best.y,'#7ad0ff',4);burst(best.x,best.y,'#fff',1);if(!best.bo)best.stun=Math.max(best.stun||0,R.stun)}
+  cur=best}
+}
+const _frE=fireRays;fireRays=function(){
+ _frE();if(charId!=='storm')return;
+ const [a,b]=player.st.rays.slice(-2);
+ if(perkOn('epolar')&&a.tgt&&b.tgt&&a.tgt!==b.tgt){ // los dos al que está más cerca de la mira (sin la descarga extra: el daño total no sube)
+  const score=e=>Math.abs(angDiff(Math.atan2(e.y-player.y,e.x-player.x)-player.ang))+Math.hypot(e.x-player.x,e.y-player.y)*0.0005;
+  const e=score(a.tgt)<=score(b.tgt)?a.tgt:b.tgt;for(const r of[a,b]){r.tgt=e;r.tx=e.x;r.ty=e.y}}
+ if(perkOn('evolt'))a.shot=b.shot={done:false,skip:new Set([a.tgt,b.tgt])}; // una sola cadena por disparo
+};
+const _lrE=landRay;landRay=function(r){
+ _lrE(r);
+ if(r.shot&&!r.shot.done&&r.tgt){r.shot.done=true;epChain(r.tgt,r.shot.skip)}
+};
+XH.upd.push(dt=>{ // corre después de la Torre Tesla
+ if(charId!=='storm'||!player.st)return;
+ for(let i=ep.arcs.length-1;i>=0;i--)if((ep.arcs[i].t+=dt)>0.2)ep.arcs.splice(i,1);
+ const b=tesla.bolt;
+ if(perkOn('etorre')&&b&&b!==ep.bolt){ep.bolt=b;ep.extra=null; // la torre acaba de disparar: segundo objetivo
+  let best=null,bd=1e9;
+  for(const e of enemies){if(!xhAlive(e)||(e.x===b.x&&e.y===b.y))continue;const d=Math.hypot(e.x-tesla.x,e.y-tesla.y);if(d<bd&&d<=CHARS.storm.ray.range+e.r&&clearLine(tesla.x,tesla.y,e.x,e.y,4)){bd=d;best=e}}
+  if(best){ep.extra={bolt:b,x:best.x,y:best.y};xhHit(best,TESLA.dmg,'#9fe8ff');burst(best.x,best.y,'#9fe8ff',7)}}
+ if(perkOn('eojo'))for(const c of player.st.clouds)for(const e of enemies){
+  if(!xhAlive(e)||vdBoss(e))continue;const dx=c.x-e.x,dy=c.y-e.y,d=Math.hypot(dx,dy);
+  if(d>=c.r+e.r*0.3||d<20)continue;
+  const m=Math.min(d-20,EP.pull*dt);e.x+=dx/d*m;e.y+=dy/d*m;pushOut(e)}
+});
+XH.und.push(()=>{ // Ojo de la tormenta: estelas que muestran hacia dónde atrae
+ if(charId!=='storm'||!player.st||!perkOn('eojo')||!player.st.clouds.length)return;
+ ctx.save();ctx.lineCap='round';ctx.strokeStyle='rgba(255,235,140,.75)';ctx.lineWidth=2.5;const k=(performance.now()/500)%1;
+ for(const c of player.st.clouds)for(let i=0;i<10;i++){const a=i*0.628+c.t*0.5,q=c.r*(0.95-0.6*((k+i*0.37)%1));
+  ctx.beginPath();ctx.moveTo(c.x+Math.cos(a)*q,c.y+Math.sin(a)*q);ctx.lineTo(c.x+Math.cos(a+0.08)*(q-18),c.y+Math.sin(a+0.08)*(q-18));ctx.stroke()}
+ ctx.restore()});
+XH.ovr.push(()=>{
+ if(charId!=='storm'||!player.st)return;const now=performance.now();ctx.save();
+ for(const a of ep.arcs)jag(a.x0,a.y0,a.x1,a.y1,mkRng(a.seed+Math.floor(now/50)),18,[[9,'60,150,255',0.3],[3.5,'120,205,255',0.9],[1.4,'255,255,255',1]],1-a.t/0.2);
+ const x=ep.extra;if(x&&tesla.bolt===x.bolt){ctx.globalAlpha=1-x.bolt.t/0.18;teslaZap(tesla.x,tesla.y-44,x.x,x.y,8,'rgba(60,170,255,.55)');teslaZap(tesla.x,tesla.y-44,x.x,x.y,3,'#e8fbff');ctx.globalAlpha=1}
+ if(perkOn('evolt')){const n=epLevel();for(let i=0;i<EP.max;i++){ctx.fillStyle=i<n?'#ffe14d':'rgba(10,12,18,.65)';ctx.beginPath();ctx.arc(player.x+(i-(EP.max-1)/2)*11,player.y+player.r+22,4,0,7);ctx.fill()}}
+ ctx.restore()});
+
+// ================= OSARIO: perks =================
+const OP={cross:10,                    // Fuego cruzado: daño extra
+ debtT:3,debtDmg:3,                    // Deuda de hueso: duración · daño por segundo
+ fan:0.38,                             // Cementerio: ángulo de las filas laterales (radianes)
+ turn:1};                              // Juicio implacable: giro del rayo (radianes por segundo)
+const opNew=()=>({volleys:[],debt:new Map()});
+let op=opNew();
+XH.rst.push(()=>{op=opNew()});
+
+const _fvO=fireVolley;fireVolley=function(){
+ _fvO();if(charId!=='osario')return;
+ op.volleys.push({beams:player.sk.beams.slice(-3),t:0,crossed:new Set(),marked:new Set()}); // los 3 rayos de esta descarga
+};
+const _scO=spsCast;spsCast=function(){
+ _scO();if(!perkOn('ocem'))return;
+ const a=Math.atan2(xhMy()-player.y,xhMx()-player.x),n=Math.floor(SPS.len/SPS.gap);
+ for(const off of[-OP.fan,OP.fan])for(let i=0;i<n;i++){const d=SPS.start+i*SPS.gap,x=player.x+Math.cos(a+off)*d,y=player.y+Math.sin(a+off)*d;
+  if(solidAt(x,y))break;
+  sps.bones.push({x,y,age:-i*SPS.step,erupted:false,lean:(Math.random()-0.5)*0.25,sz:0.85+Math.random()*0.3})}
+};
+XH.upd.push(dt=>{
+ if(charId!=='osario'||!player.sk)return;
+ for(let i=op.volleys.length-1;i>=0;i--){
+  const v=op.volleys[i];if((v.t+=dt)>1){op.volleys.splice(i,1);continue}
+  if(perkOn('odeuda'))for(const b of v.beams)for(const e of b.hit){
+   if(v.marked.has(e)||!xhAlive(e))continue;v.marked.add(e);
+   const d=op.debt.get(e);if(d)d.t=OP.debtT;else op.debt.set(e,{t:OP.debtT,tk:1})} // se renueva, no se suma
+  if(perkOn('ocruz')&&v.beams.length===3)for(const e of v.beams[0].hit){
+   if(v.crossed.has(e)||!v.beams[1].hit.has(e)||!v.beams[2].hit.has(e))continue;v.crossed.add(e);
+   if(xhHit(e,OP.cross,'#ffffff')>0){burst(e.x,e.y,'#fff',8);rings.push({x:e.x,y:e.y,t:0,max:0.28,r0:e.r*0.4,r1:e.r+28,col:'255,255,255',w:5});if(sfxOk('ocr',80))sfxTone(1200,600,0.1,0.08,'square')}}
+ }
+ for(const[e,d]of op.debt){
+  if(!xhAlive(e)){op.debt.delete(e);continue}
+  d.t-=dt;d.tk-=dt;
+  if(d.tk<=1e-6){d.tk+=1;if(xhHit(e,OP.debtDmg,'#d9c48f')>0)burst(e.x,e.y,'#c9b98d',3)}
+  if(d.t<=1e-6)op.debt.delete(e)}
+ const U=player.sk.ult;
+ if(perkOn('ojui')&&U.ph==='fire'){const u=CHARS.osario.ult,b=player.sk.beams.find(b=>b.big);
+  if(b&&b.t<b.grow+b.hold){
+   U.a+=clamp(angTo(U.a,Math.atan2(xhMy()-U.y,xhMx()-U.x)),-OP.turn*dt,OP.turn*dt);
+   b.a=U.a;b.x=U.x+Math.cos(U.a)*u.R*1.05;b.y=U.y+Math.sin(U.a)*u.R*1.05;b.L=rayLen(b.x,b.y,b.a,u.range)}}
+});
+XH.ovr.push(()=>{ // Deuda de hueso: astillas girando sobre el enemigo
+ if(charId!=='osario'||!op.debt.size)return;const t=performance.now()/220;ctx.save();ctx.strokeStyle='#f3ecd8';ctx.lineWidth=3;ctx.lineCap='round';
+ for(const e of op.debt.keys()){if(!xhAlive(e))continue;for(let i=0;i<3;i++){const a=t+i*2.094,R=e.r+6,x=e.x+Math.cos(a)*R,y=e.y+Math.sin(a)*R*0.55;
+   ctx.beginPath();ctx.moveTo(x-3,y+3);ctx.lineTo(x+3,y-3);ctx.stroke()}}
  ctx.restore()});

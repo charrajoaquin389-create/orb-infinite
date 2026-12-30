@@ -221,7 +221,32 @@ function updateYoyo(rdt){
   else if(out&&(y.dist>=Y.range||solidAt(y.x,y.y))){y.ph='back';break}
  }
 }
-function buildPath(){ // camino aleatorio dentro de una región compacta alrededor de Killua; su largo es velocidad x duración
+// Ruta de caza: arma una vuelta que sale de Killua, pasa por la mayor cantidad posible de enemigos y vuelve al punto de partida.
+const KH={maxPer:4,over:150,edge:12}; // golpes máximos por enemigo · cuánto lo pasa de largo al repetir · margen para darlo por cubierto
+const khD=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function khNear(e,a,b,r){const vx=b.x-a.x,vy=b.y-a.y,k=clamp(((e.x-a.x)*vx+(e.y-a.y)*vy)/(vx*vx+vy*vy||1),0,1);return Math.hypot(e.x-a.x-vx*k,e.y-a.y-vy*k)<r}
+function buildHunt(){
+ const u=CHARS[charId].ult,budget=u.speed*u.dur,live=enemies.filter(xhAlive);if(!live.length)return null;
+ const at=(x,y)=>({x:clamp(x,AR.x0+player.r,AR.x1-player.r),y:clamp(y,AR.y0+player.r,AR.y1-player.r)});
+ const home={x:player.x,y:player.y},loop=[home,home],left=new Set(live),got=[];let len=0;
+ while(left.size){ // suma siempre al enemigo que menos alarga la vuelta
+  let be=null,bi=0,bc=1e9;
+  for(const e of left){const q=at(e.x,e.y);for(let i=1;i<loop.length;i++){const c=khD(loop[i-1],q)+khD(q,loop[i])-khD(loop[i-1],loop[i]);if(c<bc){bc=c;be=e;bi=i}}}
+  if(len+bc>budget)break;
+  loop.splice(bi,0,at(be.x,be.y));len+=bc;got.push(be);left.delete(be);
+  for(const e of left)for(let i=1;i<loop.length;i++)if(khNear(e,loop[i-1],loop[i],e.r+u.hitR-KH.edge)){left.delete(e);got.push(e);break} // los que quedan de paso
+ }
+ if(!got.length)return null; // todos demasiado lejos
+ const pts=loop.slice(0,-1),lap=pts.slice(1);let cur=pts[pts.length-1];len-=khD(cur,home);
+ for(let i=0;i<u.segs*2;i++){ // si sobra recorrido, da otra vuelta cruzándolos desde otro ángulo
+  const e=lap[i%lap.length],a=(khD(cur,e)<8?Math.random()*6.283:Math.atan2(e.y-cur.y,e.x-cur.x))+(Math.random()<0.5?-1:1)*(0.25+Math.random()*0.5);
+  const q=at(e.x+Math.cos(a)*KH.over,e.y+Math.sin(a)*KH.over),d=khD(cur,q);
+  if(len+d+khD(q,home)>budget)break;
+  pts.push(q);len+=d;cur=q}
+ pts.push(home);return pts;
+}
+function buildPath(){ // si no hay a quién cazar: camino aleatorio dentro de una región compacta alrededor de Killua; su largo es velocidad x duración
+ const hunt=buildHunt();if(hunt)return hunt;
  const u=CHARS[charId].ult,k=Math.sqrt(u.area); // area = fracción del área de pantalla que puede recorrer
  const bx0=Math.max(AR.x0,cam.x)+70,bx1=Math.min(AR.x1,cam.x+W)-70,by0=Math.max(AR.y0,cam.y)+80,by1=Math.min(AR.y1,cam.y+H)-80;
  const w=(bx1-bx0)*k,h=(by1-by0)*k,cx=clamp(player.x,bx0+w/2,bx1-w/2),cy=clamp(player.y,by0+h/2,by1-h/2);
@@ -249,7 +274,7 @@ function pathPos(U,s){ // posición [x,y,ángulo] a la distancia s del inicio de
 function startZone(){
  const ki=player.ki,U=ki.ult,u=CHARS[charId].ult;
  U.charge=0;U.ph='zone';U.t=0;U.s=0;U.marks=[];U.q=[];U.fx=[];ki.yo=null;U.sc=0;achKiStart();
- for(const e of enemies){e.kiS=-1e9;e.kiN=0;e.kiH=0}
+ for(const e of enemies){e.kiS=-1e9;e.kiN=0;e.kiH=0;e.kiC=0}
  U.path=buildPath();U.cum=[0];for(let i=1;i<U.path.length;i++)U.cum[i]=U.cum[i-1]+Math.hypot(U.path[i].x-U.path[i-1].x,U.path[i].y-U.path[i-1].y);
  U.len=Math.max(1,U.cum[U.cum.length-1]);
  flashT=0.3;flashLv=-2;shake=Math.max(shake,8);hitStop=Math.max(hitStop,0.05);negT=0.055;
@@ -263,8 +288,8 @@ function updateZone(rdt){
   const s=U.s+(target-U.s)*i/n,q=pathPos(U,s);player.x=q[0];player.y=q[1];player.ang=q[2];
   for(const e of enemies){
    if(!e.health.alive||U.marks.length>=u.maxMarks)continue;
-   if(Math.hypot(e.x-q[0],e.y-q[1])<e.r+u.hitR&&s-e.kiS>=u.gap){ // cruzó a este enemigo: queda marcado (puede marcarse varias veces)
-    e.kiS=s;e.kiN=(e.kiN||0)+1;U.marks.push({e,x:q[0],y:q[1],ang:q[2]});
+   if(Math.hypot(e.x-q[0],e.y-q[1])<e.r+u.hitR&&s-e.kiS>=u.gap&&!(e.kiC>=KH.maxPer)){ // cruzó a este enemigo: queda marcado (puede marcarse hasta KH.maxPer veces)
+    e.kiS=s;e.kiC=(e.kiC||0)+1;e.kiN=(e.kiN||0)+1;U.marks.push({e,x:q[0],y:q[1],ang:q[2]});
     rings.push({x:e.x,y:e.y,t:0,max:0.25,r0:e.r*0.5,r1:e.r+16,col:'170,200,255',w:3})}
   }
  }
