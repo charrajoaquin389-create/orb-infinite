@@ -710,7 +710,7 @@ function hitOra(e,q,p,stop){
 function updateJotaro(dt){
  const j=player.jo;if(!j)return;const c=CHARS[charId].ora,u=CHARS[charId].ult,U=j.ult;
  if(j.pcd>0)j.pcd-=dt*upCdr();
- if(U.ph==='stop'){U.t+=dt;if(U.t>=u.stop)releaseWorld()}
+ if(U.ph==='stop'){U.t+=dt;if(U.t>=joStop(u))releaseWorld()}
  else if(U.charge>=u.max&&(keys.Space||keys.KeyQ||keys.ShiftLeft||keys.ShiftRight))startWorld(); // ulti: barra llena + Espacio / Q / Shift
  const stop=U.ph==='stop';
  j.cd-=dt*upAtkSpeed();j.cT-=dt;if(j.cT<=0)j.combo=0;
@@ -738,8 +738,8 @@ function drawJo(){
  for(const tr of j.trails)drawJoTrail(tr);
  if(stop){ // aura de Star Platinum + reloj con el tiempo restante
   ctx.fillStyle='rgba(150,110,255,'+(0.18+0.06*Math.sin(t*12))+')';ctx.beginPath();ctx.arc(player.x,player.y,player.r+12,0,7);ctx.fill();
-  ctx.strokeStyle='rgba(227,214,255,.9)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(player.x,player.y,player.r+18,-Math.PI/2,-Math.PI/2+6.283185*Math.max(0,1-U.t/u.stop));ctx.stroke();
-  {const R=player.r+46,el=U.t/u.stop;ctx.save();ctx.translate(player.x,player.y); // reloj que gira sobre el
+  ctx.strokeStyle='rgba(227,214,255,.9)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(player.x,player.y,player.r+18,-Math.PI/2,-Math.PI/2+6.283185*Math.max(0,1-U.t/joStop(u)));ctx.stroke();
+  {const R=player.r+46,el=U.t/joStop(u);ctx.save();ctx.translate(player.x,player.y); // reloj que gira sobre el
    ctx.strokeStyle='rgba(215,200,255,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.stroke();
    for(let i=0;i<12;i++){const a=i*Math.PI/6,l=i%3?5:9;ctx.lineWidth=i%3?1.5:3;ctx.beginPath();ctx.moveTo(Math.cos(a)*(R-l),Math.sin(a)*(R-l));ctx.lineTo(Math.cos(a)*R,Math.sin(a)*R);ctx.stroke()}
    ctx.lineCap='round';ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=3;const ha=-Math.PI/2+el*6.283185*3;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(ha)*R*0.62,Math.sin(ha)*R*0.62);ctx.stroke();
@@ -766,7 +766,7 @@ function drawJo(){
  }
 }
 function drawJoUnder(){ // con el tiempo detenido el mundo se oscurece y solo Jotaro conserva su color
- const j=player.jo;if(!j||j.ult.ph!=='stop')return;const U=j.ult,u=CHARS[charId].ult,a=Math.max(0,Math.min(1,U.t/0.2,(u.stop-U.t)/0.3));
+ const j=player.jo;if(!j||j.ult.ph!=='stop')return;const U=j.ult,u=CHARS[charId].ult,a=Math.max(0,Math.min(1,U.t/0.2,(joStop(u)-U.t)/0.3));
  const cx=Math.round(cam.x)-24,cy=Math.round(cam.y)-24;
  ctx.save();ctx.globalCompositeOperation='saturation';ctx.globalAlpha=a;ctx.fillStyle='#808080';ctx.fillRect(cx,cy,W+48,H+48);ctx.restore(); // el mapa pasa a escala de grises; Jotaro y los golpes acumulados conservan color
  ctx.fillStyle='rgba(30,20,80,'+0.42*a+')';ctx.fillRect(cx,cy,W+48,H+48);
@@ -792,8 +792,8 @@ function drawJoOver(){
 }
 function drawJoHud(){
  const j=player.jo,U=j.ult,u=CHARS[charId].ult,P=CHARS[charId].pas;
- if(U.ph==='stop'){const left=Math.max(0,u.stop-U.t);
-  drawUltBar(u.name,u.theme,true,(bx,by,bw,bh)=>{ctx.fillStyle='#2a3142';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=u.theme.fill;ctx.fillRect(bx,by,bw*left/u.stop,bh)},'TIEMPO DETENIDO · '+left.toFixed(1)+'s','#fff')}
+ if(U.ph==='stop'){const left=Math.max(0,joStop(u)-U.t);
+  drawUltBar(u.name,u.theme,true,(bx,by,bw,bh)=>{ctx.fillStyle='#2a3142';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=u.theme.fill;ctx.fillRect(bx,by,bw*left/joStop(u),bh)},'TIEMPO DETENIDO · '+left.toFixed(1)+'s','#fff')}
  else drawChargeBar(u,U.charge);
  const cx=W-52,cy=H-62,rdy=j.pcd<=0;
  ctx.fillStyle='rgba(10,12,18,.7)';ctx.beginPath();ctx.arc(cx,cy,30,0,7);ctx.fill();ctx.strokeStyle=rdy?'#b79cff':'#3a4560';ctx.lineWidth=2;ctx.stroke();

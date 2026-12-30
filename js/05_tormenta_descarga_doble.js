@@ -420,13 +420,13 @@ function updateOrion(dt){
    rings.push({x:player.x,y:player.y,t:0,max:0.6,r0:20,r1:u.pullR*1.2,col:'255,210,150',w:7});hitStop=Math.max(hitStop,0.08);return}
   if(o.drainOn>0)o.drainOn-=dt;
   if(mouse.down||S.t>0){o.drainOn=0.15;o.cd-=dt*upAtkSpeed(); // en forma de humo ataca solo (sin mantener el clic)
-   if(o.cd<=0){o.cd=Math.max(o.cd+1/D.rate,-0.05);o.tn++;let any=false,heal=0;stats.shots++;
+   if(o.cd<=0){o.cd=Math.max(o.cd+1/D.rate,-0.05);o.tn++;let any=false,heal=0;stats.shots++;const near=orNear(D,S);
     for(const e of enemies){
      if(!e.health.alive)continue;
      const dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy);if(d>D.range+e.r)continue;
      const tol=Math.asin(Math.min(1,e.r/Math.max(d,e.r)));if(S.t<=0&&Math.abs(angDiff(Math.atan2(dy,dx)-player.ang))>D.cone+tol)continue; // en forma de humo: 360°
      if(rayLen(player.x,player.y,Math.atan2(dy,dx),d)<d-e.r)continue; // los muros cortan la succion
-     const dm=e.health.damage(e.bo?D.boss:D.dmg);
+     const dm=e.health.damage(orDmg(e,D,near));
      if(dm>0){any=true;heal+=dm*D.heal;U.charge=Math.min(u.max,U.charge+dm*D.ult);e.orAcc=(e.orAcc||0)+dm;e.orD=0.25;
       if(o.tn%3===0){addDmg(e.x,e.y,e.orAcc,'#7fffd8');e.orAcc=0}
       orEmitWisp(e,false)}

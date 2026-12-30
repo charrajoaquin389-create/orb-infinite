@@ -1,5 +1,5 @@
 // ================= PERKS (estilo Overwatch), solo en Supervivencia normal: en cada partida elegís un perk menor y después uno mayor =================
-// Héroes con perks: Emilia, Vendetta, Itadori, Mago eléctrico, Osario, Megaknight y Ramattra. También están acá la habilidad [2] de Vendetta (Torbellino carmesí) y la de Ramattra (Vórtice voraz).
+// Héroes con perks: Emilia, Vendetta, Itadori, Mago eléctrico, Osario, Megaknight, Ramattra, Jotaro y Orion. También están acá la habilidad [2] de Vendetta (Torbellino carmesí) y la de Ramattra (Vórtice voraz).
 // Para sumar otro héroe: agregalo a PERKS y enganchá sus efectos como los de Emilia, Vendetta o Itadori (abajo).
 const PERK_WAVE={minor:3,major:6}; // se ofrecen al superar estas oleadas (los dos primeros jefes)
 const PERKS={pulse:{
@@ -623,3 +623,96 @@ XH.hud.push(()=>{ // botón táctil o casilla [2], encima de la casilla de Titá
  ctx.restore()});
 {const n=abCount;abCount=()=>charId==='ramattra'?2:n()} // dos botones táctiles
 {const f=info;info=function(k){const r=f(k);if(k==='ramattra')r.splice(4,0,{t:'[2] Vórtice voraz',d:'Creas un remolino morado donde apuntas: frena y daña a los enemigos que estén dentro.'});return r}}
+
+// ================= JOTARO: perks =================
+PERKS.jotaro={
+ minor:[{id:'jinstinto',ico:'👊',name:'Instinto de Star Platinum',desc:'Si un enemigo se acerca demasiado, Star Platinum lo golpea solo. Recarga de 3 s.'},
+        {id:'jpresion',ico:'⏱️',name:'Presión temporal',desc:'3 golpes seguidos al mismo enemigo lo frenan por un momento.'}],
+ major:[{id:'jmundo',ico:'🌍',name:'El mundo se detiene',desc:'THE WORLD dura 2 s más. En esos 2 s no te movés y Star Platinum golpea a los cercanos.'},
+        {id:'jgolpe',ico:'💥',name:'Golpe definitivo',desc:'El 8.º golpe seguido al mismo enemigo lo atraviesa con una onda de choque.'}]};
+PERK_TH.jotaro={col:'#9b7bff',bg:'#160d38',hv:'#2a1a62',name:'#e3d6ff'};
+const JP={near:30,cd:3,dmg:10,kb:90,                                  // Instinto: distancia extra · recarga · daño · empuje
+ gap:1.2,slowHits:3,slow:0.4,slowBoss:0.2,slowT:1.5,                  // s máx. entre golpes "seguidos" · Presión temporal
+ extra:2,barR:200,barRate:0.15,barDmg:2,                              // El mundo se detiene: s extra · radio · cada cuánto pega · daño acumulado
+ finHits:8,finDmg:40,waveDmg:18,waveR:90,line:180,boss:0.5};          // Golpe definitivo (boss = multiplicador contra jefes)
+let jt={now:0,cd:0,tk:0,lock:null};
+XH.rst.push(()=>{jt={now:0,cd:0,tk:0,lock:null}});
+function joStop(u){return u.stop+(perkOn('jmundo')?JP.extra:0)}
+
+function jtFinal(e){ // golpe que atraviesa: daña al objetivo, a la línea de atrás y alrededor
+ const a=Math.atan2(e.y-player.y,e.x-player.x),ux=Math.cos(a),uy=Math.sin(a),x=e.x,y=e.y;
+ for(const o of enemies){if(!xhAlive(o))continue;const dx=o.x-x,dy=o.y-y,f=dx*ux+dy*uy;
+  if(o!==e&&Math.hypot(dx,dy)>JP.waveR+o.r&&!(f>0&&f<JP.line&&Math.abs(dy*ux-dx*uy)<20+o.r))continue;
+  if(xhHit(o,(o===e?JP.finDmg:JP.waveDmg)*(vdBoss(o)?JP.boss:1),'#ffd36b')>0&&!vdBoss(o))knock(o,ux,uy,70)}
+ player.jo.sp={t:0,max:0.3,a,e};player.jo.fx.push({x,y,t:0,max:0.3,lines:true,a});
+ rings.push({x,y,t:0,max:0.4,r0:8,r1:JP.waveR+40,col:'190,160,255',w:10},{x:x+ux*90,y:y+uy*90,t:0,max:0.3,r0:6,r1:50,col:'255,255,255',w:5});
+ burst(x,y,'#fff',10);shake=Math.max(shake,12);hitStop=Math.max(hitStop,0.07)}
+
+{const f=hitOra;hitOra=function(e,q,p,stop){f(e,q,p,stop);
+ if(charId!=='jotaro'||stop||!xhAlive(e)||!(perkOn('jpresion')||perkOn('jgolpe')))return;
+ e.jtN=jt.now-(e.jtAt??-9)<JP.gap?e.jtN+1:1;e.jtAt=jt.now;
+ if(perkOn('jpresion')&&e.jtN>=JP.slowHits)e.jtSlow=jt.now+JP.slowT;
+ if(perkOn('jgolpe')&&e.jtN>=JP.finHits){e.jtN=0;jtFinal(e)}}}
+{const f=freezeMul;freezeMul=function(e,dt){let m=f(e,dt);if(charId==='jotaro'&&e.jtSlow>jt.now)m*=1-(vdBoss(e)?JP.slowBoss:JP.slow);return m}}
+
+XH.upd.push(dt=>{
+ const j=player.jo;if(charId!=='jotaro'||!j)return;
+ jt.now+=dt;if(jt.cd>0)jt.cd-=dt*upCdr();
+ const U=j.ult,stop=U.ph==='stop';
+ if(perkOn('jinstinto')&&!stop&&jt.cd<=0){
+  const e=enemies.find(o=>xhAlive(o)&&Math.hypot(o.x-player.x,o.y-player.y)<player.r+o.r+JP.near);
+  if(e){jt.cd=JP.cd;const dx=e.x-player.x,dy=e.y-player.y;xhHit(e,JP.dmg,'#e3d6ff');if(!vdBoss(e))knock(e,dx,dy,JP.kb);
+   j.sp={t:0,max:0.3,a:Math.atan2(dy,dx),e};rings.push({x:e.x,y:e.y,t:0,max:0.3,r0:6,r1:60,col:'190,160,255',w:6});burst(e.x,e.y,'#b79cff',8);shake=Math.max(shake,5)}}
+ if(!stop||!perkOn('jmundo')||U.t<CHARS.jotaro.ult.stop){jt.lock=null;return}
+ if(!jt.lock){jt.lock=[player.x,player.y];jt.tk=0;banner={t:1.2,max:1.2,text:'¡STAR PLATINUM!',col:'#c9b6ff'}}
+ [player.x,player.y]=jt.lock; // clavado en el lugar mientras dura la secuencia
+ if((jt.tk-=dt)>0)return;jt.tk+=JP.barRate;
+ for(const e of enemies){if(!xhAlive(e)||Math.hypot(e.x-player.x,e.y-player.y)>JP.barR+e.r)continue;
+  e.sh=(e.sh||0)+1;e.sd=(e.sd||0)+JP.barDmg; // se cobra todo junto cuando vuelve el tiempo
+  const x=e.x+(Math.random()-0.5)*e.r,y=e.y+(Math.random()-0.5)*e.r,a=Math.atan2(e.y-player.y,e.x-player.x);
+  j.fx.push({x,y,t:0,max:0.22,lines:true,a});j.sp={t:0,max:0.2,a,e};burst(x,y,'#b79cff',3)}
+});
+
+// ================= ORION: perks =================
+PERKS.orion={
+ minor:[{id:'oalimento',ico:'🍽️',name:'Alimentación continua',desc:'Mientras estás absorbiendo a algún enemigo, te movés un poco más rápido.'},
+        {id:'oultimo',ico:'🩸',name:'Último alimento',desc:'Con menos del 25% de vida, tu ataque básico llega un poco más lejos.'}],
+ major:[{id:'oselectiva',ico:'🎯',name:'Hambre selectiva',desc:'Drenás mucho más a los 2 enemigos más cercanos y mucho menos al resto.'},
+        {id:'osingular',ico:'🕳️',name:'Singularidad hambrienta',desc:'El agujero negro crece con cada enemigo que llega a su centro y atrae desde más lejos.'}]};
+PERK_TH.orion={col:'#46e0b8',bg:'#062420',hv:'#0d453c',name:'#c8fff0'};
+const ORPK={speed:1.15,low:0.25,reach:1.2,                  // Alimentación: velocidad · Último alimento: umbral de vida y alcance
+ near:2,nearMul:2,farMul:0.25,                            // Hambre selectiva: cuántos · daño a cercanos · al resto
+ grow:35,growMax:280,scale:0.12,scaleMax:1};              // Singularidad: radio por enemigo · tope · tamaño por enemigo · tope
+const ORBASE={range:CHARS.orion.drain.range,pull:CHARS.orion.ult.pullR,sc:CHARS.orion.ult.scale};
+let orp={on:false,cast:0,ate:0,g:0,near:null};
+XH.rst.push(()=>{orp={on:false,cast:orp.cast,ate:0,g:0,near:null};Object.assign(CHARS.orion.ult,{pullR:ORBASE.pull,scale:ORBASE.sc});CHARS.orion.drain.range=ORBASE.range});
+
+function orNear(D,S){ // los más cercanos entre los que el drenaje puede tocar
+ if(!perkOn('oselectiva'))return orp.near=null;
+ const d=e=>Math.hypot(e.x-player.x,e.y-player.y);
+ return orp.near=new Set(enemies.filter(e=>{if(!e.health.alive)return false;const r=d(e),a=Math.atan2(e.y-player.y,e.x-player.x);
+  return r<=D.range+e.r&&(S.t>0||Math.abs(angDiff(a-player.ang))<=D.cone+Math.asin(Math.min(1,e.r/Math.max(r,e.r))))&&rayLen(player.x,player.y,a,r)>=r-e.r})
+  .sort((a,b)=>d(a)-d(b)).slice(0,ORPK.near))}
+function orDmg(e,D,near){const base=e.bo?D.boss:D.dmg;return near?Math.max(1,Math.round(base*(near.has(e)?ORPK.nearMul:ORPK.farMul))):base}
+
+{const f=updateOrion;updateOrion=function(dt){
+ const o=player.or;if(!o||charId!=='orion')return f(dt);
+ const c=CHARS.orion,U=o.ult,h=player.health;
+ c.drain.range=ORBASE.range*(perkOn('oultimo')&&h.hp<h.max*ORPK.low?ORPK.reach:1);
+ if(U.ph!=='on'&&!(U.fx>0))orp.g=orp.ate=0;
+ orp.g+=(Math.min(ORPK.growMax,orp.ate*ORPK.grow)-orp.g)*Math.min(1,dt*6); // crece suave
+ c.ult.pullR=ORBASE.pull+orp.g;c.ult.scale=ORBASE.sc+Math.min(ORPK.scaleMax,orp.ate*ORPK.scale);
+ f(dt);
+ const on=U.ph==='on';
+ if(on&&!orp.on){orp.cast++;orp.ate=0;orp.g=0}
+ orp.on=on;
+ if(on&&perkOn('osingular'))for(const e of enemies){
+  if(e.orAte===orp.cast||Math.hypot(e.x-player.x,e.y-player.y)>player.r*U.sc*0.5+e.r+30)continue;
+  e.orAte=orp.cast;orp.ate++;
+  if(orp.ate*ORPK.grow<=ORPK.growMax){rings.push({x:player.x,y:player.y,t:0,max:0.4,r0:30,r1:c.ult.pullR,col:'255,190,120',w:4});shake=Math.max(shake,5)}}
+ if(perkOn('oalimento')&&!on&&o.sm.t<=0)player.speed=c.speed*(o.drainOn>0&&enemies.some(e=>e.orD>0)?ORPK.speed:1);
+}}
+XH.ovr.push(()=>{ // Hambre selectiva: marca a los que están siendo devorados
+ const o=player.or;if(charId!=='orion'||!o||!orp.near||o.drainOn<=0||o.ult.ph==='on')return;
+ ctx.save();ctx.strokeStyle='#7fffd8';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.lineDashOffset=-performance.now()/25;
+ for(const e of orp.near)if(e.health.alive){ctx.beginPath();ctx.arc(e.x,e.y,e.r+8,0,7);ctx.stroke()}ctx.restore()});
