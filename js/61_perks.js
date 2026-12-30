@@ -1,5 +1,5 @@
 // ================= PERKS (estilo Overwatch), solo en Supervivencia normal: en cada partida elegís un perk menor y después uno mayor =================
-// Héroes con perks: Emilia, Vendetta, Itadori, Mago eléctrico, Osario y Megaknight. Al final del archivo está la habilidad [2] de Vendetta (Torbellino carmesí).
+// Héroes con perks: Emilia, Vendetta, Itadori, Mago eléctrico, Osario, Megaknight y Ramattra. También están acá la habilidad [2] de Vendetta (Torbellino carmesí) y la de Ramattra (Vórtice voraz).
 // Para sumar otro héroe: agregalo a PERKS y enganchá sus efectos como los de Emilia, Vendetta o Itadori (abajo).
 const PERK_WAVE={minor:3,major:6}; // se ofrecen al superar estas oleadas (los dos primeros jefes)
 const PERKS={pulse:{
@@ -31,8 +31,13 @@ const PERKS={pulse:{
  minor:[{id:'gfuria',ico:'🔥',name:'Furia del aterrizaje',desc:'Al caer del Salto Titán se activa Furia sola, sin gastar su recarga.'},
         {id:'gsalto',ico:'🎯',name:'Salto dirigido',desc:'En el aire movés la mira hasta 3 s. Apretá la ulti de nuevo para caer antes.'}],
  major:[{id:'gcombo',ico:'💥',name:'Combo devastador',desc:'Tras 3 ataques seguidos a un mismo enemigo, el siguiente es un golpe descendente que explota.'},
-        {id:'gpuno',ico:'🧲',name:'Puño gravitacional',desc:'Tus golpes atraen un poco a los enemigos pequeños antes de pegar, y ya no los empujan.'}]}};
-const PERK_TH={pulse:{col:'#7df9ff',bg:'#0b1a2a',hv:'#12324a',name:'#bfe9ff'},blast:{col:'#ff6b7a',bg:'#24090f',hv:'#4a1420',name:'#ffc4cb'},itadori:{col:'#ff7eb6',bg:'#230b18',hv:'#46152f',name:'#ffc9e0'},storm:{col:'#ffe14d',bg:'#231d06',hv:'#453a0c',name:'#fff2ae'},osario:{col:'#f3ecd8',bg:'#1c1a14',hv:'#38332a',name:'#fff8e6'},maz:{col:'#ffb347',bg:'#2a1705',hv:'#4f2c0a',name:'#ffd9a0'}};
+        {id:'gpuno',ico:'🧲',name:'Puño gravitacional',desc:'Tus golpes atraen un poco a los enemigos pequeños antes de pegar, y ya no los empujan.'}]},
+ ramattra:{
+ minor:[{id:'rrafaga',ico:'🔮',name:'Ráfaga de vacío',desc:'Al disparar sin parar, el bastón suelta cada tanto 6 proyectiles extra en abanico.'},
+        {id:'rpeso',ico:'⚫',name:'Peso muerto',desc:'Los enemigos que mueren en el Vórtice voraz dejan una pequeña explosión gravitacional.'}],
+ major:[{id:'rtitan',ico:'⏳',name:'Voluntad titánica',desc:'En Forma Titán, cada baja la alarga 1 s. Durante la ulti, 0,5 s.'},
+        {id:'rvida',ico:'💜',name:'Abrazo del vacío',desc:'Recuperás 7 de vida por segundo mientras estés dentro del Vórtice voraz.'}]}};
+const PERK_TH={pulse:{col:'#7df9ff',bg:'#0b1a2a',hv:'#12324a',name:'#bfe9ff'},blast:{col:'#ff6b7a',bg:'#24090f',hv:'#4a1420',name:'#ffc4cb'},itadori:{col:'#ff7eb6',bg:'#230b18',hv:'#46152f',name:'#ffc9e0'},storm:{col:'#ffe14d',bg:'#231d06',hv:'#453a0c',name:'#fff2ae'},osario:{col:'#f3ecd8',bg:'#1c1a14',hv:'#38332a',name:'#fff8e6'},maz:{col:'#ffb347',bg:'#2a1705',hv:'#4f2c0a',name:'#ffd9a0'},ramattra:{col:'#c04dff',bg:'#1c0833',hv:'#35145c',name:'#e9d5ff'}};
 const perkTh=()=>PERK_TH[charId]||PERK_TH.pulse,perkCol=()=>perkTh().col;
 const PF={n:3,window:2,dur:1,immune:3}; // congelar: picos necesarios · s para juntarlos · s congelado · s sin poder volver a congelarse
 
@@ -485,3 +490,96 @@ XH.ovr.push(()=>{
   const txt=cfg.touch?'BOTÓN DE ULTI PARA CAER':'ESPACIO PARA CAER';ctx.strokeText(txt,U.lx,U.ly+34);ctx.fillStyle='#fff';ctx.fillText(txt,U.lx,U.ly+34)}
  ctx.restore()});
 
+// ================= RAMATTRA: habilidad [2] VÓRTICE VORAZ y perks =================
+// Vórtice voraz: área morada fija en el cursor que frena y daña. Funciona en todos los modos; los perks, solo en Supervivencia normal.
+const RMV={cd:12,dur:5,R:130,range:380,tick:0.5,dmg:4,slow:0.35,slowBoss:0.15}; // recarga s · duración · radio · alcance del lanzamiento · cada cuánto pega · daño · freno · freno a jefes
+const RMP={shots:40,pause:1,n:6,dmg:2,fan:0.6,size:1.35,                 // Ráfaga de vacío: disparos entre ráfagas · s sin disparar que reinician la cuenta · proyectiles · daño · abanico (rad) · tamaño
+ boomR:90,boomDmg:12,pull:60,pullT:0.15,delay:0.1,                       // Peso muerto: radio · daño · cuánto atrae · en cuánto tiempo · retardo (para que las cadenas se vean)
+ ext:1,extUlt:0.5,                                                       // Voluntad titánica: s por baja · durante la ulti
+ heal:7,healTick:0.5};                                                   // Abrazo del vacío: vida por segundo · cada cuánto se aplica
+const rmvNew=()=>({cd:0,p:false,zone:null,shots:0,idle:0,booms:[],healT:0,extSum:0,extT:0});
+let rmv=rmvNew(),rmvLatch=false;
+addEventListener('keydown',e=>{if(e.code==='Digit2'&&!e.repeat&&typeof player!=='undefined'&&player&&charId==='ramattra'&&scene==='play'&&!paused)rmvLatch=true});
+XH.rst.push(()=>{rmv=rmvNew();rmvLatch=false});
+const rmvIn=(e,z)=>Math.hypot(e.x-z.x,e.y-z.y)<z.r+e.r*0.3;
+
+function rmvCast(){
+ let x=xhMx(),y=xhMy();const dx=x-player.x,dy=y-player.y,d=Math.hypot(dx,dy);
+ if(d>RMV.range){x=player.x+dx/d*RMV.range;y=player.y+dy/d*RMV.range}
+ x=clamp(x,0,WW);y=clamp(y,0,WH);
+ rmv.zone={x,y,r:RMV.R,t:0,tk:0.1};rmv.cd=RMV.cd;
+ rings.push({x,y,t:0,max:0.4,r0:RMV.R*1.2,r1:RMV.R*0.3,col:'176,40,255',w:8});burst(x,y,'#b312ff',10);
+ if(sfxOk('rmv',80)){sfxTone(260,70,0.4,0.12,'sawtooth');sfxHiss('bandpass',1400,300,0.4,0.12,1)}
+}
+function rmvBoom(x,y){ // Peso muerto: atrae y daña alrededor del que murió
+ for(const e of enemies){if(!xhAlive(e))continue;const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy)||1;if(d>RMP.boomR+e.r*0.5)continue;
+  const m=Math.min(RMP.pull,Math.max(0,d-10))/RMP.pullT;
+  if(xhHit(e,RMP.boomDmg,'#e0a6ff')>0){burst(e.x,e.y,'#b312ff',4);xhPush(e,dx/d*m,dy/d*m,RMP.pullT)}}
+ rings.push({x,y,t:0,max:0.3,r0:RMP.boomR,r1:8,col:'176,40,255',w:7},{x,y,t:0,max:0.25,r0:6,r1:RMP.boomR*0.7,col:'240,200,255',w:4});
+ burst(x,y,'#f0c8ff',8);shake=Math.max(shake,5);if(sfxOk('rmb',80))sfxTone(170,50,0.22,0.12,'square');
+}
+
+XH.upd.push(dt=>{
+ if(charId!=='ramattra'||!player.ra)return;
+ const k=!!keys.Digit2,press=rmvLatch||(k&&!rmv.p);rmvLatch=false;rmv.p=k;
+ if(rmv.cd>0)rmv.cd=Math.max(0,rmv.cd-dt*upCdr());
+ if(press&&rmv.cd<=0)rmvCast();
+ if((rmv.idle+=dt)>RMP.pause)rmv.shots=0;
+ if(rmv.extT>0&&(rmv.extT-=dt)<=0)rmv.extSum=0;
+ for(let i=rmv.booms.length-1;i>=0;i--){const b=rmv.booms[i];if((b.t-=dt)<=0){rmv.booms.splice(i,1);rmvBoom(b.x,b.y)}}
+ const z=rmv.zone;if(!z)return;
+ z.t+=dt;z.tk-=dt;
+ if(z.tk<=0){z.tk+=RMV.tick;for(const e of enemies)if(xhAlive(e)&&rmvIn(e,z)&&xhHit(e,RMV.dmg,'#c58bff')>0&&Math.random()<0.4)burst(e.x,e.y,'#b06bff',1)}
+ if(perkOn('rvida')&&Math.hypot(player.x-z.x,player.y-z.y)<z.r){ // el centro de Ramattra tiene que estar adentro
+  if((rmv.healT+=dt)>=RMP.healTick){rmv.healT-=RMP.healTick;
+   if(player.health.hp<player.health.max){player.health.heal(RMP.heal*RMP.healTick);burst(player.x,player.y,'#e9d5ff',3)}}}
+ if(z.t>=RMV.dur){rings.push({x:z.x,y:z.y,t:0,max:0.3,r0:z.r,r1:8,col:'233,213,255',w:5});rmv.zone=null}
+});
+
+{const f=freezeMul;freezeMul=function(e,dt){let m=f(e,dt);const z=rmv.zone; // freno del vórtice (se suma al de Plaga Corrupta)
+ if(m>0&&z&&charId==='ramattra'&&rmvIn(e,z))m*=1-(vdBoss(e)?RMV.slowBoss:RMV.slow);return m}}
+{const f=ramFire;ramFire=function(){f();if(!perkOn('rrafaga'))return;
+ rmv.idle=0;if(++rmv.shots<RMP.shots)return;rmv.shots=0;
+ const S=CHARS[charId].staff,q=ramTip();
+ for(let i=0;i<RMP.n;i++){const a=player.ang+(i/(RMP.n-1)-0.5)*RMP.fan;stats.shots++;
+  bullets.push({x:q[0],y:q[1],vx:Math.cos(a)*S.speed,vy:Math.sin(a)*S.speed,life:S.range/S.speed,dmg:RMP.dmg,r:S.r*RMP.size,color:'#b312ff',ram:true,mini:false})}
+ rings.push({x:q[0],y:q[1],t:0,max:0.22,r0:4,r1:38,col:'220,160,255',w:5});shake=Math.max(shake,3);if(sfxOk('rrf',80))sfxTone(700,220,0.14,0.09,'triangle')}}
+{const f=achKill;achKill=function(q){const r=f.apply(this,arguments);
+ if(charId==='ramattra'&&player.ra){
+  if(perkOn('rpeso')&&rmv.zone&&rmvIn(q,rmv.zone))rmv.booms.push({x:q.x,y:q.y,t:RMP.delay});
+  const ti=player.ra.ti;
+  if(perkOn('rtitan')&&ti.t>0){const s=player.ra.zones.length?RMP.extUlt:RMP.ext;ti.t+=s;rmv.extSum+=s;rmv.extT=0.9}}
+ return r}}
+{const f=ramStartTitan;ramStartTitan=function(fromUlt){const left=player.ra.ti.t;f(fromUlt);
+ if(perkOn('rtitan'))player.ra.ti.t=Math.max(player.ra.ti.t,left)}} // lanzar la ulti no borra el tiempo que ya habías sumado
+
+// ---------- dibujo ----------
+XH.und.push(()=>{
+ const z=rmv.zone;if(charId!=='ramattra'||!z)return;
+ const a=Math.max(0,Math.min(1,z.t/0.2,(RMV.dur-z.t)/0.5)),R=z.r*easeOut(Math.min(1,z.t/0.25)),t=performance.now()/1000;
+ ctx.save();ctx.translate(z.x,z.y);ctx.globalAlpha=a;ctx.lineCap='round';
+ const g=ctx.createRadialGradient(0,0,4,0,0,R);g.addColorStop(0,'rgba(20,0,40,.8)');g.addColorStop(0.55,'rgba(110,20,180,.38)');g.addColorStop(1,'rgba(176,40,255,.22)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();
+ ctx.strokeStyle='rgba(220,150,255,.65)';ctx.lineWidth=3;
+ for(let i=0;i<5;i++){const b=i*1.2566-t*2.2;ctx.beginPath();for(let j=0;j<=10;j++){const q=R*(0.95-j*0.075),w=b-j*0.17;ctx[j?'lineTo':'moveTo'](Math.cos(w)*q,Math.sin(w)*q)}ctx.stroke()}
+ ctx.strokeStyle='#c04dff';ctx.lineWidth=3;ctx.setLineDash([16,10]);ctx.lineDashOffset=t*40;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.stroke();ctx.setLineDash([]);
+ if(perkOn('rvida')){ctx.fillStyle='#f3e0ff';for(let i=0;i<6;i++){const k=(t*0.5+i/6)%1,w=i*2.4,x=Math.cos(w)*R*0.6,y=Math.sin(w)*R*0.6-k*26;ctx.globalAlpha=a*(1-k);ctx.fillRect(x-1.5,y-5,3,10);ctx.fillRect(x-5,y-1.5,10,3)}}
+ ctx.restore()});
+XH.ovr.push(()=>{ // tiempo sumado a la Forma Titán
+ if(charId!=='ramattra'||rmv.extT<=0)return;
+ ctx.save();ctx.globalAlpha=Math.min(1,rmv.extT/0.3);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 15px system-ui';ctx.lineWidth=3;ctx.strokeStyle='rgba(8,10,14,.85)';
+ const txt='+'+String(rmv.extSum).replace('.',',')+' s',y=player.y-player.r-20;ctx.strokeText(txt,player.x,y);ctx.fillStyle='#e9d5ff';ctx.fillText(txt,player.x,y);ctx.restore()});
+XH.hud.push(()=>{ // botón táctil o casilla [2], encima de la casilla de Titán
+ if(charId!=='ramattra')return;
+ if(cfg.touch){drawAbBtn(1,'VÓRTICE',rmv.cd,RMV.cd,'#c04dff',!!rmv.zone);return}
+ const x=14,y=H-94,on=!!rmv.zone,rdy=rmv.cd<=0,lit=on||rdy;
+ ctx.save();ctx.fillStyle='rgba(10,12,18,.75)';ctx.beginPath();ctx.roundRect(x,y,150,26,8);ctx.fill();
+ ctx.fillStyle=lit?'rgba(176,40,255,.45)':'rgba(176,40,255,.2)';ctx.beginPath();ctx.roundRect(x+1,y+1,148*Math.max(0.06,on?1-rmv.zone.t/RMV.dur:1-rmv.cd/RMV.cd),24,7);ctx.fill();
+ ctx.strokeStyle=lit?'#c04dff':'rgba(255,255,255,.14)';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x,y,150,26,8);ctx.stroke();
+ ctx.fillStyle=lit?'#c04dff':'#2a2840';ctx.beginPath();ctx.roundRect(x+4,y+4,18,18,5);ctx.fill();
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=lit?'#220538':'#6b6785';ctx.font='bold 12px system-ui';ctx.fillText('2',x+13,y+14);
+ ctx.textAlign='left';ctx.fillStyle=lit?'#fff':'#6b7285';ctx.fillText('Vórtice',x+28,y+14);
+ ctx.textAlign='right';ctx.fillStyle=on?'#f0c8ff':'#8d94a3';ctx.font='11px system-ui';ctx.fillText(on?(RMV.dur-rmv.zone.t).toFixed(1)+'s':rdy?'LISTA':Math.ceil(rmv.cd)+'s',x+144,y+14);
+ ctx.restore()});
+{const n=abCount;abCount=()=>charId==='ramattra'?2:n()} // dos botones táctiles
+{const f=info;info=function(k){const r=f(k);if(k==='ramattra')r.splice(4,0,{t:'[2] Vórtice voraz',d:'Creas un remolino morado donde apuntas: frena y daña a los enemigos que estén dentro.'});return r}}
