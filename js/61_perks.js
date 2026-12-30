@@ -1,5 +1,5 @@
 // ================= PERKS (estilo Overwatch), solo en Supervivencia normal: en cada partida elegís un perk menor y después uno mayor =================
-// Héroes con perks: Emilia, Vendetta, Itadori, Mago eléctrico y Osario. Al final del archivo está la habilidad [2] de Vendetta (Torbellino carmesí).
+// Héroes con perks: Emilia, Vendetta, Itadori, Mago eléctrico, Osario y Megaknight. Al final del archivo está la habilidad [2] de Vendetta (Torbellino carmesí).
 // Para sumar otro héroe: agregalo a PERKS y enganchá sus efectos como los de Emilia, Vendetta o Itadori (abajo).
 const PERK_WAVE={minor:3,major:6}; // se ofrecen al superar estas oleadas (los dos primeros jefes)
 const PERKS={pulse:{
@@ -26,8 +26,13 @@ const PERKS={pulse:{
  minor:[{id:'ocruz',ico:'🎯',name:'Fuego cruzado',desc:'Si los tres rayos le pegan al mismo enemigo, recibe 10 de daño extra.'},
         {id:'odeuda',ico:'🦴',name:'Deuda de hueso',desc:'Tus rayos dejan un daño que sigue: 3 por segundo durante 3 s. No se acumula.'}],
  major:[{id:'ocem',ico:'🪦',name:'Cementerio',desc:'Sepulcro ascendente saca tres filas de huesos en abanico.'},
-        {id:'ojui',ico:'💀',name:'Juicio implacable',desc:'El rayo de Juicio Óseo gira despacio siguiendo tu puntería mientras dispara.'}]}};
-const PERK_TH={pulse:{col:'#7df9ff',bg:'#0b1a2a',hv:'#12324a',name:'#bfe9ff'},blast:{col:'#ff6b7a',bg:'#24090f',hv:'#4a1420',name:'#ffc4cb'},itadori:{col:'#ff7eb6',bg:'#230b18',hv:'#46152f',name:'#ffc9e0'},storm:{col:'#ffe14d',bg:'#231d06',hv:'#453a0c',name:'#fff2ae'},osario:{col:'#f3ecd8',bg:'#1c1a14',hv:'#38332a',name:'#fff8e6'}};
+        {id:'ojui',ico:'💀',name:'Juicio implacable',desc:'El rayo de Juicio Óseo gira despacio siguiendo tu puntería mientras dispara.'}]},
+ maz:{
+ minor:[{id:'gfuria',ico:'🔥',name:'Furia del aterrizaje',desc:'Al caer del Salto Titán se activa Furia sola, sin gastar su recarga.'},
+        {id:'gsalto',ico:'🎯',name:'Salto dirigido',desc:'En el aire movés la mira hasta 3 s. Apretá la ulti de nuevo para caer antes.'}],
+ major:[{id:'gcombo',ico:'💥',name:'Combo devastador',desc:'Tras 3 ataques seguidos a un mismo enemigo, el siguiente es un golpe descendente que explota.'},
+        {id:'gpuno',ico:'🧲',name:'Puño gravitacional',desc:'Tus golpes atraen un poco a los enemigos pequeños antes de pegar, y ya no los empujan.'}]}};
+const PERK_TH={pulse:{col:'#7df9ff',bg:'#0b1a2a',hv:'#12324a',name:'#bfe9ff'},blast:{col:'#ff6b7a',bg:'#24090f',hv:'#4a1420',name:'#ffc4cb'},itadori:{col:'#ff7eb6',bg:'#230b18',hv:'#46152f',name:'#ffc9e0'},storm:{col:'#ffe14d',bg:'#231d06',hv:'#453a0c',name:'#fff2ae'},osario:{col:'#f3ecd8',bg:'#1c1a14',hv:'#38332a',name:'#fff8e6'},maz:{col:'#ffb347',bg:'#2a1705',hv:'#4f2c0a',name:'#ffd9a0'}};
 const perkTh=()=>PERK_TH[charId]||PERK_TH.pulse,perkCol=()=>perkTh().col;
 const PF={n:3,window:2,dur:1,immune:3}; // congelar: picos necesarios · s para juntarlos · s congelado · s sin poder volver a congelarse
 
@@ -412,3 +417,71 @@ XH.ovr.push(()=>{ // Deuda de hueso: astillas girando sobre el enemigo
  for(const e of op.debt.keys()){if(!xhAlive(e))continue;for(let i=0;i<3;i++){const a=t+i*2.094,R=e.r+6,x=e.x+Math.cos(a)*R,y=e.y+Math.sin(a)*R*0.55;
    ctx.beginPath();ctx.moveTo(x-3,y+3);ctx.lineTo(x+3,y-3);ctx.stroke()}}
  ctx.restore()});
+
+// ================= MEGAKNIGHT: perks =================
+const GK={aim:3,aimSpeed:480,                  // Salto dirigido: segundos en el aire · velocidad de la mira
+ hits:3,boomR:100,boomDmg:18,boomPush:30,      // Combo devastador: ataques seguidos · radio, daño y empujón de la explosión
+ pullR:140,pull:150,small:20,                  // Puño gravitacional: radio desde el centro del golpe · velocidad de atracción · radio máximo de un enemigo "pequeño"
+ air0:CHARS.maz.ult.air};
+const gkNew=()=>({x:0,y:0,ready:false,cur:new Set(),streak:new Map(),done:true});
+let gk=gkNew();
+XH.rst.push(()=>{gk=gkNew()});
+const gkHeld=()=>!!(keys.Space||keys.KeyQ||keys.ShiftLeft||keys.ShiftRight);
+function gkCenter(){const a=player.ang,d=upMeleeReach(CHARS.maz.mace.reach);return{x:player.x+Math.cos(a)*d,y:player.y+Math.sin(a)*d}}
+
+function gkBoom(x,y){ // explosión del golpe descendente
+ for(const e of enemies){if(!xhAlive(e))continue;const dx=e.x-x,dy=e.y-y,d=Math.hypot(dx,dy)||1;if(d>GK.boomR+e.r*0.6)continue;
+  if(xhHit(e,GK.boomDmg,'#ffe066')>0){burst(e.x,e.y,'#ffb347',6);if(!perkOn('gpuno'))knock(e,dx,dy,vdBoss(e)?GK.boomPush*0.3:GK.boomPush)}}
+ rings.push({x,y,t:0,max:0.35,r0:10,r1:GK.boomR,col:'255,210,120',w:10},{x,y,t:0,max:0.5,r0:10,r1:GK.boomR*1.3,col:'255,120,50',w:5});
+ burst(x,y,'#ffb347',12);burst(x,y,'#fff',6);decal('crack',x,y,70,3);shake=Math.max(shake,12);hitStop=Math.max(hitStop,0.07);
+ if(sfxOk('gbm',80))sfxTone(140,45,0.35,0.18,'square');
+}
+const _slG=mzSlam;mzSlam=function(w){
+ const m=CHARS.maz.mace,push=m.push,antes=new Map();for(const e of enemies)antes.set(e,[e.health.hp,e.health.hitAt]);
+ if(perkOn('gpuno'))m.push=0; // no los empuja lejos después de juntarlos
+ try{_slG(w)}finally{m.push=push}
+ for(const e of enemies){const a=antes.get(e);if(a&&(e.health.hp<a[0]||e.health.hitAt!==a[1]))gk.cur.add(e)} // el espantapájaros no pierde vida: se mira cuándo lo golpearon
+};
+const _mbG=mzBall;mzBall=function(h){const b=_mbG(h),w=player.mz.sw[h];if(w.boom&&w.t>=0)b[2]*=1.5;return b};
+const _umG=updateMz;updateMz=function(dt){
+ const z=player.mz;if(!z||charId!=='maz'||!player.health.alive)return _umG(dt);
+ const U=z.ult,u=CHARS.maz.ult,was=U.ph,idle=z.sw[0].t<0;
+ u.air=perkOn('gsalto')?GK.aim:GK.air0;
+ if(was==='aim'&&perkOn('gsalto')){ // apretar la ulti de nuevo = caer ya
+  if(!gkHeld())U.armed=true;else if(U.armed){U.ph='down';U.t=0}}
+ _umG(dt);
+ // Salto dirigido: mientras está en el aire, las teclas de movimiento llevan la mira
+ if(perkOn('gsalto')){
+  if(was!=='aim'&&U.ph==='aim'){gk.x=U.ox;gk.y=U.oy}
+  if(U.ph==='aim'){let dx=(keys.KeyD?1:0)-(keys.KeyA?1:0),dy=(keys.KeyS?1:0)-(keys.KeyW?1:0);if(cfg.touch&&tj.mid>=0){dx=tj.mx;dy=tj.my}
+   const m=Math.max(1,Math.hypot(dx,dy));gk.x+=dx/m*GK.aimSpeed*dt;gk.y+=dy/m*GK.aimSpeed*dt;
+   gk.x=clamp(gk.x,Math.max(AR.x0,cam.x)+30,Math.min(AR.x1,cam.x+W)-30);gk.y=clamp(gk.y,Math.max(AR.y0,cam.y)+30,Math.min(AR.y1,cam.y+H)-30)} // no sale de la pantalla
+  if(U.ph==='aim'||(U.ph==='down'&&(was==='aim'||was==='down'))){U.lx=gk.x;U.ly=gk.y}}
+ // Furia del aterrizaje
+ if(was==='down'&&U.ph==='land'&&perkOn('gfuria')){z.fu.t=CHARS.maz.fury.dur;
+  rings.push({x:player.x,y:player.y,t:0,max:0.5,r0:16,r1:130,col:'217,76,255',w:7});burst(player.x,player.y,'#d94cff',10);if(sfxOk('gfu',80))sfxTone(300,900,0.25,0.12,'sawtooth')}
+ // ataques básicos
+ const a=z.sw[0],b=z.sw[1];
+ if(idle&&a.t===0&&b.t===0){gk.cur=new Set();gk.done=false;a.boom=b.boom=perkOn('gcombo')&&gk.ready}
+ if(a.boom&&a.t>=0&&a.fix&&b.fix&&!a.hit){const x=(a.ix+b.ix)/2,y=(a.iy+b.iy)/2;a.ix=b.ix=x;a.iy=b.iy=y} // los dos mazos caen juntos
+ if(perkOn('gpuno')&&U.ph===''&&a.t>=0&&!a.hit){const c=gkCenter();
+  for(const e of enemies){if(!xhAlive(e)||vdBoss(e)||e.r>GK.small)continue;const dx=c.x-e.x,dy=c.y-e.y,d=Math.hypot(dx,dy);
+   if(d>GK.pullR+e.r||d<8)continue;const m=Math.min(d-8,GK.pull*dt);e.x+=dx/d*m;e.y+=dy/d*m;pushOut(e)}}
+ if(!gk.done&&a.hit&&b.hit){gk.done=true; // el golpe ya cayó
+  if(a.boom){gkBoom((a.ix+b.ix)/2,(a.iy+b.iy)/2);gk.ready=false;gk.streak.clear()}
+  else if(perkOn('gcombo')){const next=new Map();for(const e of gk.cur){const n=(gk.streak.get(e)||0)+1;next.set(e,n);if(n>=GK.hits&&xhAlive(e))gk.ready=true}gk.streak=next}}
+};
+XH.und.push(()=>{ // Puño gravitacional: aro que se cierra donde va a caer el golpe
+ if(charId!=='maz'||!player.mz||!perkOn('gpuno'))return;const a=player.mz.sw[0];if(a.t<0||a.hit||player.mz.ult.ph!=='')return;
+ const c=gkCenter(),k=(performance.now()/220)%1;ctx.save();ctx.strokeStyle='rgba(190,130,255,'+(0.3+0.5*k)+')';ctx.lineWidth=3;ctx.setLineDash([8,8]);
+ ctx.beginPath();ctx.arc(c.x,c.y,GK.pullR*(1-0.75*k),0,7);ctx.stroke();ctx.restore()});
+XH.ovr.push(()=>{
+ if(charId!=='maz'||!player.mz)return;const z=player.mz,U=z.ult,now=performance.now();ctx.save();
+ if(perkOn('gcombo')&&U.ph===''){
+  for(const[e,n]of gk.streak){if(!xhAlive(e))continue;ctx.fillStyle='#ffb347';ctx.strokeStyle='#2a1705';ctx.lineWidth=1.5;
+   for(let i=0;i<Math.min(n,GK.hits);i++){ctx.beginPath();ctx.arc(e.x+(i-(Math.min(n,GK.hits)-1)/2)*8,e.y+e.r+9,3,0,7);ctx.fill();ctx.stroke()}}
+  if(gk.ready){ctx.strokeStyle='rgba(255,210,100,'+(0.6+0.4*Math.sin(now/90))+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(player.x,player.y,player.r+13,0,7);ctx.stroke()}}
+ if(perkOn('gsalto')&&U.ph==='aim'){ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 13px system-ui';ctx.lineWidth=3;ctx.strokeStyle='rgba(8,10,14,.85)';
+  const txt=cfg.touch?'BOTÓN DE ULTI PARA CAER':'ESPACIO PARA CAER';ctx.strokeText(txt,U.lx,U.ly+34);ctx.fillStyle='#fff';ctx.fillText(txt,U.lx,U.ly+34)}
+ ctx.restore()});
+
