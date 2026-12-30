@@ -742,13 +742,15 @@ function drawVdFx(){
  ctx.restore();
 }
 const SWK=1.475; // la espada se dibuja un 25% más grande (el alcance real ya lo incluye CHARS.blast.melee.len)
+let vdFace=1; // cara de la hoja: +1 filo hacia +y, -1 espejada (lo mueve js/62)
 function drawBlade(b,R,col,gl=1){ // espada roja: hoja con bordes negros y aura roja; gl = brillo (más alto en la ulti)
  const g=b+15,bx=g+7,aura=Math.min(1,0.45+0.14*gl);
+ ctx.save();ctx.scale(1,Math.abs(vdFace)<0.12?(vdFace<0?-0.12:0.12):vdFace);
  ctx.fillStyle='#14060a';ctx.fillRect(b+3,-2.5,13,5); // empuñadura negra con vendas rojas
  ctx.strokeStyle='#e8213a';ctx.lineWidth=1;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(b+6+i*3.5,-2.5);ctx.lineTo(b+6+i*3.5,2.5);ctx.stroke()}
  ctx.fillStyle='#d11a2a';ctx.beginPath();ctx.moveTo(b-2,0);ctx.lineTo(b+4,-4);ctx.lineTo(b+4,4);ctx.closePath();ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=1.2;ctx.stroke(); // pomo
  const blade=()=>{ctx.beginPath();ctx.moveTo(bx,-6.5);ctx.lineTo(R,-6.5);ctx.lineTo(R-16,6.5);ctx.lineTo(bx,6.5);ctx.closePath()};
- const gr=ctx.createLinearGradient(0,-6.5,0,6.5);gr.addColorStop(0,'#8c0a1e');gr.addColorStop(0.5,'#ff4a5e');gr.addColorStop(1,'#8c0a1e');
+ const gr=ctx.createLinearGradient(0,-6.5,0,6.5);gr.addColorStop(0,'#3d030c');gr.addColorStop(0.5,'#c01428');gr.addColorStop(1,'#ff8a96');
  ctx.save();ctx.shadowColor='rgba(255,25,45,'+aura+')'; // aura roja
  ctx.shadowBlur=8+12*gl;blade();ctx.fillStyle=gr;ctx.fill();
  if(gl>1.6){ctx.shadowBlur=14+16*gl;ctx.fill()}
@@ -761,6 +763,10 @@ function drawBlade(b,R,col,gl=1){ // espada roja: hoja con bordes negros y aura 
  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round'; // brillo aditivo a lo largo de la hoja
  for(const[w,al,c]of[[10+2.5*gl,0.16,'255,20,45'],[4+1.4*gl,0.4,'255,70,85'],[2,0.9,'255,235,235']]){
   ctx.strokeStyle='rgba('+c+','+Math.min(1,al*(0.5+0.4*gl))+')';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(bx+4,0);ctx.lineTo(R-8,0);ctx.stroke()}
+ ctx.restore();
+ ctx.strokeStyle='#fff';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(bx+2,5);ctx.lineTo(R-15,5);ctx.lineTo(R-2,-5.5);ctx.stroke(); // filo: cara que corta
+ ctx.fillStyle='#14060a';ctx.fillRect(bx+2,-6.5,R-bx-6,3);ctx.fillStyle='#ff2a3d'; // lomo oscuro con dientes
+ for(let x=bx+10;x<R-12;x+=9){ctx.beginPath();ctx.moveTo(x,-6.5);ctx.lineTo(x-4,-10);ctx.lineTo(x+4,-6.5);ctx.fill()}
  ctx.restore();
 }
 function drawMakiDash(){ // Embestida: estela de corte rosada, ecos alargados y líneas de velocidad (mismo estilo que el Paso Aéreo de Ram y los ecos de Killua)
