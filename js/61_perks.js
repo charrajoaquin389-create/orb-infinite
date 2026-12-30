@@ -35,7 +35,7 @@ const PERKS={pulse:{
  ramattra:{
  minor:[{id:'rrafaga',ico:'🔮',name:'Ráfaga de vacío',desc:'Al disparar sin parar, el bastón suelta cada tanto 6 proyectiles extra en abanico.'},
         {id:'rpeso',ico:'⚫',name:'Peso muerto',desc:'Los enemigos que mueren en el Vórtice voraz dejan una pequeña explosión gravitacional.'}],
- major:[{id:'rtitan',ico:'⏳',name:'Voluntad titánica',desc:'En Forma Titán, cada baja la alarga 1 s. Durante la ulti, 0,5 s.'},
+ major:[{id:'rtitan',ico:'⏳',name:'Voluntad titánica',desc:'En Forma Titán, cada baja la alarga 0.5 s. Durante la ulti, la mitad.'},
         {id:'rvida',ico:'💜',name:'Abrazo del vacío',desc:'Recuperás 7 de vida por segundo mientras estés dentro del Vórtice voraz.'}]}};
 const PERK_TH={pulse:{col:'#7df9ff',bg:'#0b1a2a',hv:'#12324a',name:'#bfe9ff'},blast:{col:'#ff6b7a',bg:'#24090f',hv:'#4a1420',name:'#ffc4cb'},itadori:{col:'#ff7eb6',bg:'#230b18',hv:'#46152f',name:'#ffc9e0'},storm:{col:'#ffe14d',bg:'#231d06',hv:'#453a0c',name:'#fff2ae'},osario:{col:'#f3ecd8',bg:'#1c1a14',hv:'#38332a',name:'#fff8e6'},maz:{col:'#ffb347',bg:'#2a1705',hv:'#4f2c0a',name:'#ffd9a0'},ramattra:{col:'#c04dff',bg:'#1c0833',hv:'#35145c',name:'#e9d5ff'}};
 const perkTh=()=>PERK_TH[charId]||PERK_TH.pulse,perkCol=()=>perkTh().col;
