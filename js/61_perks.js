@@ -1,5 +1,5 @@
 // ================= PERKS (estilo Overwatch), solo en Supervivencia normal: en cada partida elegís un perk menor y después uno mayor =================
-// Héroes con perks: Emilia, Vendetta, Itadori, Mago eléctrico, Osario, Megaknight, Ramattra, Jotaro y Orion. También están acá la habilidad [2] de Vendetta (Torbellino carmesí) y la de Ramattra (Vórtice voraz).
+// Héroes con perks: Emilia, Vendetta, Itadori, Mago eléctrico, Osario, Megaknight, Ramattra, Jotaro, Orion y Ram. También están acá la habilidad [2] de Vendetta (Torbellino carmesí) y la de Ramattra (Vórtice voraz).
 // Para sumar otro héroe: agregalo a PERKS y enganchá sus efectos como los de Emilia, Vendetta o Itadori (abajo).
 const PERK_WAVE={minor:3,major:6}; // se ofrecen al superar estas oleadas (los dos primeros jefes)
 const PERKS={pulse:{
@@ -716,3 +716,58 @@ XH.ovr.push(()=>{ // Hambre selectiva: marca a los que están siendo devorados
  const o=player.or;if(charId!=='orion'||!o||!orp.near||o.drainOn<=0||o.ult.ph==='on')return;
  ctx.save();ctx.strokeStyle='#7fffd8';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.lineDashOffset=-performance.now()/25;
  for(const e of orp.near)if(e.health.alive){ctx.beginPath();ctx.arc(e.x,e.y,e.r+8,0,7);ctx.stroke()}ctx.restore()});
+
+// ================= RAM: perks =================
+PERKS.ram={
+ minor:[{id:'wcruz',ico:'✂️',name:'Corte cruzado',desc:'El 3.er corte suelta dos hojas pequeñas en diagonal, con menos daño.'},
+        {id:'wrepre',ico:'🌪️',name:'Escudo de represalia',desc:'Si El Huma absorbe la mitad de su resistencia, suelta una ráfaga de viento a tu alrededor.'}],
+ major:[{id:'wfinal',ico:'🗡️',name:'Último juicio',desc:'Al terminar Visión Absoluta, Ram lanza un corte gigante hacia donde atacó por última vez.'},
+        {id:'wfantasma',ico:'👤',name:'Corte fantasma',desc:'El 3.er corte deja una copia de viento que lo repite poco después, con menos daño.'}]};
+PERK_TH.ram={col:'#58dc9a',bg:'#062416',hv:'#0c4429',name:'#caffdc'};
+const WRP={side:0.55,sideDmg:6,sideR:9,sideRange:300,          // Corte cruzado: ángulo · daño · tamaño · alcance
+ absorb:35,burstR:140,burstDmg:18,push:90,                     // Represalia: daño absorbido (de 70) · radio · daño · empuje
+ finDmg:80,finR:48,finSpeed:620,finRange:720,                  // Último juicio
+ delay:0.45,ghostDmg:11};                                      // Corte fantasma: retraso · daño (el original hace 22)
+let wrs={a:null,sh:0,done:false,ult:0,ghosts:[]};
+XH.rst.push(()=>{wrs={a:null,sh:0,done:false,ult:0,ghosts:[]}});
+
+function wrCut(x,y,a,dmg,r,speed,range,big){
+ bullets.push({x:x+Math.cos(a)*(player.r+8),y:y+Math.sin(a)*(player.r+8),vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:range/speed,dmg,r,color:'#43e58a',windCut:true,big,ang:a,hit:new Set()});
+ rings.push({x:x+Math.cos(a)*24,y:y+Math.sin(a)*24,t:0,max:0.22,r0:4,r1:r*2,col:'90,255,165',w:4})}
+function wrSides(x,y,a){if(!perkOn('wcruz'))return;const V=CHARS.ram.wind;
+ for(const s of[-1,1])wrCut(x,y,a+s*WRP.side,WRP.sideDmg,WRP.sideR,V.smallSpeed,WRP.sideRange,false)}
+
+{const f=fireWindCut;fireWindCut=function(big){f(big);
+ const a=bullets[bullets.length-1].ang;wrs.a=a;
+ if(!big)return;wrSides(player.x,player.y,a);
+ if(perkOn('wfantasma'))wrs.ghosts.push({x:player.x,y:player.y,a,t:0,fired:false})}}
+
+XH.upd.push(dt=>{
+ const r=player.wr;if(charId!=='ram'||!r)return;const V=CHARS.ram.wind,s=r.shield;
+ // Represalia: si el escudo llega a 0 con tiempo de sobra, lo rompió el daño (no la duración)
+ if(s.t>wrs.sh+0.5)wrs.done=false;
+ const roto=!s.t&&wrs.sh>dt*1.5,abs=roto?V.shieldHp:s.t>0?V.shieldHp-s.hp:0;
+ wrs.sh=s.t;
+ if(perkOn('wrepre')&&!wrs.done&&abs>=WRP.absorb){wrs.done=true;
+  for(const e of enemies){const dx=e.x-player.x,dy=e.y-player.y;if(!xhAlive(e)||Math.hypot(dx,dy)>WRP.burstR+e.r)continue;
+   xhHit(e,WRP.burstDmg,'#b9ffd9');if(!vdBoss(e))knock(e,dx,dy,WRP.push)}
+  rings.push({x:player.x,y:player.y,t:0,max:0.4,r0:player.r,r1:WRP.burstR,col:'110,255,175',w:12},{x:player.x,y:player.y,t:0,max:0.3,r0:player.r,r1:WRP.burstR*0.7,col:'235,255,245',w:5});
+  burst(player.x,player.y,'#b5ffe0',18);shake=Math.max(shake,8)}
+ // Último juicio
+ if(wrs.ult>0&&!r.ult.t&&perkOn('wfinal')){
+  wrCut(player.x,player.y,wrs.a??player.ang,WRP.finDmg,WRP.finR,WRP.finSpeed,WRP.finRange,true);
+  banner={t:1.2,max:1.2,text:'¡ÚLTIMO JUICIO!',col:'#aaffd0'};shake=Math.max(shake,14);hitStop=Math.max(hitStop,0.07)}
+ wrs.ult=r.ult.t;
+ // Corte fantasma
+ for(let i=wrs.ghosts.length-1;i>=0;i--){const g=wrs.ghosts[i];g.t+=dt;
+  if(!g.fired&&g.t>=WRP.delay){g.fired=true;wrCut(g.x,g.y,g.a,WRP.ghostDmg,V.bigR,V.bigSpeed,V.range,true);wrSides(g.x,g.y,g.a)}
+  if(g.t>WRP.delay+0.25)wrs.ghosts.splice(i,1)}
+});
+XH.und.push(()=>{ // la copia de viento de Ram
+ if(charId!=='ram')return;
+ for(const g of wrs.ghosts){const R=player.r,al=g.fired?Math.max(0,1-(g.t-WRP.delay)/0.25):0.35+0.5*g.t/WRP.delay;
+  ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.a);ctx.globalAlpha=al;ctx.lineCap='round';
+  ctx.fillStyle='rgba(120,255,185,.4)';ctx.strokeStyle='#d8ffe8';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();ctx.stroke();
+  for(let i=0;i<3;i++){const q=g.t*14+i*2.09;ctx.beginPath();ctx.arc(0,0,R+5+i*3,q,q+1.6);ctx.stroke()} // viento que la envuelve
+  ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,R+14,-1.1,-1.1+2.2*Math.min(1,g.t/WRP.delay));ctx.stroke(); // carga del corte
+  ctx.restore()}});
