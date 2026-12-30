@@ -420,7 +420,7 @@ XH.upd.push(dt=>{
  if(perkOn('ojui')&&U.ph==='fire'){const u=CHARS.osario.ult,b=player.sk.beams.find(b=>b.big);
   if(b&&b.t<b.grow+b.hold){
    U.a+=clamp(angTo(U.a,Math.atan2(xhMy()-U.y,xhMx()-U.x)),-OP.turn*dt,OP.turn*dt);
-   b.a=U.a;b.x=U.x+Math.cos(U.a)*u.R*1.05;b.y=U.y+Math.sin(U.a)*u.R*1.05;b.L=rayLen(b.x,b.y,b.a,u.range)}}
+   b.a=U.a;[b.x,b.y]=muzzle(U.x+Math.cos(U.a)*u.R*1.05,U.y+Math.sin(U.a)*u.R*1.05);b.L=rayLen(b.x,b.y,b.a,u.range)}}
 });
 XH.ovr.push(()=>{ // Deuda de hueso: astillas girando sobre el enemigo
  if(charId!=='osario'||!op.debt.size)return;const t=performance.now()/220;ctx.save();ctx.strokeStyle='#f3ecd8';ctx.lineWidth=3;ctx.lineCap='round';

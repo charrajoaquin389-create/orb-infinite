@@ -50,6 +50,9 @@ function wrapLines(txt,maxW){
 // ---- Osario: dos calaveras flotantes atacan; una tercera va en su espalda ----
 const angTo=(a,b)=>{let d=b-a;while(d>Math.PI)d-=6.283185;while(d<-Math.PI)d+=6.283185;return d};
 function rayLen(x,y,a,max){const c=Math.cos(a),s=Math.sin(a);for(let d=10;d<=max;d+=10)if(solidAt(x+c*d,y+s*d))return d-10;return max}
+// Punto de salida de un disparo: el último lugar libre entre el héroe y [x,y] (así no nace dentro de una pared ni detrás de ella)
+function muzzle(x,y){const dx=x-player.x,dy=y-player.y,n=Math.ceil(Math.hypot(dx,dy)/4);let p=[player.x,player.y];
+ for(let i=1;i<=n;i++){const qx=player.x+dx*i/n,qy=player.y+dy*i/n;if(solidAt(qx,qy))break;p=[qx,qy]}return p}
 function skullPos(i,a){ // calavera en cada hombro, flotando; la 3ª (i=2) va al centro, detrás del orbe, asomando hacia adelante
  if(i===2){const k=player.sk.kick[2],bb=Math.sin(performance.now()/1000*2.5)*2,f=player.r+2-k;return[player.x+Math.cos(a)*f-Math.sin(a)*bb,player.y+Math.sin(a)*f+Math.cos(a)*bb]}
  const side=i?1:-1,bob=Math.sin(performance.now()/1000*3+i*2)*3,kick=player.sk.kick[i],px=-Math.sin(a),py=Math.cos(a),dx=Math.cos(a),dy=Math.sin(a);
@@ -72,7 +75,7 @@ function mkBeam(x,y,a,L,w,dmg,tickDmg,tick,g,h,v,big){beamCracks(x,y,a,L,big);re
 function fireVolley(){
  const sk=player.sk,B=CHARS[charId].beam,a=sk.aim;stats.shots+=3;
  for(let i=0;i<3;i++){
-  const[sx,sy]=skullPos(i,a),a0=skullAng(i),ox=sx+Math.cos(a0)*B.sr*0.95,oy=sy+Math.sin(a0)*B.sr*0.95,mx=mouse.x+cam.x,my=mouse.y+cam.y;
+  const[sx,sy]=skullPos(i,a),a0=skullAng(i),[ox,oy]=muzzle(sx+Math.cos(a0)*B.sr*0.95,sy+Math.sin(a0)*B.sr*0.95),mx=mouse.x+cam.x,my=mouse.y+cam.y;
   const ai=Math.hypot(mx-ox,my-oy)<12?a0:Math.atan2(my-oy,mx-ox); // los tres rayos convergen exactamente en el cursor
   sk.beams.push(mkBeam(ox,oy,ai,rayLen(ox,oy,ai,B.range),B.w,B.dmg,0,0,B.grow,B.hold,B.vanish,false));
   sk.kick[i]=10;burst(ox,oy,'#bfe6ff',6);rings.push({x:ox,y:oy,t:0,max:0.25,r0:4,r1:B.sr*2,col:'150,210,255',w:4});
@@ -80,7 +83,7 @@ function fireVolley(){
  shake=Math.max(shake,4);
 }
 function fireGiant(){
- const sk=player.sk,U=sk.ult,u=CHARS[charId].ult,R=u.R,ox=U.x+Math.cos(U.a)*R*1.05,oy=U.y+Math.sin(U.a)*R*1.05;
+ const sk=player.sk,U=sk.ult,u=CHARS[charId].ult,R=u.R,[ox,oy]=muzzle(U.x+Math.cos(U.a)*R*1.05,U.y+Math.sin(U.a)*R*1.05);
  const b=mkBeam(ox,oy,U.a,rayLen(ox,oy,U.a,u.range),u.w,u.dmg,u.tickDmg,u.tick,u.grow,u.hold,u.vanish,true);b.tk=u.tick;sk.beams.push(b);
  stats.shots++;U.kick=1;flashT=0.3;flashLv=-2;zkT=0.32;shake=Math.max(shake,22);
  rings.push({x:ox,y:oy,t:0,max:0.5,r0:10,r1:R*2.2,col:'150,210,255',w:8});burst(ox,oy,'#ffffff',12);burst(ox,oy,'#6fb8ff',14);

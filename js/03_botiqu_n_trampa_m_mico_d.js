@@ -796,7 +796,7 @@ function burst(x,y,color,n){for(let i=0;i<n&&parts.length<120*Q.p;i++){const a=M
  parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:m,max:m,color,s:2+Math.random()*2})}} // 2 por lado del personaje
 function slotPos(i){const a=player.ang,[l,b]=SLOTS[i];return[player.x-Math.sin(a)*l-Math.cos(a)*b,player.y+Math.cos(a)*l-Math.sin(a)*b]}
 const aimFrom=(x,y)=>Math.atan2(mouse.y+cam.y-y,mouse.x+cam.x-x); // dirección desde un punto hacia el cursor
-function fireSpike(i){stats.shots++;sfxIceShot();const c=CHARS[charId].ab,[x,y]=slotPos(i),a=aimFrom(x,y);
+function fireSpike(i){stats.shots++;sfxIceShot();const c=CHARS[charId].ab,[x,y]=muzzle(...slotPos(i)),a=aimFrom(x,y);
  bullets.push({x,y,vx:Math.cos(a)*c.speed,vy:Math.sin(a)*c.speed,life:c.range/c.speed,dmg:c.dmg,r:c.r,color:'#bfe9ff',spike:true,ang:a})}
 // ---- Pasiva de Emilia: compañero de hielo (dispara minipicos a enemigos cercanos con la cadencia de Emilia) ----
 function compInterval(){const A=CHARS[charId].ab,C=CHARS[charId].comp,cycle=A.count*A.genDelay+(A.count-1)*A.launchDelay+A.rechargeDelay;return cycle/A.count/C.as} // misma cadencia que los picos de Emilia
