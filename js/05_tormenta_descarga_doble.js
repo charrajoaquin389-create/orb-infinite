@@ -839,7 +839,7 @@ function drawMzHud(){
 // ---- CABALLERITO: Aguijón (tajos cortos y rápidos), Alma (pasiva), habilidades 1/2 y ALMA SÚBITA ----
 const NAIL_IMG=new Image();NAIL_IMG.src='assets/img_03.png';
 const NAIL_A=Math.atan2(-86,-82),NAIL_PX=76,NAIL_PY=80,NAIL_L=Math.hypot(NAIL_PX,NAIL_PY); // sprite: punta arriba-izquierda, mango abajo-derecha
-const abPos=i=>ctl(i?'b2':'b1'); // botones táctiles de habilidad (sobre el de ulti)
+const abPos=i=>ctl('b'+(i+1)); // botones táctiles de habilidad (sobre el de ulti)
 function cabLock(){const cb=player&&player.cb;return!!(cb&&(cb.heal.ph==='on'||cb.ult.ph!==''))}
 function cabMsg(txt){if(dmgNums.length<55)dmgNums.push({x:player.x,y:player.y-34,n:txt,t:0.9,color:'#cfc4f5'})}
 function cabSoul(n){const cb=player.cb;cb.soul=Math.min(100,cb.soul+n);cb.soulPulse=0.35}

@@ -350,6 +350,7 @@ function update(rdt){
    if(b.windCut&&b.hit.has(e))continue;
    if(b.hs&&b.hs.has(e))continue; // proyectiles perforantes: no golpean dos veces al mismo enemigo
    if(e.pz)continue; // intangible: la bala lo atraviesa
+   if(b.vs&&b.vs.has(e)&&Math.hypot(b.x-e.x,b.y-e.y)<e.r+b.r){if(b.hs){b.hs.add(e);continue}dead=true;break} // ballesta: este enemigo ya recibió una flecha de la ráfaga
     if(b.ex===e)continue; // los fragmentos no vuelven a golpear al enemigo que los generó
    if(Math.hypot(b.x-e.x,b.y-e.y)<e.r+b.r||(e.t.devo&&devSatTouch(e,b))){
     b.ok=1;if(b.windCut){b.hit.add(e);rings.push({x:b.x,y:b.y,t:0,max:0.22,r0:6,r1:b.big?44:26,col:'160,255,200',w:b.big?4:2.5})}

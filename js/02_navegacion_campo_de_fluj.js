@@ -326,7 +326,7 @@ let overT=0,scene='menu',selected='pulse',mode='survival',god=true,AR={x0:0,y0:0
 // ---- Ajustes + controles tactiles (joystick de mover / joystick de apuntar y atacar) ----
 const SET_KEY='orbArena.settings.v1';
 const IS_TOUCH=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return 'ontouchstart' in window}})();
-const LAYR={mv:64,aim:64,ult:36,b1:28,b2:28},LAY_IDS=['mv','aim','ult','b1','b2'],LAY_NAMES={mv:'MOVER',aim:'APUNTAR / ATACAR',ult:'ULTI',b1:'HAB. 1',b2:'HAB. 2'};
+const LAYR={mv:64,aim:64,ult:36,b1:28,b2:28,b3:28},LAY_IDS=['mv','aim','ult','b1','b2','b3'],LAY_NAMES={mv:'MOVER',aim:'APUNTAR / ATACAR',ult:'ULTI',b1:'HAB. 1',b2:'HAB. 2',b3:'HAB. 3'};
 function cleanLay(o){const r={};if(o&&typeof o==='object')for(const k of LAY_IDS){const v=o[k];if(v&&isFinite(v.x)&&isFinite(v.y)&&isFinite(v.s))r[k]={x:+v.x,y:+v.y,s:Math.max(0.5,Math.min(2,+v.s))}}return r}
 // los controles que se movieron a mano en la mitad derecha siguen pegados al borde si cambia el ancho
 function fitLay(l,w){for(const k in l)if(l[k].x>w/2)l[k].x+=W-w;return l}
@@ -342,11 +342,11 @@ function applyTS(){TSK=(TS_LV[cfg.ts]||TS_LV.normal).k;ST_R=Math.round(64*TSK);K
 const mvLeft=()=>!cfg.lefty; // el stick de mover va a la izquierda salvo en modo zurdo
 function ctlDef(id){const sr=Math.round(64*TSK),ur=Math.round(36*TSK),br=Math.round(28*TSK),ux=mvLeft()?W-(ur+20):ur+20,uy=H-(135+sr+ur+1);
  if(id==='mv')return{x:mvLeft()?165:W-165,y:H-135};if(id==='aim')return{x:mvLeft()?W-165:165,y:H-135};if(id==='ult')return{x:ux,y:uy};
- const b1=uy-(ur+br+14);return{x:ux,y:id==='b1'?b1:b1-(2*br+10)}}
+ const b1=uy-(ur+br+14);return{x:ux,y:b1-(id==='b1'?0:id==='b2'?2*br+10:4*br+20)}}
 function ctl(id){const o=cfg.lay&&cfg.lay[id],d=ctlDef(id),sc=o?o.s:1;return{x:o?o.x:d.x,y:o?o.y:d.y,s:sc,r:Math.round(LAYR[id]*TSK*sc)}}
 const stickHome=isMove=>{const c=ctl(isMove?'mv':'aim');return{x:c.x,y:c.y}},stickR=isMove=>ctl(isMove?'mv':'aim').r;
 const ultPos=()=>ctl('ult'); // junto al stick de apuntar
-const tj={sx:1,sy:0,rx:0,ry:0,lock:null,mid:-1,mx:0,my:0,mbx:0,mby:0,mkx:0,mky:0,aid:-1,dx:1,dy:0,am:0,abx:0,aby:0,akx:0,aky:0,fire:false,uid:-1,ultT:0,ultOn:false,pid:-1,b1:0,b2:0,o1:false,o2:false,cid:-1}; // cid: dedo que mantiene el botón de habilidad 2 de Choso (cargar al mantener)
+const tj={sx:1,sy:0,rx:0,ry:0,lock:null,mid:-1,mx:0,my:0,mbx:0,mby:0,mkx:0,mky:0,aid:-1,dx:1,dy:0,am:0,abx:0,aby:0,akx:0,aky:0,fire:false,uid:-1,ultT:0,ultOn:false,pid:-1,b1:0,b2:0,b3:0,o1:false,o2:false,o3:false,cid:-1}; // cid: dedo que mantiene el botón de habilidad 2 de Choso (cargar al mantener)
 function tjReset(){tj.mid=-1;tj.mx=tj.my=0;tj.aid=-1;tj.am=0;tj.uid=-1;tj.cid=-1;tj.lock=null}
 function tPt(t){const b=cv.getBoundingClientRect();return[(t.clientX-b.left)*W/b.width,(t.clientY-b.top)*H/b.height]}
 function stickMove(bx,by,x,y,R){const dx=x-bx,dy=y-by,d=Math.hypot(dx,dy)||1,m=Math.min(1,d/R);return{nx:dx/d,ny:dy/d,m,kx:bx+dx/d*Math.min(d,R),ky:by+dy/d*Math.min(d,R)}}
@@ -415,7 +415,7 @@ function abAutoAim(){ // botón de habilidad tocado SIN estar apuntando: la habi
 function touchTick(dt){ // el stick de apuntar mueve el 'cursor' alrededor del jugador y dispara al empujarlo
  if(scene!=='play')return;
  if(tj.ultT>0){tj.ultT-=dt;keys.Space=true;tj.ultOn=true}else if(tj.ultOn){keys.Space=false;tj.ultOn=false}
- for(const n of[1,2]){if(tj['b'+n]>0){tj['b'+n]-=dt;keys['Digit'+n]=true;tj['o'+n]=true}else if(tj['o'+n]){keys['Digit'+n]=false;tj['o'+n]=false}} // botones táctiles de habilidad 1 y 2
+ for(const n of[1,2,3]){if(tj['b'+n]>0){tj['b'+n]-=dt;keys['Digit'+n]=true;tj['o'+n]=true}else if(tj['o'+n]){keys['Digit'+n]=false;tj['o'+n]=false}} // botones táctiles de habilidad 1 y 2
  if(!cfg.touch)return;
  if(tj.aid<0&&!paused&&!over&&player.health.alive&&(tj.b1>0||tj.b2>0||tj.ultT>0||tj.o1||tj.o2||tj.ultOn||tj.cid>=0))abAutoAim();
  if(tj.aid>=0&&!paused&&!over){
@@ -487,7 +487,7 @@ function layDown(){
  if(inR(LB.done)){layEdit=false;saveCfg();return}
  if(inR(LB.reset)){cfg.lay={};saveCfg();return}
  if(inR(LB.minus)||inR(LB.plus)){const c=ctl(lay.sel),sc=clamp(Math.round((c.s+(inR(LB.plus)?0.1:-0.1))*10)/10,0.5,2);laySet(lay.sel,c.x,c.y,sc);saveCfg();return}
- for(const id of['b2','b1','ult','aim','mv']){const c=ctl(id);if(Math.hypot(mouse.x-c.x,mouse.y-c.y)<c.r+8){lay.sel=id;lay.drag=id;lay.ox=c.x-mouse.x;lay.oy=c.y-mouse.y;return}}
+ for(const id of['b3','b2','b1','ult','aim','mv']){const c=ctl(id);if(Math.hypot(mouse.x-c.x,mouse.y-c.y)<c.r+8){lay.sel=id;lay.drag=id;lay.ox=c.x-mouse.x;lay.oy=c.y-mouse.y;return}}
 }
 function layMove(){if(!lay.drag)return;const c=ctl(lay.drag);laySet(lay.drag,mouse.x+lay.ox,mouse.y+lay.oy,c.s)}
 function layUp(){if(lay.drag){lay.drag=null;saveCfg()}}

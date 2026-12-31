@@ -55,7 +55,7 @@ tjReset=function(){bsTjReset();bs.fire=null;bs.aim=null;bs.ut=0};
 touchTick=function(dt){
  if(scene!=='play')return;
  if(tj.ultT>0){tj.ultT-=dt;keys.Space=true;tj.ultOn=true}else if(tj.ultOn){keys.Space=false;tj.ultOn=false}
- for(const n of[1,2]){if(tj['b'+n]>0){tj['b'+n]-=dt;keys['Digit'+n]=true;tj['o'+n]=true}else if(tj['o'+n]){keys['Digit'+n]=false;tj['o'+n]=false}}
+ for(const n of[1,2,3]){if(tj['b'+n]>0){tj['b'+n]-=dt;keys['Digit'+n]=true;tj['o'+n]=true}else if(tj['o'+n]){keys['Digit'+n]=false;tj['o'+n]=false}}
  if(!cfg.touch||paused||over||!player.health.alive){if(bs.fire){bs.fire=null;mouse.down=false}return}
  const ulting=bsUltOn();
  if(bs.ut>0){bs.ut-=dt;if(bs.aim)bsCursor(bs.aim)}
@@ -71,7 +71,7 @@ touchTick=function(dt){
 };
 // ---- posiciones por defecto (como en la captura): mover abajo a la izquierda; atacar, ulti y habilidades en abanico ----
 LAYR.ult=42;
-ctlDef=function(id){const L=mvLeft(),p={mv:[165,150],aim:[W-155,160],ult:[W-300,105],b1:[W-188,48],b2:[W-335,205]}[id];
+ctlDef=function(id){const L=mvLeft(),p={mv:[165,150],aim:[W-155,160],ult:[W-300,105],b1:[W-188,48],b2:[W-335,205],b3:[W-470,175]}[id];
  let x=p[0];if(!L)x=W-x;return{x,y:H-p[1]}};
 // ---- dibujo ----
 function bsCircle(x,y,r,fill,line,lw){ctx.beginPath();ctx.arc(x,y,r,0,7);if(fill){ctx.fillStyle=fill;ctx.fill()}if(line){ctx.strokeStyle=line;ctx.lineWidth=lw;ctx.stroke()}}

@@ -370,7 +370,15 @@ function drawRamTouch(){
 
 // ---- STEVE: espada de diamante / arco (tecla 1 cambia de arma) y WARDEN (ulti: aliado que protege y pelea hasta que lo derrotan) ----
 // Reutiliza de Vendetta: swing(), angDiff(), sweepHit(), decal('slash'), SWK y el mismo esquema windup -> golpe -> recovery. Los efectos van en celeste.
-const SV_PAL={edge:'#1b8fb0',mid:'#58e6f2',line:'rgba(225,255,255,.9)',out:'#06323f',glow:'90,225,255',hd:'#4a2f17',gd:'#7a5530'};
+const SV_PALS=[ // madera · piedra · hierro · diamante. tr = colores de la estela (borde, medio, claro, punta)
+ {edge:'#6e4a22',mid:'#bd8c4f',line:'rgba(255,230,190,.55)',out:'#2e1b08',glow:'200,150,90',hit:'#e0b074',tr:['150,100,50','185,135,75','220,175,115','250,225,185']},
+ {edge:'#55595f',mid:'#a7acb4',line:'rgba(235,238,242,.6)',out:'#212328',glow:'175,180,190',hit:'#c3c8cf',tr:['100,105,115','140,146,156','185,190,200','232,235,240']},
+ {edge:'#98a3b0',mid:'#f1f5f8',line:'rgba(255,255,255,.95)',out:'#333c48',glow:'225,238,250',hit:'#eef4fa',tr:['130,150,175','170,188,208','210,225,240','250,253,255']},
+ {edge:'#1b8fb0',mid:'#58e6f2',line:'rgba(225,255,255,.9)',out:'#06323f',glow:'90,225,255',hit:'#8fe9ff',tr:['40,170,230','60,190,240','110,220,255','215,248,255']}];
+for(const p of SV_PALS){p.hd='#4a2f17';p.gd='#7a5530'}
+// nivel actual de cada arma y EXP (se crea solo; reset() borra player.sv y todo vuelve a madera)
+const svEvo=()=>player.sv.evo||(player.sv.evo={xp:0,sw:0,bw:0,p3:false,rdy:false,orbs:[]});
+const svPal=()=>SV_PALS[svEvo().sw],svSwordT=()=>CHARS.steve.evo.sword[svEvo().sw],svBowT=()=>CHARS.steve.evo.bow[svEvo().bw];
 function svCharge(n){const s=player.sv;if(!s||s.g||!n)return;const u=CHARS[charId].ult;s.ult.charge=Math.min(u.max,s.ult.charge+n)} // la ulti no se carga mientras el Warden esté vivo
 function svSwap(){ // tecla 1: espada <-> arco
  const s=player.sv;if(s.tr){s.tr.done=true;s.tr=null}
@@ -378,12 +386,15 @@ function svSwap(){ // tecla 1: espada <-> arco
  rings.push({x:player.x,y:player.y,t:0,max:0.3,r0:player.r,r1:player.r+32,col:'120,225,255',w:4});burst(player.x,player.y,'#8fe9ff',6);
 }
 function svShoot(){
- const s=player.sv,B=CHARS[charId].bow,a=player.ang;stats.shots++;
- bullets.push({x:player.x+Math.cos(a)*(player.r+14),y:player.y+Math.sin(a)*(player.r+14),vx:Math.cos(a)*B.speed,vy:Math.sin(a)*B.speed,life:B.range/B.speed,dmg:B.dmg,r:B.r,color:'#8fe9ff',arrow:true,ang:a});
+ const s=player.sv,C=CHARS[charId].bow,B=svBowT(),a=player.ang,vol={h:0},vs=B.shots>1?new Set():null;stats.shots++;
+ for(let i=0;i<B.shots;i++){const d=a+(i-(B.shots-1)/2)*B.spread; // vs: como en Minecraft, un mismo enemigo recibe solo 1 flecha por ráfaga
+  bullets.push({x:player.x+Math.cos(d)*(player.r+14),y:player.y+Math.sin(d)*(player.r+14),vx:Math.cos(d)*B.speed,vy:Math.sin(d)*B.speed,life:C.range/B.speed,dmg:B.dmg,r:C.r,color:'#8fe9ff',arrow:true,ang:d,
+   vol,vs,hs:B.pierce?new Set():undefined,pc:B.pierce,ult:B.ult,tier:svEvo().bw});
+ }
  s.bw.kick=1;burst(player.x+Math.cos(a)*(player.r+16),player.y+Math.sin(a)*(player.r+16),'#bff3ff',2);
 }
 function svArrowHit(b,e){ // se llama desde el bucle de balas del jugador cuando una flecha daña a un enemigo
- svCharge(CHARS[charId].bow.ult);achSvTag(e,'bow');
+ svCharge(b.ult);achSvTag(e,'bow');if(b.vs)b.vs.add(e);
  rings.push({x:b.x,y:b.y,t:0,max:0.2,r0:4,r1:e.r*0.7+10,col:'120,225,255',w:3});
 }
 const SV_POT={dmg:{n:'FUERZA',col:'#e0453a',lt:'#ffb0a8'},spd:{n:'VELOCIDAD',col:'#5fd0ff',lt:'#d2f3ff'},heal:{n:'CURACIÓN',col:'#ff5d8f',lt:'#ffc7da'}};
@@ -426,20 +437,20 @@ function svPotChip(){
  ctx.restore();ctx.textBaseline='alphabetic';
 }
 function updateSteve(dt){
- const s=player.sv;if(!s)return;const C=CHARS[charId],S=C.sword,B=C.bow,U=C.ult,h=S.arc/2;
+ const s=player.sv;if(!s)return;const C=CHARS[charId],S=C.sword,U=C.ult,h=S.arc/2;
  {const k=!!keys.Digit1,e1=k&&!s.p1;s.p1=k;if(e1)svSwap()}svPotion(dt);const ad=dt*(s.pt.k==='spd'&&s.pt.t>0?C.pot.spd:1)*upAtkSpeed(); // tecla 1 (flanco de subida; el botón táctil la mantiene 0.22 s)
  for(let i=s.trails.length-1;i>=0;i--){const tr=s.trails[i];if(tr.done&&(tr.f+=dt)>=tr.max)s.trails.splice(i,1)}
  if(s.swT>0)s.swT-=dt;if(s.bw.cd>0)s.bw.cd-=ad;if(s.bw.kick>0)s.bw.kick=Math.max(0,s.bw.kick-dt*7);
  if(!s.g&&s.ult.charge>=U.max&&(keys.Space||keys.KeyQ||keys.ShiftLeft||keys.ShiftRight)){s.ult.charge=0;svSpawnGuard()} // ulti: barra llena + Espacio / Q / Shift
  if(s.g)svGuardUpdate(dt);
- if(s.wp==='bow'){if(mouse.down&&s.bw.cd<=0&&s.swT<=0){svShoot();s.bw.cd=1/B.rate}return}
+ if(s.wp==='bow'){if(mouse.down&&s.bw.cd<=0&&s.swT<=0){svShoot();s.bw.cd=1/svBowT().rate}return}
  // espada: wind-up -> tajo rápido -> recovery (igual que Vendetta)
  if(s.st==='idle'){if(mouse.down&&s.swT<=0){s.st='windup';s.t=0}}
  else if(s.st==='windup'){s.t+=ad;if(s.t>=S.windup){stats.shots++;s.st='strike';s.t=0;s.center=player.ang;s.hit.clear();s.trails.push(s.tr={ctr:s.center,a0:s.rest*(h+0.5),a1:s.rest*(h+0.5),R:player.r+S.len,f:0,max:0.4,done:false,sm:true,hot:0.5})}}
  else if(s.st==='strike'){
   s.t+=ad;const p=Math.min(1,s.t/S.strike),a0=s.rest*(h+0.5),pos=a0-s.rest*(S.arc+0.75)*swing(p);s.tr.a1=pos;
-  const n=sweepHit(s,s.center,h,S.len,a0,pos,S.dmg,'#8fe9ff');if(n)svCharge(S.ult*n);
-  if(p>=1){if(s.hit.size)stats.hits++;{const dd=decal('slash',player.x,player.y,s.tr.R,1.6);dd.R=s.tr.R;dd.sa=s.center+s.tr.a0;dd.sb=s.center+s.tr.a1;dd.cyan=true}s.st='recovery';s.t=0;s.rest=-s.rest;s.tr.done=true}
+  const n=sweepHit(s,s.center,h,S.len,a0,pos,svSwordT().dmg,svPal().hit);if(n)svCharge(S.ult*n);
+  if(p>=1){if(s.hit.size)stats.hits++;{const dd=decal('slash',player.x,player.y,s.tr.R,1.6);dd.R=s.tr.R;dd.sa=s.center+s.tr.a0;dd.sb=s.center+s.tr.a1;dd.cyan=svEvo().sw===3}s.st='recovery';s.t=0;s.rest=-s.rest;s.tr.done=true}
  }else if(s.st==='recovery'){s.t+=ad;s.center+=angDiff(player.ang-s.center)*Math.min(1,dt*10);if(s.t>=S.recovery)s.st='idle'}
 }
 // ---- Warden: aliado propio (el juego no tenía aliados). Vive en player.sv.g y se engancha en: IA enemiga cuerpo a cuerpo (svDecoy), balas enemigas (svGuardBullet) y contacto (svGuardHurt) ----
@@ -534,20 +545,20 @@ function drawSvTrail(tr,px,py){ // misma estela suave que drawSoftTrail, en cele
  const span=tr.a1-tr.a0;if(Math.abs(span)<0.03)return;
  const hot=tr.hot||0,fade=1-(tr.done?tr.f/tr.max:0),R=tr.R*1.02,r0=player.r*0.9,A0=tr.ctr+tr.a0,N=Math.max(12,Math.ceil(Math.abs(span)*26)),k=0.85+0.35*hot;
  const gr=ctx.createRadialGradient(px,py,r0,px,py,R);
- gr.addColorStop(0,'rgba(40,170,230,0)');gr.addColorStop(0.3,'rgba(60,190,240,.16)');gr.addColorStop(0.7,'rgba(110,220,255,.42)');gr.addColorStop(1,'rgba(215,248,255,.85)');
+ const T=svPal().tr;gr.addColorStop(0,'rgba('+T[0]+',0)');gr.addColorStop(0.3,'rgba('+T[1]+',.16)');gr.addColorStop(0.7,'rgba('+T[2]+',.42)');gr.addColorStop(1,'rgba('+T[3]+',.85)');
  ctx.save();ctx.fillStyle=gr;
  for(let j=0;j<N;j++){
   const u=(j+1)/N,sa=A0+span*j/N,sb=A0+span*(j+1)/N,lo=Math.min(sa,sb),hi=Math.max(sa,sb)+0.012;
   ctx.globalAlpha=Math.min(1,fade*k*Math.pow(u,1.7));
   ctx.beginPath();ctx.arc(px,py,R,lo,hi);ctx.arc(px,py,r0,hi,lo,true);ctx.closePath();ctx.fill()}
  const la=A0+span,c=Math.cos(la),s=Math.sin(la),lg=ctx.createLinearGradient(px+c*r0,py+s*r0,px+c*R,py+s*R);
- lg.addColorStop(0,'rgba(70,190,255,0)');lg.addColorStop(1,'rgba(235,252,255,1)');
+ lg.addColorStop(0,'rgba('+T[1]+',0)');lg.addColorStop(1,'rgba('+T[3]+',1)');
  ctx.globalCompositeOperation='lighter';ctx.strokeStyle=lg;ctx.lineCap='round';
  for(const[w,m]of[[10,0.3],[3,1]]){ctx.globalAlpha=Math.min(1,fade*(0.6+0.4*hot)*m);ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(px+c*r0,py+s*r0);ctx.lineTo(px+c*R,py+s*R);ctx.stroke()}
  ctx.restore();
 }
 function drawDiamondSword(R,gl){ // espada de diamante: hoja celeste con borde azul oscuro, guarda y empuñadura; apunta hacia +x desde la mano
- const P=SV_PAL;gl=gl||1;const bx=22,aura=Math.min(1,0.45+0.14*gl);
+ const P=svPal();gl=gl||1;const bx=22,aura=Math.min(1,0.45+0.14*gl);
  ctx.fillStyle=P.hd;ctx.fillRect(2,-2.4,15,4.8);ctx.strokeStyle=P.out;ctx.lineWidth=1;ctx.strokeRect(2,-2.4,15,4.8); // empuñadura
  ctx.fillStyle=P.gd;ctx.beginPath();ctx.arc(2,0,3.2,0,7);ctx.fill();ctx.stroke(); // pomo
  ctx.fillStyle=P.gd;ctx.beginPath();ctx.roundRect(15,-11,6,22,2);ctx.fill();ctx.lineWidth=1.2;ctx.strokeStyle=P.out;ctx.stroke(); // guarda
@@ -558,7 +569,7 @@ function drawDiamondSword(R,gl){ // espada de diamante: hoja celeste con borde a
  ctx.strokeStyle=P.line;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(bx+4,0);ctx.lineTo(R-17,0);ctx.stroke(); // filo central
  ctx.fillStyle='rgba(255,255,255,.8)';{const n=4,st=Math.max(4,(R-bx-30)/(n-1));for(let i=0;i<n;i++)ctx.fillRect(bx+8+i*st,-4+(i%2)*5,3,3)} // destellos tipo pixel
  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
- for(const[w,al,c]of[[9,0.14,P.glow],[3.5,0.35,P.glow],[1.8,0.8,'235,255,255']]){ctx.strokeStyle='rgba('+c+','+Math.min(1,al*(0.5+0.4*gl))+')';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(bx+3,0);ctx.lineTo(R-10,0);ctx.stroke()}
+ for(const[w,al,c]of[[9,0.14,P.glow],[3.5,0.35,P.glow],[1.8,0.8,P.tr[3]]]){ctx.strokeStyle='rgba('+c+','+Math.min(1,al*(0.5+0.4*gl))+')';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(bx+3,0);ctx.lineTo(R-10,0);ctx.stroke()}
  ctx.restore();
 }
 function drawSvSword(){
@@ -572,36 +583,50 @@ function drawSvSword(){
  ctx.save();ctx.translate(px,py);ctx.rotate(ang);ctx.translate(player.r,0);{const K=SWK*c.size;ctx.scale(K,K);drawDiamondSword(c.len/K,gl)}ctx.restore();
  if(s.st==='strike'){ // destello celeste que recorre el arco en el instante del golpe
   const R=player.r+c.len,tl=0.5;ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
-  for(const[w,al,cc]of[[20,0.28,'30,160,230'],[8,0.7,'100,215,255'],[2.5,1,'235,252,255']]){
+  const T=svPal().tr;for(const[w,al,cc]of[[20,0.28,T[0]],[8,0.7,T[2]],[2.5,1,T[3]]]){
    const g=ctx.createLinearGradient(px+Math.cos(ang)*R,py+Math.sin(ang)*R,px+Math.cos(ang+k*tl)*R,py+Math.sin(ang+k*tl)*R);
    g.addColorStop(0,'rgba('+cc+','+al+')');g.addColorStop(1,'rgba('+cc+',0)');ctx.strokeStyle=g;ctx.lineWidth=w;
    ctx.beginPath();ctx.arc(px,py,R,Math.min(ang,ang+k*tl),Math.max(ang,ang+k*tl));ctx.stroke()}
   ctx.restore()}
 }
-function drawSvBow(){
- const s=player.sv,B=CHARS[charId].bow,per=1/B.rate,kick=s.bw.kick;
- const pull=s.bw.cd>0?1-Math.min(1,s.bw.cd/per):(mouse.down?1:0.45),lim=26,pb=-2-pull*11*(1-0.5*kick);
+const SV_TIP=['#9aa0a8','#c58bff','#dfe8f0','#c58bff']; // punta de flecha por nivel (violeta = encantada)
+function drawSvBow(){ // 0 arco · 1 arco rápido (encantado) · 2 ballesta · 3 ballesta perforante (encantada)
+ const s=player.sv,tier=svEvo().bw,B=svBowT(),per=1/B.rate,kick=s.bw.kick,ench=tier===1||tier===3,t=performance.now()/1000;
+ const pull=s.bw.cd>0?1-Math.min(1,s.bw.cd/per):(mouse.down?1:0.45),tip=SV_TIP[tier];
+ const hand=x=>{ctx.fillStyle='#14a893';ctx.beginPath();ctx.arc(x,0,5.5,0,7);ctx.fill();ctx.strokeStyle='#06322c';ctx.lineWidth=2;ctx.stroke()};
+ const arrow=(x0,x1)=>{ctx.strokeStyle='#6b4423';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0,0);ctx.lineTo(x1,0);ctx.stroke();
+  ctx.fillStyle=tip;ctx.beginPath();ctx.moveTo(x1+9,0);ctx.lineTo(x1-1,-4);ctx.lineTo(x1-1,4);ctx.closePath();ctx.fill();ctx.strokeStyle='#06323f';ctx.lineWidth=1;ctx.stroke()};
+ const glint=path=>{if(!ench)return;ctx.save();ctx.shadowColor='rgba(185,110,255,.9)';ctx.shadowBlur=12;ctx.strokeStyle='rgba(190,125,255,'+(0.4+0.25*Math.sin(t*5))+')';ctx.lineWidth=7;path();ctx.stroke();ctx.restore()};
  ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.ang);ctx.translate(player.r+3-3*kick,0);ctx.lineCap='round';
- const limb=()=>{ctx.beginPath();ctx.moveTo(-2,-lim);ctx.quadraticCurveTo(15,0,-2,lim)};
- ctx.save();ctx.shadowColor='rgba(90,225,255,.8)';ctx.shadowBlur=10;ctx.strokeStyle='rgba(100,225,255,.55)';ctx.lineWidth=6;limb();ctx.stroke();ctx.restore(); // aura celeste
- ctx.strokeStyle='#3b2412';ctx.lineWidth=4;limb();ctx.stroke();ctx.strokeStyle='#8a5a2e';ctx.lineWidth=1.6;limb();ctx.stroke(); // madera
- ctx.strokeStyle='rgba(235,252,255,.9)';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-2,-lim);ctx.lineTo(pb,0);ctx.lineTo(-2,lim);ctx.stroke(); // cuerda
- if(pull>0.3){ // flecha apoyada en la cuerda
-  ctx.strokeStyle='#6b4423';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pb,0);ctx.lineTo(24,0);ctx.stroke();
-  ctx.fillStyle='#8fe9ff';ctx.beginPath();ctx.moveTo(33,0);ctx.lineTo(23,-4);ctx.lineTo(23,4);ctx.closePath();ctx.fill();ctx.strokeStyle='#06323f';ctx.lineWidth=1;ctx.stroke();
-  ctx.fillStyle='#2b8aa8';ctx.beginPath();ctx.moveTo(pb,0);ctx.lineTo(pb-4,-3.5);ctx.lineTo(pb+3,-3.5);ctx.lineTo(pb+5,0);ctx.lineTo(pb+3,3.5);ctx.lineTo(pb-4,3.5);ctx.closePath();ctx.fill()}
- if(kick>0.2){ctx.globalAlpha=kick;ctx.strokeStyle='rgba(180,240,255,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(26,0,6+8*(1-kick),0,7);ctx.stroke();ctx.globalAlpha=1}
- ctx.fillStyle='#14a893';ctx.beginPath();ctx.arc(6,0,5.5,0,7);ctx.fill();ctx.strokeStyle='#06322c';ctx.lineWidth=2;ctx.stroke(); // mano
+ if(tier<2){
+  const lim=26,pb=-2-pull*11*(1-0.5*kick);
+  const limb=()=>{ctx.beginPath();ctx.moveTo(-2,-lim);ctx.quadraticCurveTo(15,0,-2,lim)};
+  glint(limb);
+  ctx.strokeStyle='#3b2412';ctx.lineWidth=4;limb();ctx.stroke();ctx.strokeStyle='#8a5a2e';ctx.lineWidth=1.6;limb();ctx.stroke(); // madera
+  ctx.strokeStyle='rgba(235,252,255,.9)';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-2,-lim);ctx.lineTo(pb,0);ctx.lineTo(-2,lim);ctx.stroke(); // cuerda
+  if(pull>0.3)arrow(pb,24);
+  hand(6);
+ }else{
+  const sx=-2-pull*9;
+  const limb=()=>{ctx.beginPath();ctx.moveTo(13,-23);ctx.quadraticCurveTo(30,0,13,23)};
+  ctx.fillStyle='#6b4423';ctx.strokeStyle='#2e1b08';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(-6,-4.5,32,9,3);ctx.fill();ctx.stroke(); // culata
+  glint(limb);
+  ctx.strokeStyle='#333c48';ctx.lineWidth=6;limb();ctx.stroke();ctx.strokeStyle='#c4ccd6';ctx.lineWidth=2.5;limb();ctx.stroke(); // arco de hierro
+  ctx.strokeStyle='rgba(235,252,255,.9)';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(13,-23);ctx.lineTo(sx,0);ctx.lineTo(13,23);ctx.stroke();
+  if(pull>0.6)for(let i=-1;i<=1;i++){ctx.save();ctx.translate(sx,0);ctx.rotate(i*B.spread);arrow(0,29);ctx.restore()} // 3 flechas cargadas
+  hand(2);
+ }
+ if(kick>0.2){ctx.globalAlpha=kick;ctx.strokeStyle='rgba(180,240,255,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(28,0,6+8*(1-kick),0,7);ctx.stroke();ctx.globalAlpha=1}
  ctx.restore();
 }
 function drawSteve(){if(player.sv.wp==='sword')drawSvSword();else drawSvBow();drawSvPot()}
 function drawArrow(b){ // flecha en vuelo: astil de madera, plumas y punta de diamante celeste, con estela
  const c=Math.cos(b.ang),sn=Math.sin(b.ang);
- ctx.save();ctx.lineCap='round';ctx.strokeStyle='rgba(120,225,255,.35)';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(b.x-c*44,b.y-sn*44);ctx.lineTo(b.x-c*14,b.y-sn*14);ctx.stroke();
+ ctx.save();ctx.lineCap='round';ctx.strokeStyle=b.tier===3?'rgba(190,125,255,.55)':b.tier===1?'rgba(190,125,255,.3)':'rgba(215,230,240,.28)';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(b.x-c*44,b.y-sn*44);ctx.lineTo(b.x-c*14,b.y-sn*14);ctx.stroke();
  ctx.translate(b.x,b.y);ctx.rotate(b.ang);
  ctx.strokeStyle='#5a3a1c';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(3,0);ctx.stroke();
  ctx.fillStyle='#2b8aa8';ctx.beginPath();ctx.moveTo(-21,0);ctx.lineTo(-26,-4);ctx.lineTo(-17,-4);ctx.lineTo(-14,0);ctx.lineTo(-17,4);ctx.lineTo(-26,4);ctx.closePath();ctx.fill();
- ctx.fillStyle='#8fe9ff';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(2,-4.5);ctx.lineTo(2,4.5);ctx.closePath();ctx.fill();ctx.strokeStyle='#06323f';ctx.lineWidth=1;ctx.stroke();
+ ctx.fillStyle=SV_TIP[b.tier||0];ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(2,-4.5);ctx.lineTo(2,4.5);ctx.closePath();ctx.fill();ctx.strokeStyle='#06323f';ctx.lineWidth=1;ctx.stroke();
  ctx.restore();
 }
 function drawSvUnder(){ // el Warden se dibuja bajo el jugador y sobre los enemigos
@@ -634,12 +659,12 @@ function svChip(){ // indicador del arma actual (teclado); en táctil lo hace el
  ctx.strokeStyle='#3fe0d0';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x,y,150,26,8);ctx.stroke();
  ctx.fillStyle='#3fe0d0';ctx.beginPath();ctx.roundRect(x+4,y+4,18,18,5);ctx.fill();
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#03201c';ctx.font='bold 12px system-ui';ctx.fillText('1',x+13,y+14);
- ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText(sw?'Espada':'Arco',x+28,y+14);
+ ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText(sw?'Esp. '+svSwordT().n.toLowerCase():svBowT().n,x+28,y+14);
  ctx.textAlign='right';ctx.fillStyle='#8fe9ff';ctx.font='11px system-ui';ctx.fillText('→ '+(sw?'Arco':'Espada'),x+144,y+14);
  ctx.restore();ctx.textBaseline='alphabetic';
 }
 function drawSvHud(){
- const s=player.sv,u=CHARS[charId].ult,g=s.g;svChip();svPotChip();
+ const s=player.sv,u=CHARS[charId].ult,g=s.g;svChip();svPotChip();svEvoChip();
  if(!g){drawChargeBar(u,s.ult.charge);return}
  const f=Math.max(0,g.health.hp/g.health.max);
  drawUltBar(u.name,u.theme,true,(bx,by,bw,bh)=>{ctx.fillStyle='#2a3142';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#1f8fa8';ctx.fillRect(bx,by,bw*f,bh)},'ACTIVO · '+Math.ceil(g.health.hp)+' / '+g.health.max,'#fff');

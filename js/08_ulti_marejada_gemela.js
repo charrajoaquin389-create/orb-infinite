@@ -886,8 +886,8 @@ function info(k){ // textos de la ficha: frases cortas, sin números, para que h
  if(k==='reaper')return[V('media','Sus escopetas llegan poco lejos: acércate para pegar fuerte.'),S('Escopetas','Dos escopetas disparan una después de otra. Mientras más cerca estés, más pegan.'),NP,
   S('[1] Forma Espectral  ·  [2] Paso de Sombra','[1] Te vuelves como un fantasma un ratito: nada te hace daño y atraviesas las paredes, pero no puedes disparar. [2] Mantén apretado para marcar un lugar con el mouse y suelta: ¡Reaper aparece allí!'),
   UL(c.ult.name,'Se llena al acertar disparos. Reaper gira y dispara con las dos escopetas hacia todos lados. Las paredes paran los disparos.')];
- if(k==='steve')return[V('mucha','Aguanta bien pegado a los enemigos.'),S('Espada de diamante','Cortas con tu espada delante de ti y llegas bastante lejos.'),NP,
-  S('[1] Espada ⇄ Arco  ·  [2] Poción','[1] Cambias entre espada y arco. [2] Bebes una poción sorpresa: te da fuerza, te hace correr más o te cura. Después hay que esperar.'),
+ if(k==='steve')return[V('mucha','Aguanta bien pegado a los enemigos.'),S('Espada y arco que evolucionan','Empiezas con espada de madera y arco simple. Cada enemigo que cae te da EXP para mejorarlos.'),NP,
+  S('[1] Cambiar  ·  [2] Poción  ·  [3] Mejorar','[1] Cambias entre espada y arco. [2] Poción sorpresa: fuerza, velocidad o curación. [3] Mejora el arma que tienes en la mano: espada de madera → piedra → hierro → diamante, o arco → arco rápido → ballesta de 3 flechas → ballesta perforante.'),
   UL(c.ult.name,'Se llena al golpear y al acertar flechas. Aparece un Warden que te sigue, te protege y pelea por ti a puñetazos. Se queda hasta que lo derroten.')];
  return[V('mucha','Aguanta bien pegado a los enemigos.'),S('Ora Ora','Das puñetazos rapidísimos. Cada cuatro golpes sale uno más fuerte que empuja.'),
   S(c.pas.name,'Si un enemigo te va a pegar de cerca, Star Platinum lo para, lo golpea y lo manda lejos. Después hay que esperar un poquito.'),SK,
