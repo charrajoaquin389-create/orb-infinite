@@ -17,7 +17,7 @@ const SB_LOOK={
 const SB={dmg:14,again:0.3,      // daño a toda velocidad · s antes de volver a cortar al mismo enemigo (tope: unos 46 de daño por segundo por enemigo)
  vMin:240,vMax:640,             // velocidad desde la que corta · velocidad con la que hace el daño completo
  range:420,                     // hasta dónde llega desde el personaje
- gain:7,speed:900,turn:10,      // tirón hacia la mira · velocidad máxima · cuán rápido obedece (menos = más inercia)
+ gain:7,speed:900,turn:12,      // tirón hacia la mira · velocidad máxima · cuán rápido obedece (menos = más inercia)
  back:1000,r:8};                // velocidad de regreso · grosor de la flecha
 
 const sbInit=()=>({ult:{charge:0},a:null,hit:new Map(),t:0}); // a = la flecha (se crea en el primer cuadro)
