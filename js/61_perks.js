@@ -1,5 +1,5 @@
 // ================= PERKS (estilo Overwatch), solo en Supervivencia normal: en cada partida elegís un perk menor y después uno mayor =================
-// Héroes con perks: Emilia, Vendetta, Itadori, Mago eléctrico, Osario, Megaknight, Ramattra, Jotaro, Orion, Ram y Choso. También están acá la habilidad [2] de Vendetta (Torbellino carmesí) y la de Ramattra (Vórtice voraz).
+// Héroes con perks: Emilia, Vendetta, Itadori, Mago eléctrico, Osario, Megaknight, Ramattra, Jotaro, Orion, Ram, Choso y Reaper. También están acá la habilidad [2] de Vendetta (Torbellino carmesí) y la de Ramattra (Vórtice voraz).
 // Para sumar otro héroe: agregalo a PERKS y enganchá sus efectos como los de Emilia, Vendetta o Itadori (abajo).
 const PERK_WAVE={minor:3,major:6}; // se ofrecen al superar estas oleadas (los dos primeros jefes)
 const PERKS={pulse:{
@@ -795,3 +795,77 @@ function chPerkSync(){ // deja los números de Choso según los perks puestos (s
  if(ch){if(ch.bl>C.conv.hits)ch.bl=C.conv.hits;ch.full=!ch.cs&&ch.bl>=C.conv.hits-1e-6}
 }
 XH.upd.push(chPerkSync);XH.rst.push(chPerkSync);
+
+// ================= REAPER: perks =================
+PERKS.reaper={
+ minor:[{id:'qnube',ico:'🌫️',name:'Nube residual',desc:'Al terminar Forma Espectral dejás una nube de humo que frena a los enemigos que la cruzan.'},
+        {id:'qciego',ico:'🎯',name:'Punto ciego',desc:'Si todos los perdigones de un disparo le pegan a un enemigo, recibe daño extra.'}],
+ major:[{id:'qcuerpo',ico:'👻',name:'Sin cuerpo que destruir',desc:'Usá Forma Espectral con menos del 40% de vida: al terminar te curás por cada enemigo atravesado.'},
+        {id:'qdoble',ico:'💥',name:'Doble sentencia',desc:'Si las dos escopetas le pegan seguido al mismo enemigo, el segundo tiro explota a su alrededor.'}]};
+PERK_TH.reaper={col:'#ff5a5a',bg:'#1a070c',hv:'#38101a',name:'#ffc9c9'};
+const QP={cloudR:110,cloudT:4,slow:0.4,slowBoss:0.2,   // Nube residual: radio · duración · freno · freno a jefes
+ blind:8,                                              // Punto ciego: daño extra (un disparo entero hace 24,5)
+ low:0.4,heal:6,healMax:30,touch:0.85,                 // Sin cuerpo: umbral de vida · cura por enemigo · tope por uso · cuánto hay que meterse en él
+ boomR:75,boomDmg:14,boomBoss:7,chain:1.2};            // Doble sentencia: radio · daño · daño a jefes · s máx. entre los dos tiros
+const qpNew=()=>({now:0,shot:0,boomShot:-9,cloud:null,ghost:false,low:false,pass:new Set(),tag:0});
+let qp=qpNew();
+XH.rst.push(()=>{qp=qpNew()});
+
+function qpBlind(e){ // Punto ciego: entraron todos los perdigones
+ if(xhHit(e,QP.blind,'#ffffff')<=0)return;
+ rings.push({x:e.x,y:e.y,t:0,max:0.24,r0:e.r+26,r1:e.r*0.4,col:'255,255,255',w:4});burst(e.x,e.y,'#fff',6);
+ if(qp.now>=qp.tag&&dmgNums.length<55){qp.tag=qp.now+1.5;dmgNums.push({x:e.x,y:e.y-e.r-22,n:'¡PUNTO CIEGO!',t:0.8,color:'#ffffff'})}
+ if(sfxOk('qpc',90))sfxTone(1700,700,0.09,0.09,'square')}
+function qpBoom(t){ // Doble sentencia: explosión alrededor del objetivo (también lo alcanza)
+ const x=t.x,y=t.y;
+ for(const e of enemies){if(!xhAlive(e)||Math.hypot(e.x-x,e.y-y)>QP.boomR+e.r*0.6)continue;
+  if(xhHit(e,vdBoss(e)?QP.boomBoss:QP.boomDmg,'#ffb0b8')>0)burst(e.x,e.y,RPC.pink,4)}
+ rings.push({x,y,t:0,max:0.3,r0:8,r1:QP.boomR,col:'255,70,95',w:8},{x,y,t:0,max:0.45,r0:8,r1:QP.boomR*1.15,col:'160,10,30',w:4});
+ burst(x,y,RPC.core,6);rpSpark(x,y,0,6.283,10,300);rpSmoke(x,y,4);shake=Math.max(shake,6);
+ if(sfxOk('qds',80)){sfxTone(150,45,0.24,0.16,'sine');sfxHiss('lowpass',2000,200,0.2,0.14,0.8)}}
+
+{const f=reaperShoot;reaperShoot=function(){f();const v=bullets[bullets.length-1].vol;v.id=++qp.shot;v.n=new Map()}} // numera cada disparo y cuenta sus perdigones
+{const f=rpHit;rpHit=function(b,e,d){f(b,e,d);
+ const v=b.vol;if(!v.n)return;
+ const n=(v.n.get(e)||0)+1;v.n.set(e,n);
+ if(n===1&&perkOn('qdoble')){ // los disparos alternan de arma: dos números seguidos = una escopeta y después la otra
+  if(!v.boom&&qp.boomShot!==v.id-1&&e.rpShot===v.id-1&&qp.now-e.rpShotAt<QP.chain){v.boom=true;qp.boomShot=v.id;qpBoom(e)} // nunca dos tiros seguidos: el siguiente empieza otra pareja
+  e.rpShot=v.id;e.rpShotAt=qp.now}
+ if(n===CHARS.reaper.w.pellets&&perkOn('qciego'))qpBlind(e)}}
+{const f=freezeMul;freezeMul=function(e,dt){let m=f(e,dt);const c=qp.cloud; // freno de la Nube residual
+ if(m>0&&c&&charId==='reaper'&&Math.hypot(e.x-c.x,e.y-c.y)<QP.cloudR+e.r*0.3)m*=1-(vdBoss(e)?QP.slowBoss:QP.slow);return m}}
+
+XH.upd.push(dt=>{
+ if(charId!=='reaper'||!player.rp)return;
+ qp.now+=dt;
+ if(qp.cloud&&(qp.cloud.t-=dt)<=0)qp.cloud=null;
+ const on=rpGhost(),h=player.health;
+ if(on&&!qp.ghost){qp.low=h.hp<h.max*QP.low;qp.pass.clear()} // "poca vida" se mira al activarla
+ if(on&&qp.low&&perkOn('qcuerpo'))for(const e of enemies)if(xhAlive(e)&&Math.hypot(e.x-player.x,e.y-player.y)<(player.r+e.r)*QP.touch)qp.pass.add(e);
+ if(!on&&qp.ghost){ // terminó la Forma Espectral
+  if(perkOn('qnube')){qp.cloud={x:player.x,y:player.y,t:QP.cloudT};
+   rings.push({x:player.x,y:player.y,t:0,max:0.45,r0:20,r1:QP.cloudR,col:'150,140,165',w:7})}
+  const cura=Math.min(QP.healMax,qp.pass.size*QP.heal,h.max-h.hp);
+  if(perkOn('qcuerpo')&&cura>0){h.heal(cura);burst(player.x,player.y,'#7dff9a',10);
+   dmgNums.push({x:player.x,y:player.y-player.r-20,n:'+'+Math.round(cura),t:1,color:'#7dff9a'});
+   if(sfxOk('qsc',80))sfxTone(420,900,0.25,0.11,'triangle')}
+  qp.pass.clear()}
+ qp.ghost=on});
+
+XH.und.push(()=>{ // la nube (en el piso, debajo de los enemigos)
+ const c=qp.cloud;if(charId!=='reaper'||!c)return;
+ const now=performance.now()/1000,a=Math.min(1,(QP.cloudT-c.t)/0.25,c.t/0.6),R=QP.cloudR,spr=rpSprites(),n=Math.round(14*Q.p);
+ ctx.save();
+ const g=ctx.createRadialGradient(c.x,c.y,R*0.2,c.x,c.y,R);g.addColorStop(0,'rgba(10,7,16,'+0.6*a+')');g.addColorStop(1,'rgba(40,20,45,'+0.35*a+')');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.x,c.y,R,0,7);ctx.fill();
+ ctx.globalAlpha=0.5*a;
+ for(let i=0;i<n;i++){const q=i*2.399+now*(i%2?0.35:-0.25),d=R*0.7*Math.sqrt((i+0.5)/n),s=R*0.34+6*Math.sin(now*1.7+i);
+  ctx.drawImage(i%5?spr.k:spr.r,c.x+Math.cos(q)*d-s,c.y+Math.sin(q)*d-s,s*2,s*2)}
+ ctx.globalAlpha=a;ctx.strokeStyle='rgba(200,150,175,.8)';ctx.lineWidth=2.5;ctx.setLineDash([12,9]);ctx.lineDashOffset=-now*30;
+ ctx.beginPath();ctx.arc(c.x,c.y,R,0,7);ctx.stroke();
+ ctx.restore()});
+XH.ovr.push(()=>{ // Sin cuerpo que destruir: cuánta vida vas juntando mientras atravesás
+ if(charId!=='reaper'||!qp.ghost||!qp.low||!perkOn('qcuerpo'))return;
+ const txt='❤ +'+Math.min(QP.healMax,qp.pass.size*QP.heal),x=player.x,y=player.y-player.r-20;
+ ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 16px system-ui';ctx.lineWidth=3;ctx.strokeStyle='rgba(8,10,14,.85)';
+ ctx.strokeText(txt,x,y);ctx.fillStyle='#7dff9a';ctx.fillText(txt,x,y);ctx.restore()});
