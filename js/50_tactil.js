@@ -1,15 +1,17 @@
 // ---- CONTROLES TÁCTILES estilo «mover + apuntar y soltar» ----
-// Mover: joystick estático (la base no se mueve; solo responde si el toque empieza sobre él o cerca). Atacar: arrastrar apunta, soltar ataca; toque corto = al enemigo más cercano; mantener sin arrastrar = sin auto apuntado; volver al centro = cancelar.
+// Mover: joystick estático (la base no se mueve; solo responde si el toque empieza sobre él o cerca). Atacar: arrastrar apunta, soltar ataca; toque corto = al enemigo más cercano; mantener sin arrastrar = sin auto apuntado; la mira cruza por encima del personaje (como el mouse en PC); en la ulti, soltar justo en el centro = cancelar.
 // Ulti: igual que atacar, desde su botón. Solo cambia el celular/tablet; en PC no se toca nada.
 const BS={tap:0.28,key:'orbArena.bs.v1',
  hold:['lin','orion','prisma','silbador'], // estos atacan mientras mantenés (combo / succión / carga / flecha)
- punto:['silbador'],                      // el dedo pone la mira en un punto: puede cruzar por encima del personaje
+ punto:['silbador'],                      // al mantener, la mira sigue al dedo desde el primer momento (sin esperar el arrastre)
+ min:14,                                  // distancia mínima de la mira al personaje: así en el centro no pierde la dirección
+ cancel:0.1,                              // ulti: soltar a menos de esto del centro la cancela
  burst:{ramattra:0.7,jotaro:0.55},       // cadencia rápida: al soltar dispara una ráfaga de estos segundos
  wait:0.7,                               // máximo que espera un ataque que todavía está recargando
  tapMs:200,                              // menos que esto es toque corto (auto apunta); más es mantener
  grab:2};                                // zona para agarrar el stick de mover, en radios desde su centro
 let bsRelease=(()=>{try{return localStorage.getItem(BS.key)!=='hold'}catch(e){return true}})(); // false = como antes (mientras apuntás)
-const bs={fire:null,aim:null,drag:false,udrag:false,uam:0,ux:1,uy:0,ut:0,ubx:0,uby:0};
+const bs={fire:null,aim:null,drag:false,udrag:false,uam:0,ux:1,uy:0,lx:1,ly:0,ut:0,ubx:0,uby:0};
 const bsHold=()=>!bsRelease||BS.hold.includes(charId);
 function bsUltOn(){ // hay una ulti en curso: se controla directo (algunas piden clics o apuntar mientras duran)
  if(!player)return false;if(player.sw&&player.sw.state==='ult')return true;if(player.ext&&player.ext.u)return true;
@@ -21,9 +23,9 @@ function bsNear(){let near=null,nd=720;for(const e of enemies){if(!e.health.aliv
  return bsFree()}
 const bsScreen=(wx,wy)=>[W/2+(wx-cam.x-W/2)*zoomV,H/2+(wy-cam.y-H/2)*zoomV];
 function bsCursor(a){const[x,y]=bsScreen(player.x+a.ux*a.dist,player.y+a.uy*a.dist);mraw.x=x;mraw.y=y;syncMouse();tj.rx=x;tj.ry=y}
-const bsDrag=(ux,uy,am)=>{const m=Math.min(1,am);return{ux,uy,dist:m<=BS.tap?0:340*m}};
-// mira de punto: copia al dedo desde el centro (el personaje) hasta el alcance, sin zona muerta ni saltos
-function bsPunto(){const R=stickR(false),x=(tj.akx-tj.abx)/R,y=(tj.aky-tj.aby)/R,m=Math.hypot(x,y);return{ux:m?x/m:1,uy:m?y/m:0,dist:340*Math.min(1,m)}}
+// mira continua: copia al dedo desde el centro (el personaje) hasta el alcance, sin zona muerta ni saltos
+function bsAim(ux,uy,am){return{ux,uy,dist:Math.max(BS.min,340*Math.min(1,am))}}
+function bsPunto(){const R=stickR(false),x=(tj.akx-tj.abx)/R,y=(tj.aky-tj.aby)/R,m=Math.hypot(x,y);if(m>0.02){bs.lx=x/m;bs.ly=y/m}return bsAim(bs.lx,bs.ly,m)}
 // ---- dedos ----
 function bsStart(t,x,y){
  const U=ultPos();
@@ -31,19 +33,19 @@ function bsStart(t,x,y){
   if(ultFrac()<1&&!bsUltOn())return;tj.uid=t.identifier;bs.ubx=U.x;bs.uby=U.y;bs.udrag=false;bs.uam=0;return}
  const isMove=mvLeft()?x<W/2:x>=W/2,R=stickR(isMove),h=stickHome(isMove),near=Math.hypot(x-h.x,y-h.y)<R;
  if(isMove){if(tj.mid>=0||Math.hypot(x-h.x,y-h.y)>R*BS.grab)return;tj.mid=t.identifier;tj.mbx=h.x;tj.mby=h.y;updStick(true,x,y)}
- else{if(tj.aid>=0)return;tj.aid=t.identifier;const bx=near?h.x:x,by=near?h.y:y;tj.abx=bx;tj.aby=by;tj.akx=bx;tj.aky=by;tj.am=0;bs.drag=false;bs.t0=performance.now();bs.s0=stats.shots;bs.fire=null}
+ else{if(tj.aid>=0)return;tj.aid=t.identifier;const bx=near?h.x:x,by=near?h.y:y;tj.abx=bx;tj.aby=by;tj.akx=bx;tj.aky=by;tj.am=0;bs.drag=false;bs.lx=Math.cos(player.ang);bs.ly=Math.sin(player.ang);bs.t0=performance.now();bs.s0=stats.shots;bs.fire=null}
 }
-function bsUlt(x,y){const s=stickMove(bs.ubx,bs.uby,x,y,stickR(false));bs.uam=s.m;if(s.m>BS.tap){bs.udrag=true;bs.ux=s.nx;bs.uy=s.ny}}
+function bsUlt(x,y){const s=stickMove(bs.ubx,bs.uby,x,y,stickR(false));bs.uam=s.m;if(s.m>BS.tap)bs.udrag=true;if(bs.udrag&&s.m>0.02){bs.ux=s.nx;bs.uy=s.ny}}
 function bsEnd(id,cancel){
  if(!player||scene!=='play')return;
  // los de «mantener» ya atacaron mientras estaba el dedo; solo falta cubrir el toque muy corto
  const quick=!bs.drag&&stats.shots===bs.s0&&performance.now()-bs.t0<BS.tapMs;
  if(id===tj.aid&&!cancel&&!paused&&!over&&(!bsHold()||quick)&&!bsUltOn()){
-  const a=bs.drag?bsDrag(tj.dx,tj.dy,tj.am):performance.now()-bs.t0<BS.tapMs?bsNear():bsFree(),burst=BS.burst[charId];
+  const a=bs.drag?bsPunto():performance.now()-bs.t0<BS.tapMs?bsNear():bsFree(),burst=BS.burst[charId];
   bs.fire={a,t:0,shots:stats.shots,min:burst||0.05,max:burst||BS.wait,burst:!!burst};bsCursor(a);
  }
- if(id===tj.uid&&!cancel&&!paused&&!over&&(bs.uam>BS.tap||!bs.udrag)){
-  bs.aim=bs.uam>BS.tap?bsDrag(bs.ux,bs.uy,bs.uam):bsNear();bs.ut=0.35;bsCursor(bs.aim);
+ if(id===tj.uid&&!cancel&&!paused&&!over&&(bs.uam>BS.cancel||!bs.udrag)){
+  bs.aim=bs.udrag?bsAim(bs.ux,bs.uy,bs.uam):bsNear();bs.ut=0.35;bsCursor(bs.aim);
   if(player.mk&&player.sw.ult.charge>=CHARS.maki.melee.ult.max)startMakiUltimate();else tj.ultT=0.22}
 }
 // arrastrar el stick de apuntar marca que no fue un toque corto
@@ -61,8 +63,8 @@ touchTick=function(dt){
  const ulting=bsUltOn();
  if(bs.ut>0){bs.ut-=dt;if(bs.aim)bsCursor(bs.aim)}
  if(tj.aid>=0&&(bsHold()||ulting)){ // mantener: ataca mientras el dedo está apoyado
-  const punto=BS.punto.includes(charId),a=punto?bsPunto():tj.am>BS.tap?bsDrag(tj.dx,tj.dy,tj.am):bsFree();if(bs.ut<=0)bsCursor(a);
-  mouse.down=ulting||tj.am>BS.tap||(punto&&bs.drag)||performance.now()-bs.t0>=BS.tapMs;tj.fire=true;return}
+  const a=bs.drag||BS.punto.includes(charId)?bsPunto():bsFree();if(bs.ut<=0)bsCursor(a);
+  mouse.down=ulting||bs.drag||performance.now()-bs.t0>=BS.tapMs;tj.fire=true;return}
  if(bs.fire){const f=bs.fire;f.t+=dt;bsCursor(f.a);mouse.down=true;tj.fire=true;
   if(f.t>=f.max||(!f.burst&&f.t>=f.min&&stats.shots>f.shots))bs.fire=null;return}
  if(tj.fire){mouse.down=false;tj.fire=false;return} // un cuadro suelto antes de reacomodar el cursor
@@ -94,17 +96,17 @@ function bsSuper(U,fr){
 function bsGuide(a,col){ // banda que muestra hacia dónde va a salir
  const[x0,y0]=bsScreen(player.x,player.y),[x1,y1]=bsScreen(player.x+a.ux*a.dist,player.y+a.uy*a.dist),w=player.r*zoomV*1.1;
  ctx.save();ctx.lineCap='round';ctx.strokeStyle='rgba('+col+',.26)';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
- bsCircle(x1,y1,w*0.55,'rgba('+col+',.3)','rgba('+col+',.85)',2);ctx.restore()}
+ bsCircle(x1,y1,w*0.55,'rgba('+col+',.3)','rgba('+col+',.85)',2);
+ bsCircle(x1,y1,5,null,'rgba(0,0,0,.7)',5);bsCircle(x1,y1,5,'rgb('+col+')',null);ctx.restore()} // punto que se ve aunque pase por encima del personaje
 drawTouchUI=function(){
  if(!cfg.touch||scene!=='play'||paused||over||!player.health.alive)return;
- if(tj.aid>=0&&BS.punto.includes(charId)){if(bs.drag)bsGuide(bsPunto(),'255,255,255')}
- else if(tj.aid>=0&&tj.am>BS.tap)bsGuide(bsDrag(tj.dx,tj.dy,tj.am),'255,255,255');
- if(tj.uid>=0&&bs.uam>BS.tap)bsGuide(bsDrag(bs.ux,bs.uy,bs.uam),'255,206,50');
+ if(tj.aid>=0&&bs.drag)bsGuide(bsPunto(),'255,255,255');
+ if(tj.uid>=0&&bs.udrag)bsGuide(bsAim(bs.ux,bs.uy,bs.uam),bs.uam>BS.cancel?'255,206,50':'150,155,170'); // gris = si soltás acá, se cancela
  for(const isMove of[true,false]){const h=stickHome(isMove),R=stickR(isMove),on=isMove?tj.mid>=0:tj.aid>=0;
   ctx.save();ctx.globalAlpha=on?0.95:0.72;
   bsStick(isMove,R,on?(isMove?tj.mbx:tj.abx):h.x,on?(isMove?tj.mby:tj.aby):h.y,on?(isMove?tj.mkx:tj.akx):h.x,on?(isMove?tj.mky:tj.aky):h.y);ctx.restore()}
  if(!CHARS[charId].noUlt){const U=ultPos();ctx.save();ctx.globalAlpha=0.95;bsSuper(U,ultFrac());
-  if(tj.uid>=0){const R=stickR(false),m=Math.min(1,bs.uam)*R;bsCircle(U.x,U.y,R,null,'rgba(255,200,36,.8)',4);if(bs.uam>BS.tap)bsKnob(U.x+bs.ux*m,U.y+bs.uy*m,U.r*0.55,'#ffd23a','#c2410c')}
+  if(tj.uid>=0){const R=stickR(false),m=Math.min(1,bs.uam)*R;bsCircle(U.x,U.y,R,null,'rgba(255,200,36,.8)',4);if(bs.udrag)bsKnob(U.x+bs.ux*m,U.y+bs.uy*m,U.r*0.55,'#ffd23a','#c2410c')}
   ctx.restore()}
  drawCbTouch();drawChTouch();drawSwTouch();drawMakiTouch();drawOrTouch();drawMzTouch();drawRamTouch();drawWindRamTouch();drawSvTouch();drawGenTouch();
  for(let i=0;i<abCount();i++){const B=abPos(i);bsCircle(B.x,B.y,B.r+4,null,'#12d612',4)} // aro verde en las habilidades
