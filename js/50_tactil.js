@@ -20,7 +20,7 @@ function bsNear(){let near=null,nd=720;for(const e of enemies){if(!e.health.aliv
  return bsFree()}
 const bsScreen=(wx,wy)=>[W/2+(wx-cam.x-W/2)*zoomV,H/2+(wy-cam.y-H/2)*zoomV];
 function bsCursor(a){const[x,y]=bsScreen(player.x+a.ux*a.dist,player.y+a.uy*a.dist);mraw.x=x;mraw.y=y;syncMouse();tj.rx=x;tj.ry=y}
-const bsDrag=(ux,uy,am)=>({ux,uy,dist:22+318*Math.min(1,am)});
+const bsDrag=(ux,uy,am)=>({ux,uy,dist:3+318*Math.min(1,am)});
 // ---- dedos ----
 function bsStart(t,x,y){
  const U=ultPos();
