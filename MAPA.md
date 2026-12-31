@@ -280,3 +280,6 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 ### js/66_steve_evolucion.js
 - STEVE, habilidad [3] EVOLUCIÓN: cada baja da EXP (normal 1, jefe 10; las crías de jefes no dan) y la tecla 3 (o el botón 3 en el celu) mejora el arma EN LA MANO. Espada: madera → piedra → hierro → diamante. Arco: arco → arco rápido → ballesta (3 flechas, 1 por enemigo y por ráfaga) → ballesta perforante. Daños, cadencias y costos en CHARS.steve.evo (js/01). Dibujo y disparo en js/06. En la zona de pruebas mejorar es gratis y al llegar al máximo vuelve al principio.
 - PERKS de Steve (al final de js/66, números en SVP): menores «Aprendiz veloz» (mejorar cuesta 35% menos) o «Chillido sónico» (el Warden lanza una onda que daña y empuja); mayores «Aspecto ígneo» (espada y flechas queman) o «Alquimista» (poción cada 9 s).
+
+### js/67_silbador.js
+- Silbador: héroe de flecha silbada (mantener = la flecha sigue la mira; el daño depende de su velocidad). Sin habilidades ni ulti (noUlt). Nombre y colores en SB_LOOK; números en SB. En táctil está en BS.hold (js/50).
