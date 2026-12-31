@@ -268,7 +268,7 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 - Animación de subida de nivel (lvFx, la llama giveXp). El efecto de eliminación "Congelar y romper" está en iceDraw (js/52).
 
 ### js/61_perks.js
-- Perks por partida, solo en Supervivencia normal (menor tras la oleada 3, mayor tras la 6). Datos en PERKS: Emilia, Vendetta, Itadori, Mago eléctrico, Osario, Megaknight, Ramattra, Jotaro y Orion.
+- Perks por partida, solo en Supervivencia normal (menor tras la oleada 3, mayor tras la 6). Datos en PERKS: Emilia, Vendetta, Itadori, Mago eléctrico, Osario, Megaknight, Ramattra, Jotaro, Orion, Ram, Choso y Reaper (números de Reaper en QP). Los de Steve están en js/66.
 - Habilidades [2] definidas ahí: Torbellino carmesí (Vendetta, números en VS) y Vórtice voraz (Ramattra, números en RMV; perks en RMP).
 
 ### js/63_choso_cosecha.js
