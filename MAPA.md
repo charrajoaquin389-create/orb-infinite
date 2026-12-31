@@ -282,4 +282,4 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 - PERKS de Steve (al final de js/66, números en SVP): menores «Aprendiz veloz» (mejorar cuesta 35% menos) o «Chillido sónico» (el Warden lanza una onda que daña y empuja); mayores «Aspecto ígneo» (espada y flechas queman) o «Alquimista» (poción cada 9 s).
 
 ### js/67_silbador.js
-- Silbador: héroe de flecha silbada (mantener = la flecha sigue la mira; el daño depende de su velocidad). Sin habilidades ni ulti (noUlt). Nombre y colores en SB_LOOK; números en SB. En táctil está en BS.hold (js/50).
+- Silbador: héroe de flecha silbada (mantener = la flecha sigue la mira; el daño depende de su velocidad). Ulti BANDADA: 4 copias repiten el recorrido (números en SBU). Sin habilidades todavía. Nombre y colores en SB_LOOK; números en SB. En táctil está en BS.hold (js/50).
