@@ -5,11 +5,11 @@
 
 // ---- ASPECTO: nombre y colores, para cambiarlos sin tocar nada más ----
 const SB_LOOK={
- nombre:'Silbador',
- cuerpo:'#c98a2e',cuerpoLuz:'#f0c36a',cuerpoSombra:'#7d4f14', // la esfera
- panuelo:'#1f6f6a',                                            // banda que le cruza la cara
- filo:'#4ef0d0',filoHalo:'78,240,208',                         // flecha cortando (el halo va en r,g,b)
- apagada:'#8b94a0',                                            // flecha sin filo
+ nombre:'Yondu',
+ cuerpo:'#1435f5',cuerpoLuz:'#2441ed',cuerpoSombra:'#7d4f14', // la esfera
+ panuelo:'#d1132f',                                            // banda que le cruza la cara
+ filo:'#eb1a21#',filoHalo:'78,240,208',                         // flecha cortando (el halo va en r,g,b)
+ apagada:'#daa520',                                            // flecha sin filo
  punta:'#f4fffc',pluma:'#f0c36a',                              // detalles de la flecha
  numero:'#b6fff0'};                                            // números de daño
 
