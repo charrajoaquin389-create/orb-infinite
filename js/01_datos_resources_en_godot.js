@@ -58,15 +58,15 @@ const CHARS={
   ult:{name:'VISIÓN ABSOLUTA · JUICIO DEL VIENTO',max:100,perHit:2.8,dur:4,
    theme:{fill:'#38cf88',hot:['#edfff5','#70f5b0'],name:'#aaffd0',textFull:'#06271a'}}},
   steve:{name:'Steve',color:'#1fcfb4',hp:150,speed:225,sv:true,w:{dmg:14,rate:1.5,speed:0,range:120,pellets:1,spread:0,r:0},
-  sword:{windup:0.26,strike:0.1,recovery:0.22,arc:Math.PI/2,len:80,size:0.67,ult:4},
+  sword:{windup:0.24,strike:0.90,recovery:0.20,arc:Math.PI/2,len:80,size:0.67,ult:4},
   bow:{range:680,r:5},
   // EVOLUCIÓN DE ARMAS (tecla 3, js/66): cada baja da EXP. cost = EXP para pasar al nivel siguiente
   evo:{cost:[10,25,45],bossXp:10,
-   sword:[{n:'Madera',full:'ESPADA DE MADERA',dmg:8},{n:'Piedra',full:'ESPADA DE PIEDRA',dmg:10},{n:'Hierro',full:'ESPADA DE HIERRO',dmg:12},{n:'Diamante',full:'ESPADA DE DIAMANTE',dmg:14}],
-   bow:[{n:'Arco',full:'ARCO',dmg:7,rate:1.3,speed:600,shots:1,spread:0,pierce:0,ult:2.5},
-        {n:'Arco rápido',full:'ARCO RÁPIDO',dmg:8,rate:1.9,speed:720,shots:1,spread:0,pierce:0,ult:2},
-        {n:'Ballesta',full:'BALLESTA MULTIDISPARO',dmg:13,rate:1.2,speed:760,shots:3,spread:0.1745,pierce:0,ult:2}, // 0.1745 rad = 10°, como en Minecraft
-        {n:'Ball. perf.',full:'BALLESTA PERFORANTE',dmg:14,rate:1.2,speed:820,shots:3,spread:0.1745,pierce:4,ult:1.5}]}, // pierce = enemigos extra que atraviesa cada flecha
+   sword:[{n:'Madera',full:'ESPADA DE MADERA',dmg:9},{n:'Piedra',full:'ESPADA DE PIEDRA',dmg:11},{n:'Hierro',full:'ESPADA DE HIERRO',dmg:13},{n:'Diamante',full:'ESPADA DE DIAMANTE',dmg:15}],
+   bow:[{n:'Arco',full:'ARCO',dmg:8,rate:1.3,speed:600,shots:1,spread:0,pierce:0,ult:2.5},
+        {n:'Arco rápido',full:'ARCO RÁPIDO',dmg:9,rate:1.9,speed:720,shots:1,spread:0,pierce:0,ult:2},
+        {n:'Ballesta',full:'BALLESTA MULTIDISPARO',dmg:14,rate:1.2,speed:760,shots:3,spread:0.1745,pierce:0,ult:2}, // 0.1745 rad = 10°, como en Minecraft
+        {n:'Ball. perf.',full:'BALLESTA PERFORANTE',dmg:15,rate:1.2,speed:820,shots:3,spread:0.1745,pierce:4,ult:1.5}]}, // pierce = enemigos extra que atraviesa cada flecha
   pot:{name:'Poción',cd:14,dur:7,dmg:1.4,spd:1.3,heal:0.35},
   ult:{name:'WARDEN',max:100,hp:220,r:30,speed:235,dmg:18,push:42,follow:120,tp:650,taunt:220,hurt:0.8,
     theme:{fill:'#1fcfb4',hot:['#d9fffa','#7ef0e0'],name:'#a8f5ec',textFull:'#03201c'}}},
