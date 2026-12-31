@@ -3,6 +3,7 @@
 // Ulti: igual que atacar, desde su botón. Solo cambia el celular/tablet; en PC no se toca nada.
 const BS={tap:0.28,key:'orbArena.bs.v1',
  hold:['lin','orion','prisma','silbador'], // estos atacan mientras mantenés (combo / succión / carga / flecha)
+ punto:['silbador'],                      // el dedo pone la mira en un punto: puede cruzar por encima del personaje
  burst:{ramattra:0.7,jotaro:0.55},       // cadencia rápida: al soltar dispara una ráfaga de estos segundos
  wait:0.7,                               // máximo que espera un ataque que todavía está recargando
  tapMs:200,                              // menos que esto es toque corto (auto apunta); más es mantener
@@ -21,6 +22,8 @@ function bsNear(){let near=null,nd=720;for(const e of enemies){if(!e.health.aliv
 const bsScreen=(wx,wy)=>[W/2+(wx-cam.x-W/2)*zoomV,H/2+(wy-cam.y-H/2)*zoomV];
 function bsCursor(a){const[x,y]=bsScreen(player.x+a.ux*a.dist,player.y+a.uy*a.dist);mraw.x=x;mraw.y=y;syncMouse();tj.rx=x;tj.ry=y}
 const bsDrag=(ux,uy,am)=>{const m=Math.min(1,am);return{ux,uy,dist:m<=BS.tap?0:340*m}};
+// mira de punto: copia al dedo desde el centro (el personaje) hasta el alcance, sin zona muerta ni saltos
+function bsPunto(){const R=stickR(false),x=(tj.akx-tj.abx)/R,y=(tj.aky-tj.aby)/R,m=Math.hypot(x,y);return{ux:m?x/m:1,uy:m?y/m:0,dist:340*Math.min(1,m)}}
 // ---- dedos ----
 function bsStart(t,x,y){
  const U=ultPos();
@@ -58,8 +61,8 @@ touchTick=function(dt){
  const ulting=bsUltOn();
  if(bs.ut>0){bs.ut-=dt;if(bs.aim)bsCursor(bs.aim)}
  if(tj.aid>=0&&(bsHold()||ulting)){ // mantener: ataca mientras el dedo está apoyado
-  const a=tj.am>BS.tap?bsDrag(tj.dx,tj.dy,tj.am):bsFree();if(bs.ut<=0)bsCursor(a);
-  mouse.down=ulting||tj.am>BS.tap||performance.now()-bs.t0>=BS.tapMs;tj.fire=true;return}
+  const punto=BS.punto.includes(charId),a=punto?bsPunto():tj.am>BS.tap?bsDrag(tj.dx,tj.dy,tj.am):bsFree();if(bs.ut<=0)bsCursor(a);
+  mouse.down=ulting||tj.am>BS.tap||(punto&&bs.drag)||performance.now()-bs.t0>=BS.tapMs;tj.fire=true;return}
  if(bs.fire){const f=bs.fire;f.t+=dt;bsCursor(f.a);mouse.down=true;tj.fire=true;
   if(f.t>=f.max||(!f.burst&&f.t>=f.min&&stats.shots>f.shots))bs.fire=null;return}
  if(tj.fire){mouse.down=false;tj.fire=false;return} // un cuadro suelto antes de reacomodar el cursor
@@ -94,7 +97,8 @@ function bsGuide(a,col){ // banda que muestra hacia dónde va a salir
  bsCircle(x1,y1,w*0.55,'rgba('+col+',.3)','rgba('+col+',.85)',2);ctx.restore()}
 drawTouchUI=function(){
  if(!cfg.touch||scene!=='play'||paused||over||!player.health.alive)return;
- if(tj.aid>=0&&tj.am>BS.tap)bsGuide(bsDrag(tj.dx,tj.dy,tj.am),'255,255,255');
+ if(tj.aid>=0&&BS.punto.includes(charId)){if(bs.drag)bsGuide(bsPunto(),'255,255,255')}
+ else if(tj.aid>=0&&tj.am>BS.tap)bsGuide(bsDrag(tj.dx,tj.dy,tj.am),'255,255,255');
  if(tj.uid>=0&&bs.uam>BS.tap)bsGuide(bsDrag(bs.ux,bs.uy,bs.uam),'255,206,50');
  for(const isMove of[true,false]){const h=stickHome(isMove),R=stickR(isMove),on=isMove?tj.mid>=0:tj.aid>=0;
   ctx.save();ctx.globalAlpha=on?0.95:0.72;
