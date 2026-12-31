@@ -429,7 +429,6 @@ let LVD=1,runXp=0,runLv0=1,wq=[],wst='break',wbt=0,wft=0,wHunt=false,wsT=0,wTot=
 const makiSong=new Audio('assets/maki_song.mp3');makiSong.preload='auto';makiSong.volume=0.8;makiSong.addEventListener('ended',()=>{makiSongOn=false});let makiSongOn=false; // canción de la ulti: empieza con el video y sigue sonando de fondo hasta que termina
 const makiSongStop=()=>{makiSongOn=false;try{makiSong.pause();makiSong.currentTime=0}catch(e){}};
 let makiUltPlaying=false,makiUltFinishing=false,makiUltOverlay=null;
-const makiUltPreload=document.createElement('video');makiUltPreload.src='assets/maki_ultimate.mp4';makiUltPreload.preload='auto';makiUltPreload.muted=true;makiUltPreload.playsInline=true;makiUltPreload.style.cssText='position:fixed;left:-2px;top:-2px;width:1px;height:1px;opacity:0;pointer-events:none';document.body.appendChild(makiUltPreload);makiUltPreload.load();
 
 function reset(id){makiSongStop();
  charId=id||charId;const c=CHARS[charId];

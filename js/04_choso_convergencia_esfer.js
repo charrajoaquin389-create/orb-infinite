@@ -488,15 +488,6 @@ function updateMakiDash(dt){
  if(moved<step*0.55||d.moved>=c.distance-1||d.t<=dt)endMakiDash(d);
  else d.t-=dt;
 }
-const MAKI_ULT_TRIM=1.0; // segundos del final del video que se saltan
-function finishMakiUltimate(failed=false){
- if(!makiUltPlaying||makiUltFinishing)return;makiUltFinishing=true;
- const o=makiUltOverlay;makiUltOverlay=null;
- if(failed&&player&&player.sw)player.sw.ult.charge=CHARS.maki.melee.ult.max;
- if(o){o.video.pause();o.box.remove();o.video.style.cssText='position:fixed;left:-2px;top:-2px;width:1px;height:1px;opacity:0;pointer-events:none';document.body.appendChild(o.video)} // sin fundido ni espera: el juego sigue en cuanto acaba el video
- makiUltPlaying=false;makiUltFinishing=false;if(scene==='play')setPause(false);
- if(!failed&&scene==='play'&&!over)makiAwaken(); // la animación terminó y la partida sigue: Maki despierta
-}
 // DESPERTAR: buff permanente y fuerte en todas las stats + cambio a la espada curva. Se aplica una sola vez por partida (reset() lo borra)
 function makiAwaken(){
  const m=player&&player.mk;if(!m||m.aw||!player.health.alive)return;
@@ -519,20 +510,6 @@ function updateMakiAw(dt){ // aura y giro del arma mientras dura el Despertar
  if(player.health.alive&&Math.random()<dt*24&&parts.length<150*Q.p){ // brasas rosadas que suben de Maki
   const a=Math.random()*6.283,d=player.r*(0.5+Math.random()*0.7),mm=0.5+Math.random()*0.5;
   parts.push({x:player.x+Math.cos(a)*d,y:player.y+Math.sin(a)*d,vx:(Math.random()-0.5)*40,vy:-50-Math.random()*60,t:mm,max:mm,color:Math.random()<0.5?'#ff4d7a':'#ffd0da',s:2+Math.random()*2.2})}
-}
-function startMakiUltimate(){
- const U=CHARS.maki.melee.ult;
- if(!player||!player.mk||!player.sw||scene!=='play'||paused||over||makiUltPlaying||mkAw()||player.sw.ult.charge<U.max)return false; // una vez despierta, la ulti no se vuelve a usar en esa partida
- player.sw.ult.charge=0;makiUltPlaying=true;makiUltFinishing=false;setPause(true);
- const box=document.createElement('div'),video=makiUltPreload;
- box.className='maki-ult-cutscene';video.style.cssText='';video.controls=false;video.tabIndex=-1;try{video.currentTime=0}catch(e){}
- video.addEventListener('ended',()=>finishMakiUltimate(false),{once:true});
- video.addEventListener('error',()=>finishMakiUltimate(true),{once:true});
- box.appendChild(video);document.body.appendChild(box);const ov=makiUltOverlay={box,video};
- const cutT=()=>{if(makiUltOverlay!==ov||!makiUltPlaying)return;if(video.duration>0&&video.currentTime>=video.duration-MAKI_ULT_TRIM)finishMakiUltimate(false);else requestAnimationFrame(cutT)}; // corta el video MAKI_ULT_TRIM s antes del final
- try{video.play().then(()=>{requestAnimationFrame(()=>box.classList.add('visible'));requestAnimationFrame(cutT);try{makiSong.currentTime=0;makiSongOn=true;makiSong.play().catch(()=>{})}catch(e){}}).catch(()=>finishMakiUltimate(true))}
- catch(e){finishMakiUltimate(true)}
- return true;
 }
 function updateSword(dt){
  const s=player.sw;if(!s)return;const c=meleeC(),h=c.arc/2,f=c.fx,u=c.ult,U=s.ult;

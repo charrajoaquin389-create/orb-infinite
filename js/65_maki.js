@@ -29,3 +29,34 @@ updateSword=function(dt){const m=player.mk,s=player.sw;if(!m||!s)return _up(dt);
 drawMakiButton=function(cx,cy,r,pressed){_btn(cx,cy,r,pressed);if(!mkAw())return;const n=player.mk.ch===undefined?CARGAS:player.mk.ch;
  for(let i=0;i<CARGAS;i++){ctx.fillStyle=i<n?'#ff7d9a':'rgba(255,255,255,.2)';ctx.beginPath();ctx.arc(cx+(i-1)*12,cy-r-8,4.5,0,7);ctx.fill()}};
 })();
+/* Ulti: escena corta en el juego (Mai le deja la espada → Maki corta todo → Despertar). Reemplaza al video. */
+(()=>{
+const DUR=1.6,CORTE=1.1; // el mundo queda quieto hasta CORTE
+let fx=null;const _upd=update,_draw=draw,k=(a,b)=>Math.max(0,Math.min(1,(fx.t-a)/(b-a)));
+window.startMakiUltimate=function(){
+ if(!player||!player.mk||!player.sw||scene!=='play'||paused||over||mkAw()||(fx&&fx.p===player)||player.sw.ult.charge<CHARS.maki.melee.ult.max)return false;
+ player.sw.ult.charge=0;fx={p:player,t:0,hecho:false};
+ try{makiSong.currentTime=0;makiSongOn=true;makiSong.play().catch(()=>{})}catch(e){}
+ return true};
+update=function(dt){if(fx&&fx.p!==player)fx=null;
+ if(fx){fx.t+=dt;if(!fx.hecho){if(fx.t<CORTE)return;fx.hecho=true;makiAwaken()}if(fx.t>=DUR)fx=null}
+ return _upd(dt)};
+function texto(t,y,size,a,col){ctx.globalAlpha=a;ctx.font='900 '+size+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=size/8;ctx.strokeStyle='#14040a';ctx.strokeText(t,W/2,y);ctx.fillStyle=col;ctx.fillText(t,W/2,y);ctx.globalAlpha=1}
+draw=function(){_draw();if(!fx||fx.p!==player)return;
+ const px=player.x-cam.x,py=player.y-cam.y;ctx.save();ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+ if(!fx.hecho){
+  ctx.fillStyle='rgba(8,2,6,'+0.9*k(0,0.25)+')';ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.translate(-cam.x,-cam.y);orb(player,1);ctx.restore();
+  const v=k(0.05,0.5),lx=px+90*(1-v),ly=py-110*(1-v); // la luz de Mai se acerca a Maki
+  const g=ctx.createRadialGradient(lx,ly,0,lx,ly,50);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(255,125,154,0)');
+  ctx.globalAlpha=1-k(0.5,0.75);ctx.fillStyle=g;ctx.beginPath();ctx.arc(lx,ly,50,0,7);ctx.fill();ctx.globalAlpha=1;
+  texto('Mai…',py+70,22,k(0.1,0.3)*(1-k(0.55,0.7)),'#ffe1e8');
+  if(fx.t>0.5)drawAwSword(px,py,-Math.PI/2,70+190*k(0.5,0.85),1,false);
+  texto('DESTRUIRLO TODO',H*0.8,Math.min(54,W/13)*(1.5-0.5*k(0.65,0.8)),k(0.65,0.75),'#ff7d9a');
+ }else{
+  const s=k(CORTE,DUR);ctx.fillStyle='rgba(255,235,240,'+0.75*Math.max(0,1-s*3)+')';ctx.fillRect(0,0,W,H);
+  ctx.lineCap='round';for(let i=0;i<7;i++){const a=i*2.4+0.5,cx=W*(0.2+(i*0.37)%0.65),cy=H*(0.2+(i*0.53)%0.65),L=Math.hypot(W,H),dx=Math.cos(a)*L,dy=Math.sin(a)*L;
+   for(const[w,col]of[[22*(1-s),'#d95478'],[6*(1-s),'#fff']]){ctx.lineWidth=w+0.1;ctx.strokeStyle=col;ctx.globalAlpha=1-s;ctx.beginPath();ctx.moveTo(cx-dx,cy-dy);ctx.lineTo(cx+dx,cy+dy);ctx.stroke()}}
+ }
+ ctx.restore()};
+})();
