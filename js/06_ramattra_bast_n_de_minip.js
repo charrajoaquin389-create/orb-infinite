@@ -659,7 +659,7 @@ function svChip(){ // indicador del arma actual (teclado); en táctil lo hace el
  ctx.strokeStyle='#3fe0d0';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x,y,150,26,8);ctx.stroke();
  ctx.fillStyle='#3fe0d0';ctx.beginPath();ctx.roundRect(x+4,y+4,18,18,5);ctx.fill();
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#03201c';ctx.font='bold 12px system-ui';ctx.fillText('1',x+13,y+14);
- ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText(sw?'Esp. '+svSwordT().n.toLowerCase():svBowT().n,x+28,y+14);
+ ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.fillText(sw?'Esp. '+svSwordT().n.toLowerCase():svBowT().n,x+28,y+14);
  ctx.textAlign='right';ctx.fillStyle='#8fe9ff';ctx.font='11px system-ui';ctx.fillText('→ '+(sw?'Arco':'Espada'),x+144,y+14);
  ctx.restore();ctx.textBaseline='alphabetic';
 }
