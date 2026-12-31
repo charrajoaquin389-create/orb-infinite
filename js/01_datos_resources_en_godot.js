@@ -58,7 +58,7 @@ const CHARS={
   ult:{name:'VISIÓN ABSOLUTA · JUICIO DEL VIENTO',max:100,perHit:2.8,dur:4,
    theme:{fill:'#38cf88',hot:['#edfff5','#70f5b0'],name:'#aaffd0',textFull:'#06271a'}}},
   steve:{name:'Steve',color:'#1fcfb4',hp:150,speed:225,sv:true,w:{dmg:14,rate:1.5,speed:0,range:120,pellets:1,spread:0,r:0},
-  sword:{windup:0.24,strike:0.90,recovery:0.20,arc:Math.PI/2,len:80,size:0.67,ult:4},
+  sword:{windup:0.20,strike:0.1,recovery:0.18,arc:Math.PI/2,len:80,size:0.67,ult:4},
   bow:{range:680,r:5},
   // EVOLUCIÓN DE ARMAS (tecla 3, js/66): cada baja da EXP. cost = EXP para pasar al nivel siguiente
   evo:{cost:[10,25,45],bossXp:10,
