@@ -15,7 +15,7 @@ startMakiDash=function(){const m=player.mk;if(!m||!player.health.alive)return;
  if(m.cd>0)return;_dash();m.esq=false;
  if(aw){m.ch--;m.cd=m.ch>0?0:RECARGA-(m.rech||0)}};
 updateSword=function(dt){const m=player.mk,s=player.sw;if(!m||!s)return _up(dt);
- const antes=s.state;for(const[c,d]of TAJOS)c.dmg=m.crit?d*2:d;
+ const antes=s.state;for(const[c,d]of TAJOS)c.dmg=(m.nube?d*1.25:d)*(m.crit?2:1);
  _up(dt);for(const[c,d]of TAJOS)c.dmg=d;
  if(antes==='strike'&&s.state!=='strike'&&s.hit.size)m.crit=false; // el tajo doble se gasta al conectar
  const c=meleeC();
@@ -59,4 +59,50 @@ draw=function(){_draw();if(!fx||fx.p!==player)return;
    for(const[w,col]of[[22*(1-s),'#d95478'],[6*(1-s),'#fff']]){ctx.lineWidth=w+0.1;ctx.strokeStyle=col;ctx.globalAlpha=1-s;ctx.beginPath();ctx.moveTo(cx-dx,cy-dy);ctx.lineTo(cx+dx,cy+dy);ctx.stroke()}}
  }
  ctx.restore()};
+})();
+/* Herramientas malditas: [2] alterna Naginata ⇄ Nube Juguetona, con un golpe de entrada */
+(()=>{
+const RECARGA=3;
+const ARMAS=[CHARS.maki.melee,MAKI_AW_MELEE].map(c=>({c,len:c.len,as:c.as,arc:c.arc}));
+const equipar=m=>{for(const a of ARMAS){a.c.len=m.nube?a.len*0.76:a.len;a.c.as=m.nube?a.as*0.74:a.as;a.c.arc=m.nube?a.arc*1.25:a.arc}};
+function golpear(e,dmg){const d=e.health.damage(dmg);if(d>0){addDmg(e.x,e.y,d,'#ffd5df');burst(e.x,e.y,'#f46b91',6)}}
+function empujar(e,dist){if(e.t.still)return;knock(e,e.x-player.x,e.y-player.y,e.bo?20:dist);if(!e.bo)e.nube=0.22}
+function cambiar(){const m=player.mk;if(!m||m.cam>0||!player.health.alive)return;
+ m.nube=!m.nube;m.cam=RECARGA;equipar(m);player.sw.state='idle';player.sw.t=0;
+ const R=m.nube?115:150,col=m.nube?'255,70,70':'255,125,154';
+ for(const e of enemies)if(e.health.alive&&Math.hypot(e.x-player.x,e.y-player.y)<R+e.r){golpear(e,m.nube?14:20);if(m.nube)empujar(e,120)}
+ rings.push({x:player.x,y:player.y,t:0,max:0.3,r0:player.r,r1:R,col,w:8});shake=Math.max(shake,6);
+ banner={t:0.7,max:0.7,text:m.nube?'NUBE JUGUETONA':'NAGINATA',col:'rgb('+col+')'}}
+const _up=updateSword;
+updateSword=function(dt){const m=player.mk,s=player.sw;if(!m||!s)return _up(dt);
+ equipar(m);m.cam=Math.max(0,(m.cam||0)-dt);if(m.pide){m.pide=false;cambiar()}
+ _up(dt);
+ if(!m.dados||!s.hit.size)m.dados=new Set();
+ if(m.nube)for(const e of s.hit)if(!m.dados.has(e)){m.dados.add(e);empujar(e,80)}
+ for(const e of enemies)if(e.nube>0){e.nube-=dt;const v=Math.hypot(e.kvx,e.kvy)||1;
+  if(e.health.alive&&solidAt(e.x+e.kvx/v*(e.r+10),e.y+e.kvy/v*(e.r+10))){ // choca contra la pared
+   e.nube=0;e.kt=0;e.stun=1;golpear(e,25);shake=Math.max(shake,8);
+   rings.push({x:e.x,y:e.y,t:0,max:0.3,r0:e.r,r1:e.r+45,col:'255,224,120',w:5})}}};
+addEventListener('keydown',e=>{if(e.code==='Digit2'&&!e.repeat&&scene==='play'&&!paused&&player&&player.mk)player.mk.pide=true});
+addEventListener('touchstart',e=>{if(scene!=='play'||paused||!cfg.touch||!player||!player.mk||e.target!==cv)return;
+ const r=cv.getBoundingClientRect(),B=abPos(1);
+ for(const t of e.changedTouches)if(Math.hypot((t.clientX-r.left)*W/r.width-B.x,(t.clientY-r.top)*H/r.height-B.y)<B.r+12){player.mk.pide=true;e.preventDefault();e.stopImmediatePropagation()}},{capture:true,passive:false});
+const _ab=abCount;abCount=function(){return player.mk?2:_ab()};
+function boton(x,y,r){const m=player.mk,f=(m.cam||0)/RECARGA;ctx.save();ctx.globalAlpha=f?0.68:1;ctx.fillStyle='rgba(10,12,18,.78)';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+ ctx.strokeStyle=m.nube?'#ff5a5a':'#f27a9b';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(x,y,r-1,-Math.PI/2,-Math.PI/2+6.283*(1-f));ctx.stroke();
+ ctx.fillStyle='#fff';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(m.nube?'NUBE':'NAGI',x,y-3);ctx.fillText('2',x,y+r*0.5);ctx.restore()}
+const _t=drawMakiTouch,_h=drawMakiHud;
+drawMakiTouch=function(){_t();if(player.mk){const B=abPos(1);boton(B.x,B.y,B.r)}};
+drawMakiHud=function(){_h();if(player.mk)boton(W-52,H-190,24)};
+function nube(px,py,ang,len,golpe){ctx.save();ctx.translate(px,py);ctx.rotate(ang);ctx.translate(player.r*0.8,0);
+ const L=(len-player.r*0.8)/3,q=golpe?0:9;ctx.lineCap='round';
+ let x=0,y=0;for(let i=0;i<3;i++){const nx=x+L-5,ny=i===1?-q:q*(i?1:0);
+  ctx.strokeStyle='#d9b25f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+7,y);ctx.stroke();
+  for(const[w,c]of[[10,'#2a070b'],[7,'#b3202c'],[2,'#ff7a70']]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x+7,y);ctx.lineTo(nx,ny);ctx.stroke()}
+  x=nx;y=ny}
+ ctx.restore()}
+const _nag=drawNaginata,_aw=drawAwSword,con=f=>function(px,py,ang,len,gl,thr){return player.mk&&player.mk.nube?nube(px,py,ang,len,thr):f(px,py,ang,len,gl,thr)};
+drawNaginata=con(_nag);drawAwSword=con(_aw);
+const _ult=window.startMakiUltimate;
+window.startMakiUltimate=function(){const ok=_ult();if(ok){player.mk.nube=false;equipar(player.mk)}return ok};
 })();
