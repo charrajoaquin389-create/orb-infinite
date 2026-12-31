@@ -20,7 +20,7 @@ function bsNear(){let near=null,nd=720;for(const e of enemies){if(!e.health.aliv
  return bsFree()}
 const bsScreen=(wx,wy)=>[W/2+(wx-cam.x-W/2)*zoomV,H/2+(wy-cam.y-H/2)*zoomV];
 function bsCursor(a){const[x,y]=bsScreen(player.x+a.ux*a.dist,player.y+a.uy*a.dist);mraw.x=x;mraw.y=y;syncMouse();tj.rx=x;tj.ry=y}
-const bsDrag=(ux,uy,am)=>({ux,uy,dist:3+318*Math.min(1,am)});
+const bsDrag=(ux,uy,am)=>{const m=Math.min(1,am);return{ux,uy,dist:m<=BS.tap?0:340*m}};
 // ---- dedos ----
 function bsStart(t,x,y){
  const U=ultPos();
@@ -36,10 +36,8 @@ function bsEnd(id,cancel){
  // los de «mantener» ya atacaron mientras estaba el dedo; solo falta cubrir el toque muy corto
  const quick=!bs.drag&&stats.shots===bs.s0&&performance.now()-bs.t0<BS.tapMs;
  if(id===tj.aid&&!cancel&&!paused&&!over&&(!bsHold()||quick)&&!bsUltOn()){
-  const aimed=tj.am>BS.tap;
-  if(aimed||!bs.drag){ // arrastró y volvió al centro = cancelado
-   const a=aimed?bsDrag(tj.dx,tj.dy,tj.am):performance.now()-bs.t0<BS.tapMs?bsNear():bsFree(),burst=BS.burst[charId];
-   bs.fire={a,t:0,shots:stats.shots,min:burst||0.05,max:burst||BS.wait,burst:!!burst};bsCursor(a)}
+  const a=bs.drag?bsDrag(tj.dx,tj.dy,tj.am):performance.now()-bs.t0<BS.tapMs?bsNear():bsFree(),burst=BS.burst[charId];
+  bs.fire={a,t:0,shots:stats.shots,min:burst||0.05,max:burst||BS.wait,burst:!!burst};bsCursor(a);
  }
  if(id===tj.uid&&!cancel&&!paused&&!over&&(bs.uam>BS.tap||!bs.udrag)){
   bs.aim=bs.uam>BS.tap?bsDrag(bs.ux,bs.uy,bs.uam):bsNear();bs.ut=0.35;bsCursor(bs.aim);
@@ -91,7 +89,7 @@ function bsSuper(U,fr){
  [[0.2,-1],[-0.6,0.12],[-0.05,0.12],[-0.25,1],[0.6,-0.18],[0.05,-0.18]].forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](U.x+x*s,U.y+y*s-U.r*0.05));ctx.closePath();ctx.fill();ctx.stroke();
 }
 function bsGuide(a,col){ // banda que muestra hacia dónde va a salir
- const[x0,y0]=bsScreen(player.x,player.y),[x1,y1]=bsScreen(player.x+a.ux*Math.max(a.dist,110),player.y+a.uy*Math.max(a.dist,110)),w=player.r*zoomV*1.1;
+ const[x0,y0]=bsScreen(player.x,player.y),[x1,y1]=bsScreen(player.x+a.ux*a.dist,player.y+a.uy*a.dist),w=player.r*zoomV*1.1;
  ctx.save();ctx.lineCap='round';ctx.strokeStyle='rgba('+col+',.26)';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
  bsCircle(x1,y1,w*0.55,'rgba('+col+',.3)','rgba('+col+',.85)',2);ctx.restore()}
 drawTouchUI=function(){
