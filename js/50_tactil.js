@@ -2,7 +2,7 @@
 // Mover: joystick estático (la base no se mueve; solo responde si el toque empieza sobre él o cerca). Atacar: arrastrar apunta, soltar ataca; toque corto = al enemigo más cercano; mantener sin arrastrar = sin auto apuntado; volver al centro = cancelar.
 // Ulti: igual que atacar, desde su botón. Solo cambia el celular/tablet; en PC no se toca nada.
 const BS={tap:0.28,key:'orbArena.bs.v1',
- hold:['lin','orion','prisma'],          // estos atacan mientras mantenés (combo / succión / carga)
+ hold:['lin','orion','prisma','silbador'], // estos atacan mientras mantenés (combo / succión / carga / flecha)
  burst:{ramattra:0.7,jotaro:0.55},       // cadencia rápida: al soltar dispara una ráfaga de estos segundos
  wait:0.7,                               // máximo que espera un ataque que todavía está recargando
  tapMs:200,                              // menos que esto es toque corto (auto apunta); más es mantener
