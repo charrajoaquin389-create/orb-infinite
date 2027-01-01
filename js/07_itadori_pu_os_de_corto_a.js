@@ -283,8 +283,9 @@ function drawAwakenBar(){ // barra de la ulti de Maki una vez despierta: llena y
 }
 function drawChargeBar(u,charge){ // barra normal: carga 0-100% / LISTA
  const th=u.theme,full=charge>=u.max,pct=charge/u.max;achUltCharge(u,charge);achCB=true;
- drawUltBar(u.name,th,full,(bx,by,bw,bh)=>{ctx.fillStyle=full?(Math.sin(performance.now()/120)>0?th.hot[0]:th.hot[1]):th.fill;ctx.fillRect(bx,by,bw*pct,bh)},
-  full?'¡LISTA! ESPACIO / Q':Math.floor(pct*100)+'%',full?th.textFull:'#e6ebf5');achCB=false;
+ drawUltBar(u.name,th,full,(bx,by,bw,bh)=>{if(th.paint){th.paint(bx,by,bw,bh,pct,full);return} // relleno propio del personaje (Choso: sangre)
+  ctx.fillStyle=full?(Math.sin(performance.now()/120)>0?th.hot[0]:th.hot[1]):th.fill;ctx.fillRect(bx,by,bw*pct,bh)},
+  full?'¡LISTA! ESPACIO / Q':Math.floor(pct*100)+'%',full&&!th.paint?th.textFull:'#e6ebf5');achCB=false;
 }
 function drawWaves(){
  const s=player.sw;if(!s||!s.wv.list.length)return;const W0=CHARS[charId].melee.wave;

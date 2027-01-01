@@ -273,11 +273,46 @@ function drawBloodBeam(b,k){ // un rayo de sangre (k: 1 entero → 0 apagado). L
  if(!b.done){const g=ctx.createRadialGradient(hx,hy,0,hx,hy,w*3);g.addColorStop(0,P[3]);g.addColorStop(1,P[4]);ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(hx,hy,w*3,0,7);ctx.fill()}
  ctx.restore();
 }
+// ---- BARRA DE ULTI «DE SANGRE»: el líquido sube de a poco, se agita al cargar, burbujea, gotea y late cuando está lista ----
+const chSg={v:0,to:0,slosh:0,at:0};
+function chBloodFill(bx,by,bw,bh,pct,full){
+ const now=performance.now()/1000,dt=Math.min(0.05,now-chSg.at),t=now;chSg.at=now;pct=Math.max(0,Math.min(1,pct));
+ if(pct>chSg.to+0.001)chSg.slosh=1; // entró sangre: se agita
+ chSg.to=pct;chSg.v+=(pct-chSg.v)*Math.min(1,dt*7);chSg.slosh=Math.max(0,chSg.slosh-dt*1.6);
+ const v=chSg.v,s=chSg.slosh,beat=full?Math.pow(Math.max(0,Math.sin(t*5.2)),8)+0.6*Math.pow(Math.max(0,Math.sin(t*5.2-0.9)),8):0; // latido doble
+ ctx.fillStyle='#1c060b';ctx.fillRect(bx,by,bw,bh);
+ if(v<=0.002)return;
+ const front=bx+bw*v,amp=full?0:2.5+4*s,top=x=>full?by:by+2.5+Math.sin(x*0.06+t*4)*(1.2+2*s)+Math.sin(x*0.13-t*6)*(0.6+s);
+ const liquido=()=>{ctx.beginPath();ctx.moveTo(bx,by+bh);ctx.lineTo(bx,top(bx));for(let x=bx+6;x<front;x+=6)ctx.lineTo(x,top(x));
+  ctx.lineTo(front,top(front));for(let i=1;i<=16;i++)ctx.lineTo(front+Math.sin(i*0.45+t*6)*amp,by+bh*i/16);ctx.closePath()};
+ ctx.save();liquido();
+ const g=ctx.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,'#e0142e');g.addColorStop(0.45,'#a8001c');g.addColorStop(1,'#4d000c');ctx.fillStyle=g;ctx.fill();ctx.clip();
+ for(let i=0;i<14;i++){const k=(t*(0.35+(i%5)*0.09)+i*0.37)%1,x=bx+((i*0.618+0.05)%1)*bw*v+Math.sin(t*2+i)*3,r=1+(i%3)*0.8; // burbujas que suben
+  ctx.globalAlpha=0.55*(1-k);ctx.strokeStyle='#ff9aa8';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,by+bh-k*bh,r,0,7);ctx.stroke()}
+ ctx.globalAlpha=0.28;ctx.fillStyle='#3a0008';for(let i=0;i<5;i++){const x=bx+((i*0.23+t*0.05)%1)*bw;ctx.beginPath();ctx.ellipse(x,by+bh*0.7+Math.sin(t*1.7+i*2)*3,22,4,Math.sin(t+i)*0.2,0,7);ctx.fill()} // vetas espesas
+ if(beat>0){ctx.globalAlpha=0.45*beat;ctx.fillStyle='#ff4d63';ctx.fillRect(bx,by,bw,bh)}
+ ctx.restore();
+ ctx.strokeStyle='rgba(255,140,155,.85)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(bx,top(bx));for(let x=bx+6;x<front;x+=6)ctx.lineTo(x,top(x));ctx.lineTo(front,top(front));
+ if(!full)for(let i=1;i<=16;i++)ctx.lineTo(front+Math.sin(i*0.45+t*6)*amp,by+bh*i/16);ctx.stroke(); // brillo del borde
+ if(s>0.05&&!full){ctx.fillStyle='#d3102a';for(let i=0;i<5;i++){const k=(t*2.4+i*0.21)%1;ctx.globalAlpha=s*(1-k*0.5);ctx.beginPath();ctx.arc(front+26*(1-k),by+4+((i*7)%14)+k*k*4,2.4-i%2,0,7);ctx.fill()}ctx.globalAlpha=1} // gotas que entran
+}
+function chBloodDrips(full){ // gotas que cuelgan y caen por debajo de la barra, solo donde ya hay sangre
+ const bw=380,bx=(W-bw)/2,y0=H-28,t=performance.now()/1000,v=chSg.v;
+ ctx.save();
+ [0.07,0.22,0.41,0.58,0.73,0.9].forEach((p,i)=>{
+  if(p>v)return;
+  const x=bx+bw*p,k=(t*(full?0.9:0.45)+i*0.43)%1,len=Math.min(1,k/0.6)*(5+(i%3)*2);
+  ctx.fillStyle='#a8001c';
+  if(k<0.6){ctx.beginPath();ctx.moveTo(x-4,y0);ctx.quadraticCurveTo(x-1.2,y0+1,x-1.2,y0+len);ctx.arc(x,y0+len,2.2,Math.PI,0,true);ctx.quadraticCurveTo(x+1.2,y0+1,x+4,y0);ctx.closePath();ctx.fill()}
+  else{const f=(k-0.6)/0.4;ctx.globalAlpha=1-f;ctx.beginPath();ctx.arc(x,y0+len+f*f*18,2.2,0,7);ctx.fill();ctx.globalAlpha=1}});
+ ctx.restore();
+}
+CHARS.choso.ult.theme=Object.assign({},CHARS.choso.ult.theme,{paint:chBloodFill});
 function drawChosoHud(){
  const ch=player.ch,V=CHARS.choso.conv,u=CHARS.choso.ult,L=player.ul,o=ch.orb;
- if(ch.fm){const fm=ch.fm;drawUltBar(u.name,u.theme,true,(bx,by,bw,bh)=>{ctx.fillStyle='#2a1218';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=u.theme.fill;ctx.fillRect(bx,by,bw*Math.min(1,fm.t/CH_FORM.T),bh)},'FORMANDO','#fff')}
- else if(o){const left=o.ph==='fly'?1:o.ph==='burst'?Math.max(0,1-o.t/u.burstT):0;drawUltBar(u.name,u.theme,true,(bx,by,bw,bh)=>{ctx.fillStyle='#2a1218';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=u.theme.fill;ctx.fillRect(bx,by,bw*left,bh)},o.ph==='fly'?'LANZADA':'ACTIVA','#fff')}
- else drawChargeBar(u,L.charge);
+ if(ch.fm){const fm=ch.fm;drawUltBar(u.name,u.theme,true,(bx,by,bw,bh)=>chBloodFill(bx,by,bw,bh,fm.t/CH_FORM.T,false),'FORMANDO','#fff')}
+ else if(o){const left=o.ph==='fly'?1:o.ph==='burst'?Math.max(0,1-o.t/u.burstT):0;drawUltBar(u.name,u.theme,true,(bx,by,bw,bh)=>chBloodFill(bx,by,bw,bh,left,false),o.ph==='fly'?'LANZADA':'ACTIVA','#fff')}
+ else{drawChargeBar(u,L.charge);chBloodDrips(L.charge>=u.max)}
  // medidor de sangre (compacto, sobre la barra de ulti)
  const bw=17*V.hits,bh=7,bx=(W-bw)/2,by=H-84,p=ch.bl/V.hits,pu=0.5+0.5*Math.sin(performance.now()/110);
  ctx.fillStyle='rgba(10,12,18,.8)';ctx.fillRect(bx-2,by-2,bw+4,bh+4);ctx.fillStyle='#2a1218';ctx.fillRect(bx,by,bw,bh);
