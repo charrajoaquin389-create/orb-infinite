@@ -16,7 +16,8 @@ function sfxBPTick(p){if(!sfxOk('bpt',70))return;const f=220+p*700;sfxTone(f,f*1
 function sfxBPFire(p){if(!sfxOk('bpf',100))return;sfxTone(1500+p*500,160,0.3,0.2,'sawtooth');sfxHiss('highpass',2500,9000,0.28,0.2,1);sfxTone(100,45,0.5,0.24,'sine');sfxTone(700,2400,0.12,0.06,'square')} // disparo: chasquido agudo y golpe grave
 function sfxBPEmpty(){if(!sfxOk('bpe',200))return;sfxTone(150,90,0.16,0.1,'square')} // sin sangre suficiente
 function chHeld(){return tj.cid>=0||(!!keys.Digit2&&!tj.o2)} // [2] mantenida (tecla o dedo sobre el botón táctil)
-function chBPDmg(ch){const B=CHARS.choso.bp;return B.dmgMin+(B.dmgMax-B.dmgMin)*Math.min(1,ch.cg/B.tMax)} // 30 sin cargar → 40 con la carga completa
+const chBPMinT=()=>{const B=CHARS.choso.bp;return B.tMax*B.min/B.use}; // carga mínima para disparar: la que gasta B.min de sangre
+function chBPDmg(ch){const B=CHARS.choso.bp,t0=chBPMinT();return B.dmgMin+(B.dmgMax-B.dmgMin)*Math.max(0,Math.min(1,(ch.cg-t0)/(B.tMax-t0)))} // 18 con la carga mínima → 40 con la completa
 function chFire(){
  const ch=player.ch,B=CHARS.choso.bp,p=Math.min(1,ch.cg/B.tMax),a=player.ang,ux=Math.cos(a),uy=Math.sin(a),x0=player.x+ux*player.r*0.6,y0=player.y+uy*player.r*0.6;
  let L=B.range;for(let d=0;d<=B.range;d+=8)if(solidAt(x0+ux*d,y0+uy*d)){L=Math.max(0,d-8);break} // las paredes lo detienen; los enemigos no
@@ -58,7 +59,7 @@ function chBPUpdate(dt,ch){
   const p=ch.cg/B.tMax;
   if(ch.tk<=0){ch.tk=0.1;sfxBPTick(p)}
   if(parts.length<150*Q.p&&Math.random()<dt*(18+30*p)){const ang=Math.random()*6.283,d=player.r+26+Math.random()*16,m=0.22;parts.push({x:player.x+Math.cos(ang)*d,y:player.y+Math.sin(ang)*d,vx:-Math.cos(ang)*d/m,vy:-Math.sin(ang)*d/m,t:m,max:m,color:Math.random()<0.5?'#ff4d67':'#8f0a1e',s:2+Math.random()*2.5})} // gotas que convergen hacia Choso
-  if(!k){chFire();ch.cs=false;ch.cg=0;ch.cr=B.recover}
+  if(!k&&(ch.cg>=chBPMinT()-1e-3||ch.bl<=0)){chFire();ch.cs=false;ch.cg=0;ch.cr=B.recover} // si soltás antes, sigue cargando hasta el mínimo y sale solo (spamear no rinde más)
  }
  player.speed=C.speed*(ch.cs?B.slow:1); // durante la carga se mueve mucho más lento
  for(let i=ch.beams.length-1;i>=0;i--){
