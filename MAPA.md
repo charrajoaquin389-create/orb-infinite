@@ -283,3 +283,6 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 
 ### js/67_silbador.js
 - Silbador: héroe de flecha silbada (mantener = la flecha sigue la mira; el daño depende de su velocidad). Ulti BANDADA: 4 copias repiten el recorrido (números en SBU). Sin habilidades todavía. Nombre y colores en SB_LOOK; números en SB. En táctil está en BS.hold (js/50).
+
+### js/68_entrada_modo.js (se carga AL FINAL)
+- Animación de entrada a un modo: dos paneles en diagonal (héroe a la izquierda, modo y mapa a la derecha) antes del 3-2-1, con fondo y sonido propios. La partida queda congelada mientras dura; clic / toque / Enter / Espacio la saltean; reintentar (R) no la repite. Duración en EN (arriba del archivo). Nombre, color y descripción salen de PL_CARDS (js/11). Envuelve startGame, reset, cdTick y drawCountdown.
