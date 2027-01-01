@@ -286,3 +286,6 @@ Para pedirle cambios a la IA: pasale SOLO el archivo que corresponde (no todo el
 
 ### js/68_entrada_modo.js (se carga AL FINAL)
 - Animación de entrada a un modo: dos paneles en diagonal (héroe a la izquierda, modo y mapa a la derecha) antes del 3-2-1, con fondo y sonido propios. La partida queda congelada mientras dura; clic / toque / Enter / Espacio la saltean; reintentar (R) no la repite. Duración en EN (arriba del archivo). Nombre, color y descripción salen de PL_CARDS (js/11). Envuelve startGame, reset, cdTick y drawCountdown.
+
+### js/69_detalles_vfx.js (se carga AL FINAL)
+- Efectos chicos, solo visuales: impacto de balas (tuyas y enemigas) contra la pared, balas que se apagan al llegar al alcance, fogonazo de los enemigos que disparan, polvo al caminar, enemigos que aparecen cerca y botiquín que vuelve a estar listo. DTL.on=false apaga todo; usa el volumen FB.vol (js/34) y baja partículas con gráficos bajos. Envuelve update (compara antes y después) y dibuja con XH.und / XH.ovr.
