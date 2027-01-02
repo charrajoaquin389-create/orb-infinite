@@ -3,7 +3,7 @@
 const HUE=['#ff5d73','#ffb627','#3ddc97','#4cc9f0','#b388ff'];
 const K={every:0.34,speed:760,range:520,r:9,dmg:12,trail:3,lazoCd:4,lazoDmg:45,margin:6,minArea:2500,stain:2.6,wide:17,drops:46};
 // Ulti: dur = s tirando pintura · every = s entre goterones · range = alcance · fly = s en el aire · R = radio del charco · life = s en el piso · tick/dmg = daño cada cuánto
-const CQ={dur:2.4,every:0.13,range:430,fly:0.5,R:46,life:6,tick:0.25,dmg:11,gain:4};
+const CQ={dur:2.4,every:0.13,range:430,fly:0.5,R:46,life:6,tick:0.2,dmg:11,gain:4};
 const init=()=>({globs:[],pools:[],b:[],fx:[],sp:[],cd:0,n:0,kick:0,tr:[],acc:0,lcool:0,stain:null,prev2:false,ult:{charge:0,ph:'',t:0,next:0,i:0}});
 const hit=(e,d,col)=>{if(xhHit(e,d,col)>0){stats.hits++;const u=player.ext.ult;if(!u.ph)u.charge=Math.min(100,u.charge+CQ.gain);return true}return false};
 
