@@ -1,5 +1,5 @@
 // ---- TAHÚR (charId 'tahur'): básico = 3 cartas en orden y recarga · ulti = despliega la baraja alrededor y la lanza ----
-const thInit=()=>({ammo:3,cd:0,rl:0,cards:[],ult:{charge:0,ph:'',t:0,n:0,out:0}});
+const thInit=()=>({next:1,cd:0,cards:[],ult:{charge:0,ph:'',t:0,n:0,out:0}});
 function thCharge(n){const U=player.ext.ult;U.charge=Math.min(CHARS.tahur.ult.max,U.charge+n)}
 function thCard(x,y,a,ult){const C=CHARS.tahur.card;player.ext.cards.push({x,y,vx:Math.cos(a)*C.speed,vy:Math.sin(a)*C.speed,left:C.range,hs:new Set(),pierced:false,bounced:false,ult,spin:Math.random()*6,tr:[],dead:false})}
 function thHurt(e,d,c){const r=xhHit(e,d,'#7dffc0');if(r>0){stats.hits++;if(!c.ult)thCharge(CHARS.tahur.ult.perHit)}}
@@ -35,7 +35,6 @@ function thUpdate(dt){
  const C=CHARS.tahur.card,u=CHARS.tahur.ult,U=z.ult;
  for(const c of z.cards)thMove(c,dt);z.cards=z.cards.filter(c=>!c.dead);
  z.cd-=dt*upAtkSpeed();
- if(z.ammo<3){z.rl-=dt*upAtkSpeed();if(z.rl<=0&&(z.ammo===0||!mouse.down)){z.ammo=3;sfxTone(500,900,0.1,0.07,'triangle')}}
  if(U.ph==='deal'){ // la baraja se despliega carta por carta
   U.t+=dt;const n=Math.min(u.n,Math.floor(U.t/u.deal*u.n));if(n>U.n){U.n=n;sfxTone(400+n*30,500+n*30,0.05,0.05,'triangle')}
   if(U.t>=u.deal+u.hold){U.ph='throw';U.t=0}
@@ -46,9 +45,9 @@ function thUpdate(dt){
  }else if(U.charge>=u.max&&(keys.Space||keys.KeyQ||keys.ShiftLeft||keys.ShiftRight)){
   U.ph='deal';U.t=U.n=U.out=0;U.charge=0;sfxUlt();rings.push({x:player.x,y:player.y,t:0,max:0.5,r0:20,r1:u.ring+30,col:'255,215,102',w:5});
  }
- if(mouse.down&&z.cd<=0&&z.ammo>0){
-  thCard(player.x+Math.cos(player.ang)*player.r,player.y+Math.sin(player.ang)*player.r,player.ang,false);
-  z.ammo--;z.cd=C.every;z.rl=C.reload;stats.shots++;sfxTone(900,300,0.1,0.1,'triangle');
+ if(mouse.down&&z.cd<=0){ // 1 carta, después 2, después 3 y vuelve a 1. No se reinicia al soltar.
+  const n=z.next;for(let i=0;i<n;i++)thCard(player.x+Math.cos(player.ang)*player.r,player.y+Math.sin(player.ang)*player.r,player.ang+(i-(n-1)/2)*0.14,false);
+  z.next=n%3+1;z.cd=n===3?C.reload:C.every*2.5;stats.shots+=n;sfxTone(900,300,0.1,0.1,'triangle');
  }
 }
 function thFace(x,y,a,s,al){ // una carta: marco dorado, cara clara y rombo verde
@@ -77,7 +76,7 @@ function tahurOrb(e,alpha){ // cuerpo verde con sombrero de ala ancha y cinta do
 }
 function thHud(){
  const z=player&&player.ext;if(charId!=='tahur'||!z)return;const u=CHARS.tahur.ult,k=z.ult.charge/u.max,w=300,x=W/2-w/2,y=H-48;
- for(let i=0;i<3;i++)thFace(x-62+i*20,y+11,(i-1)*0.15,1.1,i<z.ammo?1:0.22);
+ for(let i=0;i<3;i++)thFace(x-62+i*20,y+11,(i-1)*0.15,1.1,i<z.next?1:0.22);
  ctx.save();ctx.fillStyle='rgba(6,20,14,.92)';ctx.fillRect(x,y,w,22);const g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#11995c');g.addColorStop(1,'#ffd766');ctx.fillStyle=g;ctx.fillRect(x,y,w*k,22);
  ctx.strokeStyle=k>=1?'#fff':'#d9a521';ctx.lineWidth=2.5;ctx.strokeRect(x,y,w,22);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 13px system-ui';ctx.lineWidth=4;ctx.strokeStyle='rgba(3,12,8,.85)';
  const l=u.name+(k>=1?'  ·  ESPACIO':'  '+Math.floor(k*100)+'%');ctx.strokeText(l,W/2,y+12);ctx.fillStyle='#fff';ctx.fillText(l,W/2,y+12);ctx.restore();
