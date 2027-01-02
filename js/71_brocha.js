@@ -1,9 +1,11 @@
-// ---- BROCHA (charId 'brocha'): básico = BROCHAZO animado (color de la paleta en cada disparo) · [E] o botón PINTAR = cerrar el Trazo. Sin ulti por ahora. ----
+// ---- BROCHA (charId 'brocha'): básico = BROCHAZO animado (color de la paleta en cada disparo) · [E] o botón PINTAR = cerrar el Trazo. ULTI CUADRO FINAL = lluvia de pintura que queda en el piso. ----
 (()=>{
 const HUE=['#ff5d73','#ffb627','#3ddc97','#4cc9f0','#b388ff'];
 const K={every:0.34,speed:760,range:520,r:9,dmg:12,trail:3,lazoCd:4,lazoDmg:45,margin:6,minArea:2500,stain:2.6,wide:17,drops:46};
-const init=()=>({b:[],fx:[],sp:[],cd:0,n:0,kick:0,tr:[],acc:0,lcool:0,stain:null,prev2:false,ult:{charge:0}});
-const hit=(e,d,col)=>{if(xhHit(e,d,col)>0){stats.hits++;return true}return false};
+// Ulti: dur = s tirando pintura · every = s entre goterones · range = alcance · fly = s en el aire · R = radio del charco · life = s en el piso · tick/dmg = daño cada cuánto
+const CQ={dur:2.4,every:0.13,range:430,fly:0.5,R:46,life:6,tick:0.5,dmg:10,gain:4};
+const init=()=>({globs:[],pools:[],b:[],fx:[],sp:[],cd:0,n:0,kick:0,tr:[],acc:0,lcool:0,stain:null,prev2:false,ult:{charge:0,ph:'',t:0,next:0,i:0}});
+const hit=(e,d,col)=>{if(xhHit(e,d,col)>0){stats.hits++;const u=player.ext.ult;if(!u.ph)u.charge=Math.min(100,u.charge+CQ.gain);return true}return false};
 
 // ---- Sprite del BROCHAZO: 8 cuadros en bucle por cada color de la paleta (se pintan una sola vez) ----
 const CM={ss:2.5,x0:-140,y0:-34,w:165,h:68,R:13,n:8,fps:18,size:0.75,frames:{}};
@@ -121,11 +123,63 @@ function paint(){if(charId!=='brocha'||!player.ext||!player.health.alive)return;
  stroke(P,col);
  ctx.strokeStyle='#fff';ctx.lineWidth=2.5;for(const e of list){ctx.beginPath();ctx.arc(e.x,e.y,e.r+8,0,7);ctx.stroke()}ctx.restore()}
 XH.und.push(paint);
+// ---- ULTI «CUADRO FINAL»: goterones en arco hacia donde apuntas; donde caen queda un charco que quema ----
+const poolCv={};
+function bakePool(col,v){const key=col+v;if(poolCv[key])return poolCv[key];
+ const R=CQ.R,S=R*2+44,ss=2,c=document.createElement('canvas');c.width=c.height=S*ss;const g=c.getContext('2d'),rn=rng(31+v*977),dark=DARK[col];g.scale(ss,ss);g.translate(S/2,S/2);g.lineCap='round';
+ const edge=Array.from({length:18},(_,i)=>{const a=i/18*6.283,d=R*(0.74+rn()*0.2);return{x:Math.cos(a)*d,y:Math.sin(a)*d,r:7+rn()*9}});
+ const drops=Array.from({length:7},()=>{const a=rn()*6.283,d=R+7+rn()*11;return{x:Math.cos(a)*d,y:Math.sin(a)*d,r:1.6+rn()*3.4}});
+ const layer=(fill,grow)=>{g.fillStyle=fill;g.beginPath();g.arc(0,0,R*0.76+grow,0,7);g.fill();for(const b of edge.concat(drops)){g.beginPath();g.arc(b.x,b.y,b.r+grow,0,7);g.fill()}};
+ layer(dark,3);layer(col,0);
+ // brochazos en remolino y brillos de pintura fresca
+ const arc=(r,a,len,w,st)=>{g.strokeStyle=st;g.lineWidth=w;g.beginPath();g.arc((rn()-0.5)*8,(rn()-0.5)*8,r,a,a+len);g.stroke()};
+ for(let i=0;i<5;i++)arc(R*(0.22+i*0.13),rn()*6.283,1.4+rn()*1.6,4+rn()*4,mix(col,dark,0.45));
+ for(let i=0;i<6;i++)arc(R*(0.18+i*0.12),rn()*6.283,0.7+rn()*1.2,1.5+rn()*2.5,mix(col,'#ffffff',0.5));
+ g.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<4;i++){g.beginPath();g.ellipse(-R*0.45+rn()*R*0.5,-R*0.5+rn()*R*0.4,4-i*0.7,2-i*0.3,-0.6,0,7);g.fill()}
+ return poolCv[key]=c}
+function aim(){ // en el celu, sin el stick de apuntar, va sola al enemigo más cercano
+ if(cfg.touch&&tj.aid<0){let best=null,bd=CQ.range;for(const e of enemies){const d=Math.hypot(e.x-player.x,e.y-player.y);if(xhAlive(e)&&d<bd){best=e;bd=d}}if(best)return[best.x,best.y]}
+ return[xhMx(),xhMy()]}
+function cast(z){const u=z.ult;u.ph='on';u.charge=0;u.t=0;u.next=0.22;u.i=0;sfxUlt();shake=Math.max(shake,9);
+ banner={t:1.6,max:1.6,text:'¡CUADRO FINAL!',col:'#e5d4ff'};
+ HUE.forEach((c,i)=>{rings.push({x:player.x,y:player.y,t:0,max:0.3+i*0.07,r0:12,r1:70+i*22,col:[1,3,5].map(k=>parseInt(c.slice(k,k+2),16)).join(),w:5});burst(player.x,player.y,c,5)})}
+function lob(z){const u=z.ult,[mx,my]=aim(),dx=mx-player.x,dy=my-player.y,d=Math.hypot(dx,dy)||1,k=Math.min(1,CQ.range/d),sa=Math.random()*6.283,sr=Math.sqrt(Math.random())*38;
+ let x=player.x+dx*k+Math.cos(sa)*sr,y=player.y+dy*k+Math.sin(sa)*sr;
+ for(let i=0;i<24&&solidAt(x,y);i++){x+=(player.x-x)*0.1;y+=(player.y-y)*0.1} // si apuntas a una pared, cae antes
+ const col=HUE[u.i%HUE.length];z.globs.push({x0:player.x,y0:player.y,x,y,t:0,col,v:u.i%3,h:55+Math.hypot(x-player.x,y-player.y)*0.16});u.i++;z.kick=0.12;
+ if(sfxOk('brlob',90)){sfxHiss('bandpass',900,300,0.14,0.14,1.1);sfxTone(240,520,0.12,0.05,'sine')}}
+function ultimate(z,dt){const u=z.ult;
+ if(!u.ph&&u.charge>=100&&(keys.Space||keys.KeyQ||keys.ShiftLeft||keys.ShiftRight))cast(z);
+ if(u.ph){u.t+=dt;u.next-=dt;while(u.next<=0&&u.t<CQ.dur){u.next+=CQ.every;lob(z)}if(u.t>=CQ.dur)u.ph=''}
+ for(const q of z.globs){q.t+=dt;if(q.t>=CQ.fly){splash(z,q.x,q.y,Math.atan2(q.y-q.y0,q.x-q.x0),true,q.col);z.pools.push({x:q.x,y:q.y,col:q.col,v:q.v,t:0,rot:Math.random()*6.283});shake=Math.max(shake,3)}}
+ z.globs=z.globs.filter(q=>q.t<CQ.fly);
+ for(const q of z.pools)q.t+=dt;z.pools=z.pools.filter(q=>q.t<CQ.life);
+ for(const e of enemies){if(e.brT>0)e.brT-=dt;if(e.brT>0||!xhAlive(e))continue;
+  const q=z.pools.find(q=>Math.hypot(e.x-q.x,e.y-q.y)<CQ.R+e.r*0.4);if(!q)continue; // un solo daño aunque haya charcos encimados
+  e.brT=CQ.tick;if(xhHit(e,CQ.dmg,q.col)>0)burst(e.x,e.y+e.r*0.6,q.col,4)}}
+function pools(){if(charId!=='brocha'||!player.ext)return;const z=player.ext,u=z.ult,now=performance.now()/1000;ctx.save();
+ if(u.ph&&u.t<0.6){ctx.fillStyle='rgba(12,6,30,'+0.34*(1-u.t/0.6)+')';ctx.fillRect(player.x-1100,player.y-800,2200,1600)} // oscurece el piso al lanzar
+ for(const q of z.pools){const k=Math.min(1,q.t/0.24),pop=1+2.4*(k-1)**3+1.4*(k-1)**2,end=Math.min(1,(CQ.life-q.t)/1.1),sc=Math.max(0.01,pop*(0.7+0.3*end)*(1+0.025*Math.sin(now*3+q.rot))),S=CQ.R*2+44;
+  ctx.save();ctx.translate(q.x,q.y);ctx.globalAlpha=0.86*end;ctx.scale(sc,sc);ctx.rotate(q.rot);ctx.drawImage(bakePool(q.col,q.v),-S/2,-S/2,S,S);ctx.restore();
+  ctx.globalAlpha=end; // burbujas que crecen y revientan
+  for(let i=0;i<(Q.p<1?1:3);i++){const t=now*0.9+i*0.37+q.rot,c=Math.floor(t),f=t-c,a=c*2.4+i*2.1+q.rot,d=CQ.R*(0.15+0.5*Math.abs(Math.sin(c*7.3+i))),bx=q.x+Math.cos(a)*d,by=q.y+Math.sin(a)*d,r=1.5+4.5*f;
+   ctx.lineWidth=1.6;ctx.strokeStyle=mix(q.col,'#ffffff',0.65);ctx.beginPath();ctx.arc(bx,by,f<0.85?r:r*(1+(f-0.85)*5),0,7);if(f<0.85){ctx.fillStyle=q.col;ctx.fill()}ctx.stroke()}}
+ ctx.globalAlpha=0.8;ctx.setLineDash([7,6]);ctx.lineWidth=2.5;for(const q of z.globs){ctx.strokeStyle=DARK[q.col];ctx.beginPath();ctx.arc(q.x,q.y,CQ.R*(0.5+0.5*q.t/CQ.fly),0,7);ctx.stroke()} // aviso de dónde cae
+ ctx.restore()}
+function globs(){const z=player.ext;ctx.save();
+ for(const q of z.globs){const at=t=>{const k=Math.max(0,t/CQ.fly);return[q.x0+(q.x-q.x0)*k,q.y0+(q.y-q.y0)*k-Math.sin(k*3.1416)*q.h,k]};
+  const[x,y,k]=at(q.t),[px,py]=at(q.t-0.03),dark=DARK[q.col],a=Math.atan2(y-py,x-px),r=10+3*Math.sin(k*3.1416);
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(q.x0+(q.x-q.x0)*k,q.y0+(q.y-q.y0)*k,r,r*0.45,0,0,7);ctx.fill();
+  const blob=(bx,by,rx,ry)=>{ctx.fillStyle=dark;ctx.beginPath();ctx.ellipse(bx,by,rx+2,ry+2,a,0,7);ctx.fill();ctx.fillStyle=q.col;ctx.beginPath();ctx.ellipse(bx,by,rx,ry,a,0,7);ctx.fill()};
+  for(let i=3;i>=1;i--){const[tx,ty]=at(q.t-i*0.045);blob(tx+Math.sin(q.t*40+i*2)*3,ty,r*(0.6-i*0.12),r*(0.55-i*0.12))}
+  blob(x,y,r*1.3,r*(0.92+0.1*Math.sin(q.t*38)));ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(x-3,y-4,3.4,1.8,-0.6,0,7);ctx.fill()}
+ ctx.restore()}
+
 function update(dt){const z=player.ext;
  z.cd-=dt*upAtkSpeed();z.kick=Math.max(0,z.kick-dt);
  trail(z,dt);
- if(mouse.down&&z.cd<=0)fire(z);
- shots(z,dt)}
+ if(mouse.down&&z.cd<=0&&!z.ult.ph)fire(z);
+ shots(z,dt);ultimate(z,dt)}
 function draw(){const z=player.ext;if(!player.health.alive)return;ctx.save();ctx.lineCap='round';
  for(const s of z.b){const gone=K.range-s.left,sx=Math.min(1,0.2+gone/95),sy=1+0.3*Math.max(0,1-s.age/0.09),end=Math.min(1,0.35+s.left/90);
   ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);ctx.globalAlpha=end;ctx.scale(sx*CM.size,s.flip*sy*CM.size);
@@ -139,22 +193,26 @@ function draw(){const z=player.ext;if(!player.health.alive)return;ctx.save();ctx
    if(k<0.5){ctx.globalAlpha=1-k*2;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,6+14*k,0,7);ctx.fill()}}
   else{const r=p.r*(1-k*k),a=Math.atan2(p.vy,p.vx),st=1+Math.min(1.8,Math.hypot(p.vx,p.vy)/120);if(r<0.3)continue;ctx.globalAlpha=1;
    for(const[col,add]of[[p.c[1],1.1],[p.c[0],0]]){ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(p.x,p.y,r*st+add,r+add,a,0,7);ctx.fill()}}}
- ctx.restore()}
+ ctx.restore();globs()}
 const dot=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()};
 function orb(e,alpha){ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;
  const k=e===player&&player.ext?player.ext.kick/0.12:0; // retroceso al disparar
  if(k>0){ctx.translate(e.x-Math.cos(player.ang)*5*k,e.y-Math.sin(player.ang)*5*k);ctx.rotate(player.ang);ctx.scale(1-0.16*k,1+0.12*k);ctx.rotate(-player.ang);ctx.translate(-e.x,-e.y)}
- dot(e.x,e.y,e.r,'#f1ead9');HUE.forEach((c,i)=>{const a=i*1.256+performance.now()/900;dot(e.x+Math.cos(a)*e.r*0.55,e.y+Math.sin(a)*e.r*0.55,e.r*0.22,c)});ctx.restore()}
-function hud(){const z=player.ext;
+ dot(e.x,e.y,e.r,'#f1ead9');HUE.forEach((c,i)=>{const a=i*1.256+performance.now()/900;dot(e.x+Math.cos(a)*e.r*0.55,e.y+Math.sin(a)*e.r*0.55,e.r*0.22,c)});
+ if(e===player&&player.ext&&player.ext.ult.ph)HUE.forEach((c,i)=>{const a=i*1.256+performance.now()/130;for(let j=0;j<4;j++){const b=a-j*0.22,d=e.r+11;dot(e.x+Math.cos(b)*d,e.y+Math.sin(b)*d,5.5-j*1.1,j?c:DARK[c]);if(!j)dot(e.x+Math.cos(b)*d,e.y+Math.sin(b)*d,4,c)}});
+ ctx.restore()}
+function hud(){const z=player.ext,u=z.ult;
+ drawChargeBar(CHARS.brocha.ult,u.ph?Math.min(99,100*(1-u.t/CQ.dur)):u.charge);
  if(cfg.touch){drawAbBtn(0,'PINTAR',z.lcool,K.lazoCd,'#ff5d73',false);return}
- ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 13px system-ui';ctx.lineWidth=3;ctx.strokeStyle='rgba(8,10,14,.85)';ctx.fillStyle=z.lcool>0?'#99a':'#fff';
- const t=z.lcool>0?'Pintar en '+Math.ceil(z.lcool)+'s':'E: pintar';ctx.strokeText(t,W/2,H-40);ctx.fillText(t,W/2,H-40);ctx.restore()}
+ xhChip(z.lcool>0?null:'PINTAR',z.lcool,K.lazoCd,'#ff5d73')}
+XH.und.push(pools);
 XH.und.push(floor);
-regChar('brocha',{arma:'Brochazo',datos:{name:'Brocha',color:'#b388ff',hp:115,speed:245,noUlt:true,w:{dmg:K.dmg,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
-  ult:{name:'',max:100,theme:{fill:'#b388ff',hot:['#fff','#ffb627'],name:'#e5d4ff',textFull:'#1d0b36'}}},
- init:()=>{HUE.forEach(frames);return init()},update,draw,hud,orb,
- info:V=>[V('media','Pelea a media distancia.'),{t:'Brochazo',d:'Mantén el clic y lanzas brochazos de colores hacia donde apuntas.'},
-  {t:'Sin ayuda automática',d:'No tiene ningún poder que funcione solo.',soon:true},{t:'[E] Trazo',d:'Tu recorrido pinta. Con E o PINTAR lo cierras y dañas a todo lo que quede encerrado.'},
-  {t:'Próximamente',d:'Todavía no tiene definitiva.',soon:true}]});
+regChar('brocha',{arma:'Brochazo',datos:{name:'Brocha',color:'#b388ff',hp:115,speed:245,w:{dmg:K.dmg,rate:0,speed:0,range:0,pellets:1,spread:0,r:0},
+  ult:{name:'CUADRO FINAL',max:100,theme:{fill:'#b388ff',hot:['#fff','#ffb627'],name:'#e5d4ff',textFull:'#1d0b36',
+  paint:(x,y,w,h,pct,full)=>{const n=HUE.length,W1=w*pct;HUE.forEach((c,i)=>{const a=w*i/n;if(W1<=a)return;ctx.fillStyle=full&&Math.sin(performance.now()/110+i)>0.5?mix(c,'#ffffff',0.35):DARK[c];ctx.fillRect(x+a,y,Math.min(w/n,W1-a),h)})}}}},
+ init:()=>{HUE.forEach(c=>{frames(c);for(let v=0;v<3;v++)bakePool(c,v)});return init()},update,draw,hud,orb,
+ info:(V,S,UL)=>[V('media','Pelea a media distancia.'),{t:'Brochazo',d:'Mantén el clic y lanzas brochazos de colores hacia donde apuntas.'},
+  {t:'Sin ayuda automática',d:'No tiene ningún poder que funcione solo.',soon:true},{t:'[1] Trazo',d:'Tu recorrido pinta. Con 1, E o PINTAR lo cierras y dañas a todo lo que quede encerrado.'},
+  UL('CUADRO FINAL','Se llena al golpear. Tiras pintura hacia donde apuntas: queda en el piso un rato y daña a los que la pisan.')]});
 const _ab=abCount;abCount=()=>charId==='brocha'?1:_ab(); // botón táctil: pintar
 })();
