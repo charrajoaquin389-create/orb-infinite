@@ -20,7 +20,7 @@ function tie(){if(!on||!live()||cool>0)return;const P=shape(),hit=caught(P);cool
 const _up=update;update=function(rdt){
  if(mode!=='test'||!on)return _up.apply(this,arguments);
  const m={x:mouse.x,y:mouse.y,down:mouse.down};let best=null,bd=L.range; // disparo automático al más cercano
- for(const e of enemies){const d=Math.hypot(e.x-player.x,e.y-player.y);if(e.health.alive&&d<bd){best=e;bd=d}}
+ if(!m.down&&charId!=='silbador')for(const e of enemies){const d=Math.hypot(e.x-player.x,e.y-player.y);if(e.health.alive&&d<bd){best=e;bd=d}}
  if(best){mouse.x=best.x-cam.x;mouse.y=best.y-cam.y;mouse.down=true}
  try{_up.apply(this,arguments)}finally{Object.assign(mouse,m)}
  cool=Math.max(0,cool-rdt);acc+=rdt;
