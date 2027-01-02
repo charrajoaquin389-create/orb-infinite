@@ -8,7 +8,7 @@ const SB_LOOK={
  nombre:'Yondu',
  cuerpo:'#1435f5',cuerpoLuz:'#2441ed',cuerpoSombra:'#7d4f14', // la esfera
  panuelo:'#d1132f',                                            // banda que le cruza la cara
- filo:'#eb1a21#',filoHalo:'78,240,208',                         // flecha cortando (el halo va en r,g,b)
+ filo:'#eb1a21',filoHalo:'78,240,208',                         // flecha cortando (el halo va en r,g,b)
  apagada:'#daa520',                                            // flecha sin filo
  punta:'#f4fffc',pluma:'#f0c36a',                              // detalles de la flecha
  numero:'#b6fff0',                                             // números de daño
