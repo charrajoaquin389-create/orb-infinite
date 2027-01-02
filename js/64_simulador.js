@@ -48,7 +48,7 @@ function render(){
  cam.x=clamp((a.p.x+b.p.x)/2-W/2,AR.x0,AR.x1-W);cam.y=clamp((a.p.y+b.p.y)/2-H/2,AR.y0,AR.y1-H);
  S.drawing=b;ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);draw();S.drawing=null;
 }
-loop=now=>{if(!S.on){entry.style.display=scene==='menu'?'block':'none';return _loop(now)}
+loop=now=>{if(!S.on){entry.style.display=scene==='menu'&&!shopOpen?'block':'none';return _loop(now)}
  const dt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;
  if(S.f.length){if(!S.paused&&!S.end)step(dt);render();bars()}
  requestAnimationFrame(loop)};

@@ -49,10 +49,35 @@ function shopTabIcon(i,cx,cy,col){ctx.save();ctx.translate(cx,cy);ctx.fillStyle=
  else if(i===1){ctx.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4-Math.PI/2,r=k%2?4:13;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill()}
  else if(i===3){ctx.beginPath();ctx.roundRect(-13,-11,12,22,3);ctx.stroke();ctx.beginPath();ctx.roundRect(2,-11,12,22,3);ctx.stroke();ctx.fillRect(-9,-4,4,8);ctx.fillRect(6,-4,4,8)}
  else{ctx.beginPath();ctx.roundRect(-12,-1,24,13,3);ctx.stroke();ctx.beginPath();ctx.moveTo(-12,-1);ctx.quadraticCurveTo(0,-17,12,-1);ctx.stroke();ctx.fillRect(-2.5,2,5,6)}ctx.restore()}
+// ---- Look de la tienda: cada ítem apoya en un orbe de su rareza. Ajustes juntos acá. ----
+const SHOP_LOOK={glow:{comun:.28,rara:.42,epica:.55,leg:.7},rays:14,spin:.18,sparks:12,shine:3.6};
+const shopStill=matchMedia('(prefers-reduced-motion: reduce)'),shopCalm=()=>cfg.gfx==='low'||shopStill.matches,shopGlowC={};
+function shopGlow(col,x,y,r,a){let c=shopGlowC[col];if(!c){c=shopGlowC[col]=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,col+'ff');q.addColorStop(.45,col+'66');q.addColorStop(1,col+'00');g.fillStyle=q;g.fillRect(0,0,128,128)}
+ ctx.save();ctx.globalAlpha*=a;ctx.drawImage(c,x-r,y-r,r*2,r*2);ctx.restore()}
+function shopRow(m,R,sel,t){const rc=SHOP_RAR[m.rar],mo=shopOwn(m.id),me=shopEq(m),hov=inR(R),k=SHOP_LOOK.glow[m.rar]||.3,game=m.id==='slots'||m.id==='roulette'||m.id==='blackjack';
+ ctx.save();ctx.beginPath();ctx.roundRect(R.x,R.y,R.w,R.h,12);ctx.fillStyle='#10131f';ctx.fill();ctx.clip();
+ const g=ctx.createLinearGradient(R.x,0,R.x+R.w*.7,0);g.addColorStop(0,rc.c+(sel?'55':hov?'3a':'24'));g.addColorStop(1,rc.c+'00');ctx.fillStyle=g;ctx.fillRect(R.x,R.y,R.w,R.h);
+ ctx.fillStyle=rc.c;ctx.fillRect(R.x,R.y,5,R.h);
+ if(m.rar==='leg'&&!shopCalm()){const x=R.x-90+((t/SHOP_LOOK.shine)%1)*(R.w*2);ctx.fillStyle='rgba(255,224,150,.09)';ctx.beginPath();ctx.moveTo(x,R.y);ctx.lineTo(x+36,R.y);ctx.lineTo(x+6,R.y+R.h);ctx.lineTo(x-30,R.y+R.h);ctx.fill()}
+ const cx=R.x+48,cy=R.y+R.h/2;shopGlow(rc.c,cx,cy,44,k);shopIcon(m,cx,cy+(sel&&!shopCalm()?Math.sin(t*3)*2.5:0),sel?68:60);
+ ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='900 16px system-ui';ctx.fillText(m.name,R.x+92,R.y+19);
+ ctx.fillStyle=rc.c;ctx.font='800 11px system-ui';ctx.fillText(rc.n[0]+rc.n.slice(1).toLowerCase(),R.x+92,R.y+38);
+ ctx.fillStyle='#a8b0c2';ctx.font='12px system-ui';wrapLines(m.short,R.w-200).slice(0,2).forEach((l,i)=>ctx.fillText(l,R.x+92,R.y+55+i*14));
+ const ok=m.id==='fragchest'?fragCan():coinBank>=m.price,col=mo?(me?'#3fe08a':'#8b93a6'):(game||ok)?'#ffd54a':'#ff8a8a',P={x:R.x+R.w-100,y:R.y+24,w:88,h:32};
+ ctx.beginPath();ctx.roundRect(P.x,P.y,P.w,P.h,16);ctx.fillStyle=col+'1f';ctx.fill();ctx.strokeStyle=col+'88';ctx.lineWidth=1.2;ctx.stroke();
+ ctx.textAlign='center';ctx.fillStyle=col;const coin=!mo&&!game;ctx.font=mo?'800 11px system-ui':'900 15px system-ui';
+ if(coin){if(m.id==='fragchest')drawFragGem(P.x+17,P.y+16,8);else coinIcon(P.x+17,P.y+16,8,1);ctx.fillStyle=col}
+ ctx.fillText(mo?(me?'Equipado':'Tuyo'):game?'Jugar':String(m.price),P.x+P.w/2+(coin?9:0),P.y+17);
+ ctx.restore();ctx.strokeStyle=sel?rc.c:'rgba(255,255,255,.08)';ctx.lineWidth=sel?2.5:1;ctx.beginPath();ctx.roundRect(R.x,R.y,R.w,R.h,12);ctx.stroke()}
+function shopStage(it,R,cx,cy,t){const c=(SHOP_RAR[it.rar]||SHOP_RAR.comun).c,calm=shopCalm(),a0=calm?0:t*SHOP_LOOK.spin;
+ ctx.fillStyle='#090b15';ctx.fillRect(R.x,R.y,R.w,R.h);
+ ctx.fillStyle=c+'17';for(let i=0;i<SHOP_LOOK.rays;i++){const a=a0+i*6.283/SHOP_LOOK.rays;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R.w,a,a+.2);ctx.fill()}
+ shopGlow(c,cx,cy,105,(SHOP_LOOK.glow[it.rar]||.3)+.15);
+ ctx.fillStyle=c+'40';ctx.beginPath();ctx.ellipse(cx,R.y+R.h-18,62,9,0,0,7);ctx.fill();
+ if(!calm){ctx.fillStyle=c;for(let i=0;i<SHOP_LOOK.sparks;i++){const p=(t*(.18+(i%4)*.04)+i*.618)%1;ctx.globalAlpha=Math.sin(p*3.14)*.8;ctx.beginPath();ctx.arc(cx+Math.sin(i*2.4)*(35+(i*13)%75),R.y+R.h-16-p*(R.h-36),1+(i%3)*.7,0,7);ctx.fill()}ctx.globalAlpha=1}}
 function shopPreview(it,R,t){ // ventana de vista previa animada
  ctx.save();ctx.beginPath();ctx.roundRect(R.x,R.y,R.w,R.h,12);ctx.clip();
- const cx=R.x+R.w/2,cy=R.y+R.h/2+4,pg=ctx.createRadialGradient(cx,cy,10,cx,cy,R.w*0.7);pg.addColorStop(0,it.id==='totem'?'#0c1a12':'#150a24');pg.addColorStop(1,'#04050a');ctx.fillStyle=pg;ctx.fillRect(R.x,R.y,R.w,R.h);
- ctx.strokeStyle='rgba(255,255,255,.035)';ctx.lineWidth=1;for(let i=1;i<9;i++){ctx.beginPath();ctx.moveTo(R.x+i*R.w/9,R.y);ctx.lineTo(R.x+i*R.w/9,R.y+R.h);ctx.stroke()}for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(R.x,R.y+i*R.h/5);ctx.lineTo(R.x+R.w,R.y+i*R.h/5);ctx.stroke()}
+ const cx=R.x+R.w/2,cy=R.y+R.h/2+4;shopStage(it,R,cx,cy,t);
  if(it.tab==='chest')chestPreview(it,cx,cy,t);
  else if(it.id==='totem'){const dur=TOTEM.n/TOTEM.fps,cyc=t%(dur+1.1);
   if(cyc<dur){totemParts(cx,cy,cyc,1.1);totemFrame(cyc*TOTEM.fps,cx,cy,1.25)}
@@ -77,7 +102,7 @@ function drawShop(){
   shopTabIcon(i,R.x+30,R.y+R.h/2,tb.col);ctx.fillStyle=sel?'#fff':'#aab1c2';ctx.font='bold 15px system-ui';ctx.textAlign='left';ctx.fillText(tb.name,R.x+56,R.y+R.h/2+1)}
  // cabecera
  ctx.strokeStyle='#cdb8ff';ctx.lineWidth=2.2;ctx.lineJoin='round';ctx.beginPath();ctx.roundRect(246,36,22,20,4);ctx.stroke();ctx.beginPath();ctx.arc(257,36,6,Math.PI,0);ctx.stroke();
- ctx.fillStyle='#fff';ctx.font='bold 30px system-ui';ctx.textAlign='left';ctx.fillText('TIENDA',282,44);ctx.fillStyle='#8b93a6';ctx.font='13px system-ui';ctx.fillText('Mejorá tu experiencia. ¡Gastá tus monedas!',284,70);
+ ctx.fillStyle='#fff';ctx.font='28px "OA Titulo",Bungee,system-ui';ctx.textAlign='left';ctx.fillText('TIENDA',282,44);ctx.fillStyle='#8b93a6';ctx.font='13px system-ui';ctx.fillText('Mejorá tu experiencia. ¡Gastá tus monedas!',284,70);
  const px=W-196,py=26,pw=172,ph=46;card(px,py,pw,ph,14,0.06);ctx.strokeStyle='rgba(255,209,102,.4)';ctx.lineWidth=1.3;ctx.beginPath();ctx.roundRect(px,py,pw,ph,14);ctx.stroke();
  coinIcon(px+28,py+ph/2,13,Math.max(0.2,Math.abs(Math.cos(t*2.2))));ctx.fillStyle='#ffd54a';ctx.font='bold 24px system-ui';ctx.textAlign='left';ctx.fillText(devOn?'∞':shopWalletTxt(),px+54,py+ph/2+1);
  drawEquipHud(); // 2 slots pequeños de reliquias equipadas (js/18)
@@ -86,15 +111,7 @@ function drawShop(){
  {const n=items.length;shopTop=Math.max(0,Math.min(shopTop,n-shopVis()));if(shopSel<shopTop)shopTop=shopSel;if(shopSel>shopTop+shopVis()-1)shopTop=shopSel-shopVis()+1;
   if(n>shopVis()){ctx.textAlign='right';ctx.fillStyle='#7d8598';ctx.font='12px system-ui';ctx.fillText((shopTop+1)+'–'+(shopTop+shopVis())+' de '+n+'  ·  '+(cfg.touch?'deslizá':'↑↓ / rueda'),628,112)}}
  if(shopTab===INV_TAB)drawInvSlots(); // 2 slots grandes (js/18)
- items.forEach((m,i)=>{if(i<shopTop||i>=shopTop+shopVis())return;const R=SHOP_ROW_R(i),sel=m===it,hov=inR(R),rc=SHOP_RAR[m.rar],mo=shopOwn(m.id),me=shopEq(m);
-  ctx.beginPath();ctx.roundRect(R.x,R.y,R.w,R.h,12);ctx.fillStyle=sel?'rgba(255,255,255,.07)':hov?'rgba(255,255,255,.05)':'rgba(255,255,255,.028)';ctx.fill();
-  ctx.strokeStyle=sel?rc.c:'rgba(255,255,255,.09)';ctx.lineWidth=sel?1.8:1;ctx.stroke();
-  const ix=R.x+14,iy=R.y+8,is=64;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.roundRect(ix,iy,is,is,10);ctx.fill();shopIcon(m,ix+is/2,iy+is/2,is);
-  ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='bold 16px system-ui';ctx.fillText(m.name,R.x+92,R.y+24);
-  ctx.font='bold 10px system-ui';const rw=ctx.measureText(rc.n).width+14;ctx.fillStyle=rc.c+'33';ctx.beginPath();ctx.roundRect(R.x+92,R.y+38,rw,16,4);ctx.fill();ctx.fillStyle=rc.c;ctx.textAlign='center';ctx.fillText(rc.n,R.x+92+rw/2,R.y+46.5);
-  ctx.textAlign='left';ctx.fillStyle='#8b93a6';ctx.font='12px system-ui';wrapLines(m.short,R.w-92-100).slice(0,2).forEach((l,k)=>ctx.fillText(l,R.x+92,R.y+64+k*14));
-  ctx.textAlign='right';if(!mo){if(m.id==='fragchest')drawFragGem(R.x+R.w-72,R.y+R.h/2,9);else if(m.id!=='slots'&&m.id!=='roulette'&&m.id!=='blackjack')coinIcon(R.x+R.w-72,R.y+R.h/2,9,1);ctx.fillStyle=(m.id==='fragchest'?fragCan():coinBank>=m.price)?'#ffd54a':'#ff8a8a';ctx.font='bold 17px system-ui';ctx.fillText((m.id==='slots'||m.id==='roulette'||m.id==='blackjack')?'JUGAR':String(m.price),R.x+R.w-16,R.y+R.h/2+1)}
-  else{ctx.fillStyle=me?'#3fe08a':'#8b93a6';ctx.font='bold 11px system-ui';ctx.fillText(me?'● EQUIPADO':'ADQUIRIDO',R.x+R.w-16,R.y+R.h/2+1)}});
+ items.forEach((m,i)=>{if(i>=shopTop&&i<shopTop+shopVis())shopRow(m,SHOP_ROW_R(i),m===it,t)});
  if(shopTab!==INV_TAB&&items.length<4){const R=SHOP_ROW_R(items.length);ctx.save();ctx.setLineDash([7,6]);ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1.3;ctx.beginPath();ctx.roundRect(R.x,R.y,R.w,R.h,12);ctx.stroke();ctx.restore();
   ctx.fillStyle='#5c6478';ctx.font='13px system-ui';ctx.textAlign='center';ctx.fillText('Más ítems muy pronto',R.x+R.w/2,R.y+R.h/2+1)}
  // panel de detalle
